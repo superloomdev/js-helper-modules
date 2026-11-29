@@ -1329,7 +1329,7 @@ describe('default template - contract v10 census cells', () => {
       for (const [name, expected] of Object.entries(V10_RAW)) {
         assert.deepEqual(tokens[name], expected, schemeName + ' ' + name);
       }
-      assert.equal(Object.keys(tokens).length, 1865, schemeName + ' token count');
+      assert.equal(Object.keys(tokens).length, 1868, schemeName + ' token count');
     }
   });
 
@@ -1406,7 +1406,7 @@ describe('default template - contract v11 header and narrow-screen cells', () =>
       for (const [name, expected] of Object.entries(V11_RAW)) {
         assert.deepEqual(tokens[name], expected, schemeName + ' ' + name);
       }
-      assert.equal(Object.keys(tokens).length, 1865, schemeName + ' token count');
+      assert.equal(Object.keys(tokens).length, 1868, schemeName + ' token count');
     }
   });
 
@@ -1519,6 +1519,28 @@ describe('default template - contract v11 amendment 3 structured list cells', ()
       }
       const base = Themer.buildTheme(scheme, [], 'native');
       assert.equal(base.tokens['control.structured_list_row_min_height'], 0, schemeName);
+    }
+  });
+
+});
+
+// Contract v11 amendment 4 (plan 0162 U8t, the M7 gate's wave): the tag
+// set's dialog height and the structured list cell's cap
+const V11_AMEND_4_RAW = {
+  'control.structured_list_cell_max_width': 576,
+  'control.tag_set_dialog_height_ratio': 0.9,
+  'control.tag_set_dialog_max_height': 450
+};
+
+describe('default template - contract v11 amendment 4 cells', () => {
+
+  it('should answer the amendment\'s cells identically in each scheme', () => {
+    for (const schemeName of ['light', 'dark']) {
+      const tokens = profile.schemes[schemeName].tokens;
+      for (const [name, expected] of Object.entries(V11_AMEND_4_RAW)) {
+        assert.deepEqual(tokens[name], expected, schemeName + ' ' + name);
+      }
+      assert.equal(Object.keys(tokens).length, 1868, schemeName + ' token count');
     }
   });
 

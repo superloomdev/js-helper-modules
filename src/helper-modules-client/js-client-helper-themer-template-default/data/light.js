@@ -6758,6 +6758,9 @@ export default Object.freeze({
     'control.structured_list_skeleton_column_first': 0.08,
     'control.structured_list_skeleton_column_second': 0.3,
     'control.structured_list_skeleton_column_third': 0.15,
+    'control.tag_set_dialog_height_ratio': 0.9,
+    'control.tag_set_dialog_max_height': 450,
+    'control.structured_list_cell_max_width': 576,
     'type.field_value': '{type.body_compact_01}',
     'type.field_label': '{type.label01}',
     'type.field_helper': '{type.helper_text_01}',
@@ -12227,6 +12230,15 @@ export default Object.freeze({
       'group': 'dimension'
     },
     'control.structured_list_skeleton_column_third': {
+      'group': 'dimension'
+    },
+    'control.tag_set_dialog_height_ratio': {
+      'group': 'dimension'
+    },
+    'control.tag_set_dialog_max_height': {
+      'group': 'dimension'
+    },
+    'control.structured_list_cell_max_width': {
       'group': 'dimension'
     },
     'type.field_value': {
