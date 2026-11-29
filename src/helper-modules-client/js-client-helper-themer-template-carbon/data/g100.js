@@ -5252,7 +5252,7 @@ export default Object.freeze({
     'color.contained_list_item_container_active': '{color.layer_active_01}',
     'control.contained_list_action_space': '{spacing.spacing_10}',
     'control.contained_list_icon_size': 16,
-    'control.contained_list_icon_gap': '{spacing.spacing_03}',
+    'control.contained_list_icon_gap': '{spacing.spacing_04}',
     'control.contained_list_icon_top': 2,
     'color.copy_button_container': '{color.layer_01}',
     'color.copy_button_container_hover': '{color.layer_hover_01}',
@@ -5761,6 +5761,9 @@ export default Object.freeze({
     'control.structured_list_skeleton_column_first': 0.08,
     'control.structured_list_skeleton_column_second': 0.3,
     'control.structured_list_skeleton_column_third': 0.15,
+    'control.structured_list_cell_max_width': 576,
+    'control.tag_set_dialog_height_ratio': 0.9,
+    'control.tag_set_dialog_max_height': 450,
     'type.structured_list_head': '{type.heading_compact_01}',
     'type.structured_list_cell': '{type.body01}',
     'control.breadcrumb_stacked_item_min_height': 0,
@@ -11281,6 +11284,15 @@ export default Object.freeze({
       'group': 'dimension'
     },
     'control.structured_list_skeleton_column_third': {
+      'group': 'dimension'
+    },
+    'control.tag_set_dialog_height_ratio': {
+      'group': 'dimension'
+    },
+    'control.tag_set_dialog_max_height': {
+      'group': 'dimension'
+    },
+    'control.structured_list_cell_max_width': {
       'group': 'dimension'
     },
     'type.field_value': {

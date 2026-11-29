@@ -1089,7 +1089,7 @@ export default function buildGridRecipe (grid) {
     'color.contained_list_item_container_active': colorOf('layer_active_01'),
     'control.contained_list_action_space': '{spacing.spacing_10}', // _contained-list.scss:241-244 padding-inline-end $spacing-10
     'control.contained_list_icon_size': 16,
-    'control.contained_list_icon_gap': '{spacing.spacing_03}',
+    'control.contained_list_icon_gap': '{spacing.spacing_04}', // _contained-list.scss:290-295 .cds--contained-list-item--with-icon .cds--contained-list-item__content column-gap $spacing-04 (v11 amendment 4)
     'control.contained_list_icon_top': 2,
     // v9 CopyButton members (`copy-button/_copy-button.scss`): the icon
     // button on $layer with the layer's hover and active fills
@@ -1527,6 +1527,10 @@ export default function buildGridRecipe (grid) {
     'control.structured_list_skeleton_column_first': 0.08, // _structured-list.scss:233-235 th:first-child inline-size 8% (the table scales the three to its width)
     'control.structured_list_skeleton_column_second': 0.3, // _structured-list.scss:237-239 th:nth-child(3n + 2) inline-size 30%
     'control.structured_list_skeleton_column_third': 0.15, // _structured-list.scss:241-243 th:nth-child(3n + 3) inline-size 15%
+    // v11 amendment 4 (plan 0162 U8t, the M7 gate's wave)
+    'control.structured_list_cell_max_width': 576, // _structured-list.scss:176-187 .cds--structured-list-td max-inline-size 36rem: caps a cell's max-content share of its column, not the column
+    'control.tag_set_dialog_height_ratio': 0.9, // TagSet/_tag-set.scss:89-94 .c4p--tag-set-modal__container from breakpoint(md) block-size 90%: a height, not a maximum
+    'control.tag_set_dialog_max_height': 450, // TagSet/_tag-set.scss:89-94 the same rule's max-block-size 450px
     'type.structured_list_head': '{type.heading_compact_01}', // _structured-list.scss:157-169 type-style('heading-compact-01'), font-weight 600
     'type.structured_list_cell': '{type.body01}', // _structured-list.scss:176-187 type-style('body-01')
     // v11 narrow-screen cells of the form classes (plan 0162 E14; `CONTRACT-REQUESTS.md`, U5's wave)
