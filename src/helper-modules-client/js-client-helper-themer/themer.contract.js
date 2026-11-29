@@ -223,6 +223,11 @@
 // selection), the head's row floor, the marker column's width and the
 // glyph's top space, the selectable row's height (base 0, the form classes
 // give the target floor) and the skeleton's bar and column ratios.
+// Its fourth amendment (the M7 gate's wave) gives the tag set's all-tags
+// dialog its height from md (`control.tag_set_dialog_height_ratio` of the
+// layer, at most `control.tag_set_dialog_max_height`) and caps a
+// structured list cell's share of its column
+// (`control.structured_list_cell_max_width`).
 
 
 /////////////////////////// Module-Loader START ////////////////////////////////
@@ -831,7 +836,9 @@ const GRID = Object.freeze({
     'structured_list_flush_padding_end', 'structured_list_selection_padding_inline',
     'structured_list_marker_column', 'structured_list_icon_top', 'structured_list_row_min_height',
     'structured_list_skeleton_bar_height', 'structured_list_skeleton_bar_ratio',
-    'structured_list_skeleton_column_first', 'structured_list_skeleton_column_second', 'structured_list_skeleton_column_third'
+    'structured_list_skeleton_column_first', 'structured_list_skeleton_column_second', 'structured_list_skeleton_column_third',
+    // v11 amendment 4 (U8t): the tag set's dialog height, the structured list cell's cap
+    'tag_set_dialog_height_ratio', 'tag_set_dialog_max_height', 'structured_list_cell_max_width'
   ]),
   type: Object.freeze([
     'field_value', 'field_label', 'field_helper',
