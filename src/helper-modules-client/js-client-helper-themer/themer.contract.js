@@ -228,6 +228,21 @@
 // layer, at most `control.tag_set_dialog_max_height`) and caps a
 // structured list cell's share of its column
 // (`control.structured_list_cell_max_width`).
+//
+// Version 12 adds the data table family: the head's and the body's fills
+// and labels, the rules between rows (the expandable table's own), the
+// hover, selected and zebra fills with the selected rows' rules, the
+// sortable head's fills and arrow, the expand control's glyph, the
+// container's header, the skeleton's bars, the batch bar's fill, labels,
+// glyphs and focus, and the toolbar's fill, actions and menu; the cells'
+// and the head labels' paddings at every row size (the rows read
+// `size.*`), the description's window caps, the sort arrow, the expand
+// column and its child row, the selection columns and the batch bar's
+// spacing; and the head, cell, title, description and batch label type
+// sets. It retires five cells no component reads: the disabled tile's
+// corner icon (`color.tile_icon_disabled`) and the card's icon seats
+// (`control.card_icon_padding`, `control.card_icon_gap`,
+// `color.card_icon_container_hover`, `color.card_icon_active`).
 
 
 /////////////////////////// Module-Loader START ////////////////////////////////
@@ -492,7 +507,7 @@ const GRID = Object.freeze({
       'list_item_container_selected_active',
       // v10: the tile family
       'tile_container', 'tile_label', 'tile_focus', 'tile_container_hover', 'tile_label_disabled',
-      'tile_icon', 'tile_icon_disabled', 'tile_mark', 'tile_mark_selected', 'tile_mark_disabled',
+      'tile_icon', 'tile_mark', 'tile_mark_selected', 'tile_mark_disabled',
       'tile_border_selected', 'tile_border_selected_disabled', 'tile_chevron',
       // v10: the pagination family (bar, selects, buttons, nav)
       'pagination_container', 'pagination_divider', 'pagination_label', 'pagination_count_label',
@@ -525,7 +540,7 @@ const GRID = Object.freeze({
       'tile_chevron_container_hover',
       // v10: the card family
       'card_container', 'card_label', 'card_outline_clickable', 'card_container_hover', 'card_focus',
-      'card_divider', 'card_action_divider', 'card_icon_container_hover', 'card_icon_active',
+      'card_divider', 'card_action_divider',
       // v10: the empty_state family
       'empty_state_title', 'empty_state_subtitle',
       // v10: the page_header family
@@ -558,7 +573,18 @@ const GRID = Object.freeze({
       // v11 amendment 3 (U7): the structured list family
       'structured_list_border', 'structured_list_row_container_hover', 'structured_list_row_container_selected',
       'structured_list_head_label', 'structured_list_cell_label', 'structured_list_cell_label_selected',
-      'structured_list_check'
+      'structured_list_check',
+      // v12: the data table family
+      'data_table_head_container', 'data_table_head_label', 'data_table_container',
+      'data_table_cell_label', 'data_table_cell_label_hover', 'data_table_border', 'data_table_expand_border',
+      'data_table_row_container_hover', 'data_table_row_container_selected', 'data_table_row_border_selected',
+      'data_table_row_border_selected_hover', 'data_table_row_border_selected_first', 'data_table_zebra_container',
+      'data_table_sort_container_hover', 'data_table_sort_container_active', 'data_table_sort_icon', 'data_table_expand_icon',
+      'data_table_header_container', 'data_table_title', 'data_table_description', 'data_table_skeleton_head_bar',
+      'data_table_batch_container', 'data_table_batch_label', 'data_table_batch_icon', 'data_table_batch_action_hover',
+      'data_table_batch_focus', 'data_table_toolbar_container', 'data_table_toolbar_icon',
+      'data_table_toolbar_action_hover', 'data_table_toolbar_action_open', 'data_table_toolbar_menu_container',
+      'data_table_search_container_hover'
     ]
   )),
   control: Object.freeze([
@@ -789,7 +815,7 @@ const GRID = Object.freeze({
     'card_border_width', 'card_focus_width', 'card_padding', 'card_header_padding_bottom_label',
     'card_actions_space', 'card_text_gap', 'card_body_padding_top', 'card_divider_width',
     'card_actions_height', 'card_action_padding_inline', 'card_actions_offset',
-    'card_action_divider_height', 'card_action_divider_width', 'card_icon_padding', 'card_icon_gap',
+    'card_action_divider_height', 'card_action_divider_width',
     // v10: the empty_state family
     'empty_state_title_gap', 'empty_state_subtitle_gap',
     'empty_state_illustration_size', 'empty_state_illustration_size_small',
@@ -838,7 +864,25 @@ const GRID = Object.freeze({
     'structured_list_skeleton_bar_height', 'structured_list_skeleton_bar_ratio',
     'structured_list_skeleton_column_first', 'structured_list_skeleton_column_second', 'structured_list_skeleton_column_third',
     // v11 amendment 4 (U8t): the tag set's dialog height, the structured list cell's cap
-    'tag_set_dialog_height_ratio', 'tag_set_dialog_max_height', 'structured_list_cell_max_width'
+    'tag_set_dialog_height_ratio', 'tag_set_dialog_max_height', 'structured_list_cell_max_width',
+    // v12: the data table family
+    'data_table_cell_padding_inline', 'data_table_cell_padding_block_xs', 'data_table_cell_padding_top_sm',
+    'data_table_cell_padding_bottom_sm', 'data_table_cell_padding_block_xl',
+    'data_table_head_padding_block_xs', 'data_table_head_padding_block_sm', 'data_table_head_padding_block_xl',
+    'data_table_container_padding_top', 'data_table_header_padding_top', 'data_table_header_padding_bottom',
+    'data_table_header_padding_inline', 'data_table_description_max_width', 'data_table_description_max_width_md',
+    'data_table_sort_icon_size', 'data_table_sort_icon_gap', 'data_table_sort_icon_top_xl',
+    'data_table_expand_padding_start', 'data_table_expand_padding_block', 'data_table_expand_padding_block_sm',
+    'data_table_expand_padding_block_md', 'data_table_expand_padding_top_xl', 'data_table_expand_padding_bottom_xl',
+    'data_table_expand_button_padding_inline', 'data_table_expanded_padding_start',
+    'data_table_expanded_padding_start_selection', 'data_table_expanded_padding_top', 'data_table_expanded_padding_bottom',
+    'data_table_skeleton_bar_width', 'data_table_skeleton_bar_height', 'data_table_skeleton_title_width',
+    'data_table_skeleton_title_height', 'data_table_skeleton_description_width', 'data_table_skeleton_description_gap',
+    'data_table_checkbox_column', 'data_table_checkbox_padding_start', 'data_table_checkbox_padding_end',
+    'data_table_checkbox_padding_inline_expand', 'data_table_checkbox_padding_block', 'data_table_checkbox_padding_top_xl',
+    'data_table_checkbox_label_height', 'data_table_checkbox_box_top', 'data_table_radio_column',
+    'data_table_radio_padding_top_xl', 'data_table_batch_padding_inline', 'data_table_batch_divider_gap',
+    'data_table_batch_action_padding_inline', 'data_table_batch_icon_gap', 'data_table_batch_cancel_rule_height'
   ]),
   type: Object.freeze([
     'field_value', 'field_label', 'field_helper',
@@ -890,7 +934,9 @@ const GRID = Object.freeze({
     // v11 amendment 2 (U6): the side navigation family
     'side_nav_link', 'side_nav_menu_link', 'side_nav_menu_title',
     // v11 amendment 3 (U7): the structured list family
-    'structured_list_head', 'structured_list_cell'
+    'structured_list_head', 'structured_list_cell',
+    // v12: the data table family
+    'data_table_head', 'data_table_cell', 'data_table_title', 'data_table_description', 'data_table_batch_label'
   ]),
   shadow: Object.freeze(['level_00'].concat(BUTTON_KINDS.flatMap(function (kind) {
     return BUTTON_ELEVATION_STATES.map(function (state) {
@@ -1670,7 +1716,7 @@ function buildContract () {
 
 
   return Object.freeze({
-    version: 11,
+    version: 12,
     grid: GRID,
     leveled: LEVELED_SETS,
     leveled_index: LEVELED_INDEX,
