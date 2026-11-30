@@ -1082,7 +1082,6 @@ export default function buildGridRecipe (grid) {
     'control.tile_icon_size': 20, // _tile.scss:76-157
     'control.tile_icon_inset': '{spacing.spacing_04}', // _tile.scss:76-157
     'color.tile_icon': colorOf('icon_interactive'), // _tile.scss:76-157
-    'color.tile_icon_disabled': colorOf('icon_disabled'), // _tile.scss:76-157
     'control.tile_border_width': '{border.width_01}', // _tile.scss:159-204
     'control.tile_mark_space': '{spacing.spacing_09}', // _tile.scss:159-204
     'control.tile_mark_size': 16, // _tile.scss:159-204
@@ -1295,10 +1294,6 @@ export default function buildGridRecipe (grid) {
     'control.card_action_divider_height': 24, // _productive-card.scss:60-66
     'control.card_action_divider_width': 0.8, // _productive-card.scss:60-66
     'color.card_action_divider': colorOf('layer_hover_01'), // _productive-card.scss:60-66
-    'control.card_icon_padding': '{spacing.spacing_03}', // _card.scss:113-125
-    'control.card_icon_gap': '{spacing.spacing_05}', // _card.scss:113-125
-    'color.card_icon_container_hover': colorOf('layer_hover_01'), // _card.scss:119-121
-    'color.card_icon_active': colorOf('link_primary_hover'), // _card.scss:123-125
     // v10 Empty State family (`EmptyStates/_empty-state.scss:14-86, EmptyStateContent.js:25-40`, superloom_decision)
     'type.empty_state_title': '{type.heading03}', // _empty-state.scss:20-45
     'type.empty_state_title_small': '{type.body_compact_02}', // _empty-state.scss:36-45
@@ -1479,6 +1474,93 @@ export default function buildGridRecipe (grid) {
     'control.tag_set_dialog_max_height': 450, // TagSet/_tag-set.scss:89-94 the same rule's max-block-size 450px
     'type.structured_list_head': '{type.heading_compact_01}', // _structured-list.scss:157-169 type-style('heading-compact-01'), font-weight 600
     'type.structured_list_cell': '{type.body01}', // _structured-list.scss:176-187 type-style('body-01')
+    // v12: the data table family (plan 0162 U9; probes `recipes/probe/{DataTable,Table*,DataTableSkeleton}.cells.txt`)
+    'color.data_table_head_container': colorOf('layer_accent_01'), // data-table/_data-table.scss:132-136,239-243 thead and th background-color $layer-accent; sort/_data-table-sort.scss:39-56 the sort button's
+    'color.data_table_head_label': colorOf('text_primary'), // _data-table.scss:239-243 th color $text-primary; sort/_data-table-sort.scss:46
+    'color.data_table_container': colorOf('layer_01'), // _data-table.scss:138-143 tbody background-color $layer; :255-265 a cell's border-block-start 1px $layer; zebra odd rows' rule (:406-411)
+    'color.data_table_cell_label': colorOf('text_secondary'), // _data-table.scss:255-265 td color $text-secondary
+    'color.data_table_cell_label_hover': colorOf('text_primary'), // _data-table.scss:163-168 tr:hover td color $text-primary; :539-548 a selected row's cells
+    'color.data_table_border': colorOf('border_subtle_01'), // _data-table.scss:255-265 td border-block-end 1px $border-subtle-01; expandable/_data-table-expandable.scss:202-204 the expand cell's
+    'color.data_table_expand_border': colorOf('border_subtle_00'), // expandable/_data-table-expandable.scss:26-28,73-75,113-117 a parent row's and its child row's rules 1px $border-subtle
+    'color.data_table_row_container_hover': colorOf('layer_hover_01'), // _data-table.scss:157-168 tbody tr:hover background-color and rules $layer-hover (it also outranks the selected row's hover, :609-614); expandable/_data-table-expandable.scss:153-173 a hovered parent's child row, :438-446 a selected parent's child row
+    'color.data_table_row_container_selected': colorOf('layer_selected_01'), // _data-table.scss:550-555 tr.cds--data-table--selected background-color $layer-selected; :576-580 the last selected row's rule
+    'color.data_table_row_border_selected': colorOf('layer_active_01'), // _data-table.scss:539-548 a selected row's cells border-block-end 1px $layer-active
+    'color.data_table_row_border_selected_hover': colorOf('layer_selected_hover_01'), // _data-table.scss:599-607 a hovered selected row's rules $data-table-column-hover (_vars.scss:13 $layer-selected-hover)
+    'color.data_table_row_border_selected_first': colorOf('border_subtle_selected_01'), // _data-table.scss:558-565 the first selected row's border-block-start 1px $border-subtle-selected
+    'color.data_table_zebra_container': colorOf('layer_accent_01'), // _data-table.scss:413-427 zebra even rows background-color and rules $layer-accent
+    'color.data_table_sort_container_hover': colorOf('layer_selected_hover_01'), // sort/_data-table-sort.scss:62-64 .cds--table-sort:hover background $data-table-column-hover
+    'color.data_table_sort_container_active': colorOf('layer_selected_hover_01'), // sort/_data-table-sort.scss:180-182 .cds--table-sort--active background $data-table-column-hover
+    'color.data_table_sort_icon': colorOf('icon_primary'), // sort/_data-table-sort.scss:172-178,200-208 the arrows' fill $icon-primary
+    'color.data_table_expand_icon': colorOf('layer_selected_inverse'), // expandable/_data-table-expandable.scss:308-312 .cds--table-expand__svg fill $layer-selected-inverse
+    'color.data_table_header_container': colorOf('layer_01'), // _data-table.scss:88-92 .cds--data-table-header background-color $layer
+    'color.data_table_title': colorOf('text_primary'), // _data-table.scss:103-107 the title color $text-primary
+    'color.data_table_description': colorOf('text_secondary'), // _data-table.scss:109-121 the description color $text-secondary
+    'color.data_table_skeleton_head_bar': colorOf('skeleton_element'), // skeleton/_data-table-skeleton.scss:49-51 th span background $skeleton-element
+    'color.data_table_batch_container': colorOf('background_brand'), // action/_data-table-action.scss:341-358,459-470 .cds--batch-actions and .cds--batch-summary background-color $background-brand
+    'color.data_table_batch_label': colorOf('text_on_color'), // action/_data-table-action.scss:378-383,459-470 the summary's and the actions' color $text-on-color; :436-449 the cancel's rule
+    'color.data_table_batch_icon': colorOf('icon_on_color'), // action/_data-table-action.scss:392-396 the actions' icon fill $icon-on-color
+    'color.data_table_batch_action_hover': colorOf('button_primary_hover'), // the batch actions are primary buttons (TableBatchAction.js): button/_button.scss primary :hover $button-primary-hover (probe #0050e6)
+    'color.data_table_batch_focus': colorOf('layer_01'), // action/_data-table-action.scss:415-419 the actions' :focus outline 2px solid $layer, offset -2px
+    'color.data_table_toolbar_container': colorOf('layer_01'), // action/_data-table-action.scss:30-54 .cds--table-toolbar background-color $layer
+    'color.data_table_toolbar_icon': colorOf('icon_primary'), // action/_data-table-action.scss:272-277 .cds--toolbar-action__icon fill $icon-primary
+    'color.data_table_toolbar_action_hover': colorOf('field_hover_01'), // action/_data-table-action.scss:224-228 .cds--toolbar-action:hover background-color $field-hover
+    'color.data_table_toolbar_action_open': colorOf('layer_02'), // action/_data-table-action.scss:230-238 .cds--toolbar-action[aria-expanded='true'] background-color $layer-02
+    'color.data_table_toolbar_menu_container': colorOf('layer_02'), // action/_data-table-action.scss:282-285 .cds--toolbar-action__menu background-color $layer-02
+    'color.data_table_search_container_hover': colorOf('field_hover_01'), // action/_data-table-action.scss:80-90 .cds--toolbar-search-container-expandable:hover background-color $field-hover
+    'control.data_table_cell_padding_inline': '{spacing.spacing_05}', // _data-table.scss:239-243,255-265 th and td padding-inline $spacing-05
+    'control.data_table_cell_padding_block_xs': 2, // _data-table.scss:637-640 --xs td padding-block 2px 2px
+    'control.data_table_cell_padding_top_sm': 7, // _data-table.scss:679-684 --sm td padding-block 7px 6px; :716-719 --md the same
+    'control.data_table_cell_padding_bottom_sm': 6, // _data-table.scss:679-684,716-719 padding-block-end 6px
+    'control.data_table_cell_padding_block_xl': '{spacing.spacing_05}', // _data-table.scss:749-752 --xl td padding-block $spacing-05
+    'control.data_table_head_padding_block_xs': 2, // _data-table.scss:633-635 --xs .cds--table-header-label padding-block 2px 2px
+    'control.data_table_head_padding_block_sm': 7, // _data-table.scss:675-677 --sm and :710-714 --md the label's padding-block 7px 7px
+    'control.data_table_head_padding_block_xl': '{spacing.spacing_05}', // _data-table.scss:745-747 --xl the label's padding-block $spacing-05
+    'control.data_table_container_padding_top': '{spacing.spacing_01}', // _data-table.scss:32-36 .cds--data-table-container padding-block-start $spacing-01
+    'control.data_table_header_padding_top': '{spacing.spacing_05}', // _data-table.scss:88-92 .cds--data-table-header padding-block $spacing-05 $spacing-06
+    'control.data_table_header_padding_bottom': '{spacing.spacing_06}', // _data-table.scss:88-92
+    'control.data_table_header_padding_inline': '{spacing.spacing_05}', // _data-table.scss:88-92 padding-inline $spacing-05
+    'control.data_table_description_max_width': 672, // _data-table.scss:118-120 from breakpoint(lg) max-inline-size 80ch (probe 672 at the 1280 window)
+    'control.data_table_description_max_width_md': 420, // _data-table.scss:114-116 from breakpoint(md) max-inline-size 50ch (probe 420 at the 800 window; none at 375)
+    'control.data_table_sort_icon_size': 20, // sort/_data-table-sort.scss:172-178,200-208 the arrows' inline-size 20px (TableHeader.js Arrow size 20)
+    'control.data_table_sort_icon_gap': '{spacing.spacing_03}', // sort/_data-table-sort.scss:172-178,200-208 margin-inline $spacing-03 $spacing-03
+    'control.data_table_sort_icon_top_xl': 13, // sort/_data-table-sort.scss:240-243 --xl the arrows' margin-block-start 13px
+    'control.data_table_expand_padding_start': '{spacing.spacing_03}', // expandable/_data-table-expandable.scss:242-246 td/th.cds--table-expand padding 0.5rem, padding-inline-end 0
+    'control.data_table_expand_padding_block': '{spacing.spacing_03}', // expandable/_data-table-expandable.scss:242-246 padding 0.5rem (lg)
+    'control.data_table_expand_padding_block_sm': 0, // _data-table.scss:491-504 --xs padding 0 0 0 0.5rem, --sm padding 0 and padding-inline-start 0.5rem
+    'control.data_table_expand_padding_block_md': '{spacing.spacing_02}', // _data-table.scss:506-511 --md padding 4px 0 4px 8px
+    'control.data_table_expand_padding_top_xl': 10, // _data-table.scss:513-517 --xl padding-block 10px 22px
+    'control.data_table_expand_padding_bottom_xl': 22, // _data-table.scss:513-517
+    'control.data_table_expand_button_padding_inline': '{spacing.spacing_03}', // expandable/_data-table-expandable.scss:259-270 .cds--table-expand__button padding 0 $spacing-03 (the column draws 8 + 8 + 16 + 8 = 40 at every size)
+    'control.data_table_expanded_padding_start': 56, // expandable/_data-table-expandable.scss:73-79 the child row's td padding-inline-start 3.5rem
+    'control.data_table_expanded_padding_start_selection': 88, // expandable/_data-table-expandable.scss:81-92 under a selection column padding-inline-start 88px
+    'control.data_table_expanded_padding_top': '{spacing.spacing_05}', // expandable/_data-table-expandable.scss:103-110 .cds--child-row-inner-container padding-block 1rem, padding-block-end 1.5rem
+    'control.data_table_expanded_padding_bottom': '{spacing.spacing_06}', // expandable/_data-table-expandable.scss:103-110
+    'control.data_table_skeleton_bar_width': 64, // skeleton/_data-table-skeleton.scss:23-31 th span, td span inline-size 64px
+    'control.data_table_skeleton_bar_height': 16, // skeleton/_data-table-skeleton.scss:23-31 block-size 16px; :66-75 the description's
+    'control.data_table_skeleton_title_width': 120, // skeleton/_data-table-skeleton.scss:57-64 the title's inline-size 120px
+    'control.data_table_skeleton_title_height': 24, // skeleton/_data-table-skeleton.scss:57-64 block-size 24px
+    'control.data_table_skeleton_description_width': 160, // skeleton/_data-table-skeleton.scss:66-75 inline-size 160px
+    'control.data_table_skeleton_description_gap': '{spacing.spacing_03}', // skeleton/_data-table-skeleton.scss:66-75 margin-block-start $spacing-03
+    'control.data_table_checkbox_column': 40, // _data-table.scss:478-483 the checkbox cells' min-inline-size 2.5rem
+    'control.data_table_checkbox_padding_start': '{spacing.spacing_05}', // _data-table.scss:478-483 padding-inline 1rem 4px
+    'control.data_table_checkbox_padding_end': '{spacing.spacing_02}', // _data-table.scss:478-483
+    'control.data_table_checkbox_padding_inline_expand': 6, // expandable/_data-table-expandable.scss:214-221 after the expand cell padding-inline 6px 6px
+    'control.data_table_checkbox_padding_block': 3, // _data-table.scss:686-695 --sm and :721-730 --md the checkbox cells' padding-block 3px 3px
+    'control.data_table_checkbox_padding_top_xl': 13, // _data-table.scss:519-521 --xl padding-block-start 13px
+    'control.data_table_checkbox_label_height': '{spacing.spacing_06}', // _data-table.scss:450-453 .cds--checkbox-label min-block-size $spacing-06
+    'control.data_table_checkbox_box_top': '{spacing.spacing_01}', // _data-table.scss:455-457 the box's margin-block-start 2px
+    'control.data_table_radio_column': 48, // _data-table.scss:530-532 .cds--table-column-radio inline-size 48px
+    'control.data_table_radio_padding_top_xl': '{spacing.spacing_05}', // _data-table.scss:523-525 --xl the radio cells' padding-block-start $spacing-05
+    'control.data_table_batch_padding_inline': '{spacing.spacing_05}', // action/_data-table-action.scss:459-470 .cds--batch-summary padding 0 $spacing-05
+    'control.data_table_batch_divider_gap': '{spacing.spacing_03}', // action/_data-table-action.scss:480-482 the divider's padding-inline-start $spacing-03
+    'control.data_table_batch_action_padding_inline': '{spacing.spacing_05}', // action/_data-table-action.scss:378-383 the actions' padding-inline $spacing-05
+    'control.data_table_batch_icon_gap': '{spacing.spacing_03}', // action/_data-table-action.scss:392-396 the icon's margin-inline-start $spacing-03
+    'control.data_table_batch_cancel_rule_height': '{spacing.spacing_05}', // action/_data-table-action.scss:436-449 the cancel's ::before block-size $spacing-05, 1px wide, centred (:505-510)
+    'type.data_table_head': '{type.heading_compact_01}', // _data-table.scss:132-136 thead type-style('heading-compact-01') (probe 14/18/600/0.16)
+    'type.data_table_cell': '{type.body_compact_01}', // _data-table.scss:138-143 tbody type-style('body-compact-01') (probe 14/18/400/0.16)
+    'type.data_table_title': '{type.heading03}', // _data-table.scss:103-107 type-style('heading-03') (probe 20/28/400/0)
+    'type.data_table_description': '{type.body_compact_01}', // _data-table.scss:109-121 type-style('body-compact-01')
+    'type.data_table_batch_label': '{type.body_compact_01}', // action/_data-table-action.scss:476-478 type-style('body-compact-01')
     // v11 narrow-screen cells of the form classes (plan 0162 E14; `CONTRACT-REQUESTS.md`, U5's wave)
     'control.breadcrumb_stacked_item_min_height': 0, // breadcrumb/_breadcrumb.scss:25-33 below md the items stack one line each, 18 apart: the base keeps the line; form.compact and form.medium give the target floor
     'control.notification_toast_width_max': 352, // notification/_toast-notification.scss:28-46 inline-size 288px, from breakpoint(max) 22rem

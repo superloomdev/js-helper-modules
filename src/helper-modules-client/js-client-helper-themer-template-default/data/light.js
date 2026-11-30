@@ -6066,7 +6066,6 @@ export default Object.freeze({
     'color.tile_container_hover': '{color.layer_hover_01}',
     'color.tile_label_disabled': '{color.text_disabled}',
     'color.tile_icon': '{color.icon_interactive}',
-    'color.tile_icon_disabled': '{color.icon_disabled}',
     'color.tile_mark': '{color.icon_secondary}',
     'color.tile_mark_selected': '{color.icon_primary}',
     'color.tile_mark_disabled': '{color.icon_disabled}',
@@ -6156,8 +6155,6 @@ export default Object.freeze({
     'color.card_focus': '{color.focus}',
     'color.card_divider': '{color.border_subtle_01}',
     'color.card_action_divider': '{color.layer_hover_01}',
-    'color.card_icon_container_hover': '{color.layer_hover_01}',
-    'color.card_icon_active': '{color.link_primary_hover}',
     'color.empty_state_title': '{color.text_primary}',
     'color.empty_state_subtitle': '{color.text_secondary}',
     'color.page_header_container': '{color.background}',
@@ -6220,6 +6217,38 @@ export default Object.freeze({
     'color.structured_list_cell_label': '{color.text_secondary}',
     'color.structured_list_cell_label_selected': '{color.text_primary}',
     'color.structured_list_check': '{color.icon_primary}',
+    'color.data_table_head_container': '{color.layer_accent_01}',
+    'color.data_table_head_label': '{color.text_primary}',
+    'color.data_table_container': '{color.layer_01}',
+    'color.data_table_cell_label': '{color.text_secondary}',
+    'color.data_table_cell_label_hover': '{color.text_primary}',
+    'color.data_table_border': '{color.border_subtle_01}',
+    'color.data_table_expand_border': '{color.border_subtle_00}',
+    'color.data_table_row_container_hover': '{color.layer_hover_01}',
+    'color.data_table_row_container_selected': '{color.layer_selected_01}',
+    'color.data_table_row_border_selected': '{color.layer_active_01}',
+    'color.data_table_row_border_selected_hover': '{color.layer_selected_hover_01}',
+    'color.data_table_row_border_selected_first': '{color.border_subtle_selected_01}',
+    'color.data_table_zebra_container': '{color.layer_accent_01}',
+    'color.data_table_sort_container_hover': '{color.layer_selected_hover_01}',
+    'color.data_table_sort_container_active': '{color.layer_selected_hover_01}',
+    'color.data_table_sort_icon': '{color.icon_primary}',
+    'color.data_table_expand_icon': '{color.layer_selected_inverse}',
+    'color.data_table_header_container': '{color.layer_01}',
+    'color.data_table_title': '{color.text_primary}',
+    'color.data_table_description': '{color.text_secondary}',
+    'color.data_table_skeleton_head_bar': '{color.skeleton_element}',
+    'color.data_table_batch_container': '{color.background_brand}',
+    'color.data_table_batch_label': '{color.text_on_color}',
+    'color.data_table_batch_icon': '{color.icon_on_color}',
+    'color.data_table_batch_action_hover': '{color.button_primary_hover}',
+    'color.data_table_batch_focus': '{color.layer_01}',
+    'color.data_table_toolbar_container': '{color.layer_01}',
+    'color.data_table_toolbar_icon': '{color.icon_primary}',
+    'color.data_table_toolbar_action_hover': '{color.field_hover_01}',
+    'color.data_table_toolbar_action_open': '{color.layer_02}',
+    'color.data_table_toolbar_menu_container': '{color.layer_02}',
+    'color.data_table_search_container_hover': '{color.field_hover_01}',
     'control.field_outline_width': '{border.width_01}',
     'control.field_outline_width_focus': '{border.width_01}',
     'control.field_invalid_ring_width': '{border.width_02}',
@@ -6661,8 +6690,6 @@ export default Object.freeze({
     'control.card_actions_offset': '{spacing.spacing_02}',
     'control.card_action_divider_height': 24,
     'control.card_action_divider_width': 0.8,
-    'control.card_icon_padding': '{spacing.spacing_03}',
-    'control.card_icon_gap': '{spacing.spacing_05}',
     'control.empty_state_title_gap': '{spacing.spacing_03}',
     'control.empty_state_subtitle_gap': '{spacing.spacing_05}',
     'control.empty_state_illustration_size': '{spacing.spacing_11}',
@@ -6761,6 +6788,55 @@ export default Object.freeze({
     'control.tag_set_dialog_height_ratio': 0.9,
     'control.tag_set_dialog_max_height': 450,
     'control.structured_list_cell_max_width': 576,
+    'control.data_table_cell_padding_inline': '{spacing.spacing_05}',
+    'control.data_table_cell_padding_block_xs': 2,
+    'control.data_table_cell_padding_top_sm': 7,
+    'control.data_table_cell_padding_bottom_sm': 6,
+    'control.data_table_cell_padding_block_xl': '{spacing.spacing_05}',
+    'control.data_table_head_padding_block_xs': 2,
+    'control.data_table_head_padding_block_sm': 7,
+    'control.data_table_head_padding_block_xl': '{spacing.spacing_05}',
+    'control.data_table_container_padding_top': '{spacing.spacing_01}',
+    'control.data_table_header_padding_top': '{spacing.spacing_05}',
+    'control.data_table_header_padding_bottom': '{spacing.spacing_06}',
+    'control.data_table_header_padding_inline': '{spacing.spacing_05}',
+    'control.data_table_description_max_width': 672,
+    'control.data_table_description_max_width_md': 420,
+    'control.data_table_sort_icon_size': 20,
+    'control.data_table_sort_icon_gap': '{spacing.spacing_03}',
+    'control.data_table_sort_icon_top_xl': 13,
+    'control.data_table_expand_padding_start': '{spacing.spacing_03}',
+    'control.data_table_expand_padding_block': '{spacing.spacing_03}',
+    'control.data_table_expand_padding_block_sm': 0,
+    'control.data_table_expand_padding_block_md': '{spacing.spacing_02}',
+    'control.data_table_expand_padding_top_xl': 10,
+    'control.data_table_expand_padding_bottom_xl': 22,
+    'control.data_table_expand_button_padding_inline': '{spacing.spacing_03}',
+    'control.data_table_expanded_padding_start': 56,
+    'control.data_table_expanded_padding_start_selection': 88,
+    'control.data_table_expanded_padding_top': '{spacing.spacing_05}',
+    'control.data_table_expanded_padding_bottom': '{spacing.spacing_06}',
+    'control.data_table_skeleton_bar_width': 64,
+    'control.data_table_skeleton_bar_height': 16,
+    'control.data_table_skeleton_title_width': 120,
+    'control.data_table_skeleton_title_height': 24,
+    'control.data_table_skeleton_description_width': 160,
+    'control.data_table_skeleton_description_gap': '{spacing.spacing_03}',
+    'control.data_table_checkbox_column': 40,
+    'control.data_table_checkbox_padding_start': '{spacing.spacing_05}',
+    'control.data_table_checkbox_padding_end': '{spacing.spacing_02}',
+    'control.data_table_checkbox_padding_inline_expand': 6,
+    'control.data_table_checkbox_padding_block': 3,
+    'control.data_table_checkbox_padding_top_xl': 13,
+    'control.data_table_checkbox_label_height': '{spacing.spacing_06}',
+    'control.data_table_checkbox_box_top': '{spacing.spacing_01}',
+    'control.data_table_radio_column': 48,
+    'control.data_table_radio_padding_top_xl': '{spacing.spacing_05}',
+    'control.data_table_batch_padding_inline': '{spacing.spacing_05}',
+    'control.data_table_batch_divider_gap': '{spacing.spacing_03}',
+    'control.data_table_batch_action_padding_inline': '{spacing.spacing_05}',
+    'control.data_table_batch_icon_gap': '{spacing.spacing_03}',
+    'control.data_table_batch_cancel_rule_height': '{spacing.spacing_05}',
     'type.field_value': '{type.body_compact_01}',
     'type.field_label': '{type.label01}',
     'type.field_helper': '{type.helper_text_01}',
@@ -6921,6 +6997,11 @@ export default Object.freeze({
     },
     'type.structured_list_head': '{type.heading_compact_01}',
     'type.structured_list_cell': '{type.body01}',
+    'type.data_table_head': '{type.heading_compact_01}',
+    'type.data_table_cell': '{type.body_compact_01}',
+    'type.data_table_title': '{type.heading03}',
+    'type.data_table_description': '{type.body_compact_01}',
+    'type.data_table_batch_label': '{type.body_compact_01}',
     'shadow.level_00': {
       'shadow': true,
       'layers': [
@@ -10195,9 +10276,6 @@ export default Object.freeze({
     'color.tile_icon': {
       'group': 'color'
     },
-    'color.tile_icon_disabled': {
-      'group': 'color'
-    },
     'color.tile_mark': {
       'group': 'color'
     },
@@ -10426,12 +10504,6 @@ export default Object.freeze({
     'color.card_action_divider': {
       'group': 'color'
     },
-    'color.card_icon_container_hover': {
-      'group': 'color'
-    },
-    'color.card_icon_active': {
-      'group': 'color'
-    },
     'color.empty_state_title': {
       'group': 'color'
     },
@@ -10616,6 +10688,102 @@ export default Object.freeze({
       'group': 'color'
     },
     'color.structured_list_check': {
+      'group': 'color'
+    },
+    'color.data_table_head_container': {
+      'group': 'color'
+    },
+    'color.data_table_head_label': {
+      'group': 'color'
+    },
+    'color.data_table_container': {
+      'group': 'color'
+    },
+    'color.data_table_cell_label': {
+      'group': 'color'
+    },
+    'color.data_table_cell_label_hover': {
+      'group': 'color'
+    },
+    'color.data_table_border': {
+      'group': 'color'
+    },
+    'color.data_table_expand_border': {
+      'group': 'color'
+    },
+    'color.data_table_row_container_hover': {
+      'group': 'color'
+    },
+    'color.data_table_row_container_selected': {
+      'group': 'color'
+    },
+    'color.data_table_row_border_selected': {
+      'group': 'color'
+    },
+    'color.data_table_row_border_selected_hover': {
+      'group': 'color'
+    },
+    'color.data_table_row_border_selected_first': {
+      'group': 'color'
+    },
+    'color.data_table_zebra_container': {
+      'group': 'color'
+    },
+    'color.data_table_sort_container_hover': {
+      'group': 'color'
+    },
+    'color.data_table_sort_container_active': {
+      'group': 'color'
+    },
+    'color.data_table_sort_icon': {
+      'group': 'color'
+    },
+    'color.data_table_expand_icon': {
+      'group': 'color'
+    },
+    'color.data_table_header_container': {
+      'group': 'color'
+    },
+    'color.data_table_title': {
+      'group': 'color'
+    },
+    'color.data_table_description': {
+      'group': 'color'
+    },
+    'color.data_table_skeleton_head_bar': {
+      'group': 'color'
+    },
+    'color.data_table_batch_container': {
+      'group': 'color'
+    },
+    'color.data_table_batch_label': {
+      'group': 'color'
+    },
+    'color.data_table_batch_icon': {
+      'group': 'color'
+    },
+    'color.data_table_batch_action_hover': {
+      'group': 'color'
+    },
+    'color.data_table_batch_focus': {
+      'group': 'color'
+    },
+    'color.data_table_toolbar_container': {
+      'group': 'color'
+    },
+    'color.data_table_toolbar_icon': {
+      'group': 'color'
+    },
+    'color.data_table_toolbar_action_hover': {
+      'group': 'color'
+    },
+    'color.data_table_toolbar_action_open': {
+      'group': 'color'
+    },
+    'color.data_table_toolbar_menu_container': {
+      'group': 'color'
+    },
+    'color.data_table_search_container_hover': {
       'group': 'color'
     },
     'control.field_outline_width': {
@@ -11941,12 +12109,6 @@ export default Object.freeze({
     'control.card_action_divider_width': {
       'group': 'dimension'
     },
-    'control.card_icon_padding': {
-      'group': 'dimension'
-    },
-    'control.card_icon_gap': {
-      'group': 'dimension'
-    },
     'control.empty_state_title_gap': {
       'group': 'dimension'
     },
@@ -12241,6 +12403,153 @@ export default Object.freeze({
     'control.structured_list_cell_max_width': {
       'group': 'dimension'
     },
+    'control.data_table_cell_padding_inline': {
+      'group': 'dimension'
+    },
+    'control.data_table_cell_padding_block_xs': {
+      'group': 'dimension'
+    },
+    'control.data_table_cell_padding_top_sm': {
+      'group': 'dimension'
+    },
+    'control.data_table_cell_padding_bottom_sm': {
+      'group': 'dimension'
+    },
+    'control.data_table_cell_padding_block_xl': {
+      'group': 'dimension'
+    },
+    'control.data_table_head_padding_block_xs': {
+      'group': 'dimension'
+    },
+    'control.data_table_head_padding_block_sm': {
+      'group': 'dimension'
+    },
+    'control.data_table_head_padding_block_xl': {
+      'group': 'dimension'
+    },
+    'control.data_table_container_padding_top': {
+      'group': 'dimension'
+    },
+    'control.data_table_header_padding_top': {
+      'group': 'dimension'
+    },
+    'control.data_table_header_padding_bottom': {
+      'group': 'dimension'
+    },
+    'control.data_table_header_padding_inline': {
+      'group': 'dimension'
+    },
+    'control.data_table_description_max_width': {
+      'group': 'dimension'
+    },
+    'control.data_table_description_max_width_md': {
+      'group': 'dimension'
+    },
+    'control.data_table_sort_icon_size': {
+      'group': 'dimension'
+    },
+    'control.data_table_sort_icon_gap': {
+      'group': 'dimension'
+    },
+    'control.data_table_sort_icon_top_xl': {
+      'group': 'dimension'
+    },
+    'control.data_table_expand_padding_start': {
+      'group': 'dimension'
+    },
+    'control.data_table_expand_padding_block': {
+      'group': 'dimension'
+    },
+    'control.data_table_expand_padding_block_sm': {
+      'group': 'dimension'
+    },
+    'control.data_table_expand_padding_block_md': {
+      'group': 'dimension'
+    },
+    'control.data_table_expand_padding_top_xl': {
+      'group': 'dimension'
+    },
+    'control.data_table_expand_padding_bottom_xl': {
+      'group': 'dimension'
+    },
+    'control.data_table_expand_button_padding_inline': {
+      'group': 'dimension'
+    },
+    'control.data_table_expanded_padding_start': {
+      'group': 'dimension'
+    },
+    'control.data_table_expanded_padding_start_selection': {
+      'group': 'dimension'
+    },
+    'control.data_table_expanded_padding_top': {
+      'group': 'dimension'
+    },
+    'control.data_table_expanded_padding_bottom': {
+      'group': 'dimension'
+    },
+    'control.data_table_skeleton_bar_width': {
+      'group': 'dimension'
+    },
+    'control.data_table_skeleton_bar_height': {
+      'group': 'dimension'
+    },
+    'control.data_table_skeleton_title_width': {
+      'group': 'dimension'
+    },
+    'control.data_table_skeleton_title_height': {
+      'group': 'dimension'
+    },
+    'control.data_table_skeleton_description_width': {
+      'group': 'dimension'
+    },
+    'control.data_table_skeleton_description_gap': {
+      'group': 'dimension'
+    },
+    'control.data_table_checkbox_column': {
+      'group': 'dimension'
+    },
+    'control.data_table_checkbox_padding_start': {
+      'group': 'dimension'
+    },
+    'control.data_table_checkbox_padding_end': {
+      'group': 'dimension'
+    },
+    'control.data_table_checkbox_padding_inline_expand': {
+      'group': 'dimension'
+    },
+    'control.data_table_checkbox_padding_block': {
+      'group': 'dimension'
+    },
+    'control.data_table_checkbox_padding_top_xl': {
+      'group': 'dimension'
+    },
+    'control.data_table_checkbox_label_height': {
+      'group': 'dimension'
+    },
+    'control.data_table_checkbox_box_top': {
+      'group': 'dimension'
+    },
+    'control.data_table_radio_column': {
+      'group': 'dimension'
+    },
+    'control.data_table_radio_padding_top_xl': {
+      'group': 'dimension'
+    },
+    'control.data_table_batch_padding_inline': {
+      'group': 'dimension'
+    },
+    'control.data_table_batch_divider_gap': {
+      'group': 'dimension'
+    },
+    'control.data_table_batch_action_padding_inline': {
+      'group': 'dimension'
+    },
+    'control.data_table_batch_icon_gap': {
+      'group': 'dimension'
+    },
+    'control.data_table_batch_cancel_rule_height': {
+      'group': 'dimension'
+    },
     'type.field_value': {
       'group': 'typeSet'
     },
@@ -12467,6 +12776,21 @@ export default Object.freeze({
       'group': 'typeSet'
     },
     'type.structured_list_cell': {
+      'group': 'typeSet'
+    },
+    'type.data_table_head': {
+      'group': 'typeSet'
+    },
+    'type.data_table_cell': {
+      'group': 'typeSet'
+    },
+    'type.data_table_title': {
+      'group': 'typeSet'
+    },
+    'type.data_table_description': {
+      'group': 'typeSet'
+    },
+    'type.data_table_batch_label': {
       'group': 'typeSet'
     },
     'shadow.level_00': {
