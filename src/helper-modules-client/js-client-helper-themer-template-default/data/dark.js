@@ -6252,7 +6252,7 @@ export default Object.freeze({
     'color.data_table_title': '{color.text_primary}',
     'color.data_table_description': '{color.text_secondary}',
     'color.data_table_skeleton_head_bar': '{color.skeleton_element}',
-    'color.data_table_batch_container': '{color.background_brand}',
+    'color.data_table_batch_container': '{color.button_primary}',
     'color.data_table_batch_label': '{color.text_on_color}',
     'color.data_table_batch_icon': '{color.icon_on_color}',
     'color.data_table_batch_action_hover': '{color.button_primary_hover}',

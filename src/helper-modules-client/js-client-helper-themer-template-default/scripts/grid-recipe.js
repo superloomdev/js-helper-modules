@@ -1496,7 +1496,7 @@ export default function buildGridRecipe (grid) {
     'color.data_table_title': colorOf('text_primary'), // _data-table.scss:103-107 the title color $text-primary
     'color.data_table_description': colorOf('text_secondary'), // _data-table.scss:109-121 the description color $text-secondary
     'color.data_table_skeleton_head_bar': colorOf('skeleton_element'), // skeleton/_data-table-skeleton.scss:49-51 th span background $skeleton-element
-    'color.data_table_batch_container': colorOf('background_brand'), // action/_data-table-action.scss:341-358,459-470 .cds--batch-actions and .cds--batch-summary background-color $background-brand
+    'color.data_table_batch_container': colorOf('button_primary'), // action/_data-table-action.scss:341-358,459-470 .cds--batch-actions and .cds--batch-summary background-color $background-brand, the primary button's blue (the batch actions are primary buttons, TableBatchAction.js); this template's background_brand is its brand ramp's step 0
     'color.data_table_batch_label': colorOf('text_on_color'), // action/_data-table-action.scss:378-383,459-470 the summary's and the actions' color $text-on-color; :436-449 the cancel's rule
     'color.data_table_batch_icon': colorOf('icon_on_color'), // action/_data-table-action.scss:392-396 the actions' icon fill $icon-on-color
     'color.data_table_batch_action_hover': colorOf('button_primary_hover'), // the batch actions are primary buttons (TableBatchAction.js): button/_button.scss primary :hover $button-primary-hover (probe #0050e6)
