@@ -43,8 +43,8 @@ describe('carbon template - profile identity', () => {
     assert.equal(profile.id, 'carbon-v11');
   });
 
-  it('should export contract_version 11', () => {
-    assert.equal(profile.contract_version, 11);
+  it('should export contract_version 12', () => {
+    assert.equal(profile.contract_version, 12);
   });
 
   it('should export reference with Carbon package versions', () => {
@@ -897,7 +897,6 @@ const V10_RAW = {
     'control.tile_icon_size': 20,
     'control.tile_icon_inset': '{spacing.spacing_04}',
     'color.tile_icon': '{color.icon_interactive}',
-    'color.tile_icon_disabled': '{color.icon_disabled}',
     'control.tile_border_width': '{border.width_01}',
     'control.tile_mark_space': '{spacing.spacing_09}',
     'control.tile_mark_size': 16,
@@ -1074,10 +1073,6 @@ const V10_RAW = {
     'control.card_action_divider_height': 24,
     'control.card_action_divider_width': 0.8,
     'color.card_action_divider': '{color.layer_hover_01}',
-    'control.card_icon_padding': '{spacing.spacing_03}',
-    'control.card_icon_gap': '{spacing.spacing_05}',
-    'color.card_icon_container_hover': '{color.layer_hover_01}',
-    'color.card_icon_active': '{color.link_primary_hover}',
     'type.empty_state_title': '{type.heading03}',
     'type.empty_state_title_small': '{type.body_compact_02}',
     'type.empty_state_subtitle': '{type.body01}',
@@ -1153,7 +1148,6 @@ const V10_BUILT = {
     'control.tile_icon_size': {v:20},
     'control.tile_icon_inset': {a:'spacing.spacing_04'},
     'color.tile_icon': {a:'color.icon_interactive'},
-    'color.tile_icon_disabled': {a:'color.icon_disabled'},
     'control.tile_border_width': {a:'border.width_01'},
     'control.tile_mark_space': {a:'spacing.spacing_09'},
     'control.tile_mark_size': {v:16},
@@ -1330,10 +1324,6 @@ const V10_BUILT = {
     'control.card_action_divider_height': {v:24},
     'control.card_action_divider_width': {v:0.8},
     'color.card_action_divider': {a:'color.layer_hover_01'},
-    'control.card_icon_padding': {a:'spacing.spacing_03'},
-    'control.card_icon_gap': {a:'spacing.spacing_05'},
-    'color.card_icon_container_hover': {a:'color.layer_hover_01'},
-    'color.card_icon_active': {a:'color.link_primary_hover'},
     'type.empty_state_title': {a:'type.heading03'},
     'type.empty_state_title_small': {a:'type.body_compact_02'},
     'type.empty_state_subtitle': {a:'type.body01'},
@@ -1404,7 +1394,7 @@ describe('carbon template - contract v10 census cells', () => {
       for (const [name, expected] of Object.entries(V10_RAW)) {
         assert.deepEqual(tokens[name], expected, schemeName + ' ' + name);
       }
-      assert.equal(Object.keys(tokens).length, 1868, schemeName + ' token count');
+      assert.equal(Object.keys(tokens).length, 1949, schemeName + ' token count');
     }
   });
 
@@ -1481,7 +1471,7 @@ describe('carbon template - contract v11 header and narrow-screen cells', () => 
       for (const [name, expected] of Object.entries(V11_RAW)) {
         assert.deepEqual(tokens[name], expected, schemeName + ' ' + name);
       }
-      assert.equal(Object.keys(tokens).length, 1868, schemeName + ' token count');
+      assert.equal(Object.keys(tokens).length, 1949, schemeName + ' token count');
     }
   });
 
@@ -1625,7 +1615,111 @@ describe('carbon template - contract v11 amendment 4 cells', () => {
       for (const [name, expected] of Object.entries(V11_AMEND_4_RAW)) {
         assert.deepEqual(tokens[name], expected, schemeName + ' ' + name);
       }
-      assert.equal(Object.keys(tokens).length, 1868, schemeName + ' token count');
+      assert.equal(Object.keys(tokens).length, 1949, schemeName + ' token count');
+    }
+  });
+
+});
+
+// Contract v12 (plan 0162 U9): the data table family
+const V12_RAW = {
+  'color.data_table_head_container': '{color.layer_accent_01}',
+  'color.data_table_head_label': '{color.text_primary}',
+  'color.data_table_container': '{color.layer_01}',
+  'color.data_table_cell_label': '{color.text_secondary}',
+  'color.data_table_cell_label_hover': '{color.text_primary}',
+  'color.data_table_border': '{color.border_subtle_01}',
+  'color.data_table_expand_border': '{color.border_subtle_00}',
+  'color.data_table_row_container_hover': '{color.layer_hover_01}',
+  'color.data_table_row_container_selected': '{color.layer_selected_01}',
+  'color.data_table_row_border_selected': '{color.layer_active_01}',
+  'color.data_table_row_border_selected_hover': '{color.layer_selected_hover_01}',
+  'color.data_table_row_border_selected_first': '{color.border_subtle_selected_01}',
+  'color.data_table_zebra_container': '{color.layer_accent_01}',
+  'color.data_table_sort_container_hover': '{color.layer_selected_hover_01}',
+  'color.data_table_sort_container_active': '{color.layer_selected_hover_01}',
+  'color.data_table_sort_icon': '{color.icon_primary}',
+  'color.data_table_expand_icon': '{color.layer_selected_inverse}',
+  'color.data_table_header_container': '{color.layer_01}',
+  'color.data_table_title': '{color.text_primary}',
+  'color.data_table_description': '{color.text_secondary}',
+  'color.data_table_skeleton_head_bar': '{color.skeleton_element}',
+  'color.data_table_batch_container': '{color.background_brand}',
+  'color.data_table_batch_label': '{color.text_on_color}',
+  'color.data_table_batch_icon': '{color.icon_on_color}',
+  'color.data_table_batch_action_hover': '{color.button_primary_hover}',
+  'color.data_table_batch_focus': '{color.layer_01}',
+  'color.data_table_toolbar_container': '{color.layer_01}',
+  'color.data_table_toolbar_icon': '{color.icon_primary}',
+  'color.data_table_toolbar_action_hover': '{color.field_hover_01}',
+  'color.data_table_toolbar_action_open': '{color.layer_02}',
+  'color.data_table_toolbar_menu_container': '{color.layer_02}',
+  'color.data_table_search_container_hover': '{color.field_hover_01}',
+  'control.data_table_cell_padding_inline': '{spacing.spacing_05}',
+  'control.data_table_cell_padding_block_xs': 2,
+  'control.data_table_cell_padding_top_sm': 7,
+  'control.data_table_cell_padding_bottom_sm': 6,
+  'control.data_table_cell_padding_block_xl': '{spacing.spacing_05}',
+  'control.data_table_head_padding_block_xs': 2,
+  'control.data_table_head_padding_block_sm': 7,
+  'control.data_table_head_padding_block_xl': '{spacing.spacing_05}',
+  'control.data_table_container_padding_top': '{spacing.spacing_01}',
+  'control.data_table_header_padding_top': '{spacing.spacing_05}',
+  'control.data_table_header_padding_bottom': '{spacing.spacing_06}',
+  'control.data_table_header_padding_inline': '{spacing.spacing_05}',
+  'control.data_table_description_max_width': 672,
+  'control.data_table_description_max_width_md': 420,
+  'control.data_table_sort_icon_size': 20,
+  'control.data_table_sort_icon_gap': '{spacing.spacing_03}',
+  'control.data_table_sort_icon_top_xl': 13,
+  'control.data_table_expand_padding_start': '{spacing.spacing_03}',
+  'control.data_table_expand_padding_block': '{spacing.spacing_03}',
+  'control.data_table_expand_padding_block_sm': 0,
+  'control.data_table_expand_padding_block_md': '{spacing.spacing_02}',
+  'control.data_table_expand_padding_top_xl': 10,
+  'control.data_table_expand_padding_bottom_xl': 22,
+  'control.data_table_expand_button_padding_inline': '{spacing.spacing_03}',
+  'control.data_table_expanded_padding_start': 56,
+  'control.data_table_expanded_padding_start_selection': 88,
+  'control.data_table_expanded_padding_top': '{spacing.spacing_05}',
+  'control.data_table_expanded_padding_bottom': '{spacing.spacing_06}',
+  'control.data_table_skeleton_bar_width': 64,
+  'control.data_table_skeleton_bar_height': 16,
+  'control.data_table_skeleton_title_width': 120,
+  'control.data_table_skeleton_title_height': 24,
+  'control.data_table_skeleton_description_width': 160,
+  'control.data_table_skeleton_description_gap': '{spacing.spacing_03}',
+  'control.data_table_checkbox_column': 40,
+  'control.data_table_checkbox_padding_start': '{spacing.spacing_05}',
+  'control.data_table_checkbox_padding_end': '{spacing.spacing_02}',
+  'control.data_table_checkbox_padding_inline_expand': 6,
+  'control.data_table_checkbox_padding_block': 3,
+  'control.data_table_checkbox_padding_top_xl': 13,
+  'control.data_table_checkbox_label_height': '{spacing.spacing_06}',
+  'control.data_table_checkbox_box_top': '{spacing.spacing_01}',
+  'control.data_table_radio_column': 48,
+  'control.data_table_radio_padding_top_xl': '{spacing.spacing_05}',
+  'control.data_table_batch_padding_inline': '{spacing.spacing_05}',
+  'control.data_table_batch_divider_gap': '{spacing.spacing_03}',
+  'control.data_table_batch_action_padding_inline': '{spacing.spacing_05}',
+  'control.data_table_batch_icon_gap': '{spacing.spacing_03}',
+  'control.data_table_batch_cancel_rule_height': '{spacing.spacing_05}',
+  'type.data_table_head': '{type.heading_compact_01}',
+  'type.data_table_cell': '{type.body_compact_01}',
+  'type.data_table_title': '{type.heading03}',
+  'type.data_table_description': '{type.body_compact_01}',
+  'type.data_table_batch_label': '{type.body_compact_01}'
+};
+
+describe('carbon template - contract v12 data table cells', () => {
+
+  it('should answer the data table cells identically in each scheme', () => {
+    for (const schemeName of ['white', 'g10', 'g90', 'g100']) {
+      const tokens = profile.schemes[schemeName].tokens;
+      for (const [name, expected] of Object.entries(V12_RAW)) {
+        assert.deepEqual(tokens[name], expected, schemeName + ' ' + name);
+      }
+      assert.equal(Object.keys(tokens).length, 1949, schemeName + ' token count');
     }
   });
 

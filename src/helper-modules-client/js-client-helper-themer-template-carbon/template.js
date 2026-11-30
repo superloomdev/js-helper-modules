@@ -14,7 +14,7 @@ import brands from './brands.js';
 
 export default Object.freeze({
   id: 'carbon-v11',
-  contract_version: 11,
+  contract_version: 12,
   reference: {
     themes: '@carbon/themes@11.85.0',
     type: '@carbon/type@11.71.0',
