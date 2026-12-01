@@ -65,8 +65,8 @@ describe('default template - profile identity', () => {
     assert.equal(profile.id, 'superloom-default');
   });
 
-  it('should export contract_version 12', () => {
-    assert.equal(profile.contract_version, 12);
+  it('should export contract_version 13', () => {
+    assert.equal(profile.contract_version, 13);
   });
 
   it('should have light and dark schemes', () => {
@@ -1319,7 +1319,7 @@ describe('default template - contract v10 census cells', () => {
       for (const [name, expected] of Object.entries(V10_RAW)) {
         assert.deepEqual(tokens[name], expected, schemeName + ' ' + name);
       }
-      assert.equal(Object.keys(tokens).length, 1949, schemeName + ' token count');
+      assert.equal(Object.keys(tokens).length, 2074, schemeName + ' token count');
     }
   });
 
@@ -1396,7 +1396,7 @@ describe('default template - contract v11 header and narrow-screen cells', () =>
       for (const [name, expected] of Object.entries(V11_RAW)) {
         assert.deepEqual(tokens[name], expected, schemeName + ' ' + name);
       }
-      assert.equal(Object.keys(tokens).length, 1949, schemeName + ' token count');
+      assert.equal(Object.keys(tokens).length, 2074, schemeName + ' token count');
     }
   });
 
@@ -1530,7 +1530,7 @@ describe('default template - contract v11 amendment 4 cells', () => {
       for (const [name, expected] of Object.entries(V11_AMEND_4_RAW)) {
         assert.deepEqual(tokens[name], expected, schemeName + ' ' + name);
       }
-      assert.equal(Object.keys(tokens).length, 1949, schemeName + ' token count');
+      assert.equal(Object.keys(tokens).length, 2074, schemeName + ' token count');
     }
   });
 
@@ -1634,7 +1634,150 @@ describe('default template - contract v12 data table cells', () => {
       for (const [name, expected] of Object.entries(V12_RAW)) {
         assert.deepEqual(tokens[name], expected, schemeName + ' ' + name);
       }
-      assert.equal(Object.keys(tokens).length, 1949, schemeName + ' token count');
+      assert.equal(Object.keys(tokens).length, 2074, schemeName + ' token count');
+    }
+  });
+
+});
+
+// Contract v13 (plan 0162 U12): the mobile patterns
+const V13_RAW = {
+  'color.bottom_navigation_bar_container': '{color.layer_01}',
+  'color.bottom_navigation_bar_border': '{color.border_subtle_01}',
+  'color.bottom_navigation_bar_indicator': '{color.border_interactive}',
+  'color.bottom_navigation_bar_container_active': '{color.layer_active_01}',
+  'color.bottom_navigation_bar_label': '{color.icon_secondary}',
+  'color.bottom_navigation_bar_label_active': '{color.icon_primary}',
+  'color.bottom_navigation_bar_label_disabled': '{color.icon_disabled}',
+  'color.top_navigation_bar_container': '{color.layer_01}',
+  'color.top_navigation_bar_border': '{color.border_subtle_01}',
+  'color.top_navigation_bar_title': '{color.text_primary}',
+  'color.top_navigation_bar_subtitle': '{color.text_secondary}',
+  'color.top_navigation_bar_item_active': '{color.background_active}',
+  'color.top_navigation_bar_link': '{color.link_primary}',
+  'color.top_navigation_bar_icon': '{color.icon_primary}',
+  'color.top_navigation_bar_icon_disabled': '{color.icon_disabled}',
+  'color.bottom_toolbar_container': '{color.layer_01}',
+  'color.bottom_toolbar_border': '{color.border_subtle_01}',
+  'color.bottom_toolbar_icon': '{color.icon_primary}',
+  'color.bottom_toolbar_icon_disabled': '{color.icon_disabled}',
+  'color.bottom_toolbar_item_active': '{color.layer_active_01}',
+  'color.bottom_toolbar_link': '{color.link_primary}',
+  'color.bottom_toolbar_primary_action_container': '{color.button_primary}',
+  'color.bottom_toolbar_primary_action_container_active': '{color.button_primary_active}',
+  'color.bottom_toolbar_primary_action_container_disabled': '{color.button_disabled}',
+  'color.bottom_toolbar_primary_action_icon': '{color.text_on_color}',
+  'color.bottom_toolbar_primary_action_icon_disabled': '{color.text_on_color_disabled}',
+  'color.action_sheet_scrim': '{color.overlay}',
+  'color.action_sheet_container': '{color.layer_01}',
+  'color.action_sheet_border': '{color.border_subtle_01}',
+  'color.action_sheet_title': '{color.text_primary}',
+  'color.action_sheet_body': '{color.text_helper}',
+  'color.action_sheet_option': '{color.text_primary}',
+  'color.action_sheet_option_active': '{color.button_secondary_active}',
+  'color.action_sheet_option_danger': '{color.button_danger_primary}',
+  'color.action_sheet_option_danger_label': '{color.text_primary}',
+  'color.action_sheet_divider': '{color.border_subtle_00}',
+  'color.action_sheet_icon': '{color.icon_primary}',
+  'color.action_sheet_cancel_container': '{color.button_secondary}',
+  'color.action_sheet_cancel_container_active': '{color.layer_active_01}',
+  'color.action_sheet_cancel_label': '{color.text_on_color}',
+  'color.ui_panel_scrim': '{color.overlay}',
+  'color.ui_panel_container': '{color.layer_01}',
+  'color.ui_panel_border': '{color.border_subtle_01}',
+  'color.ui_panel_item_label': '{color.text_secondary}',
+  'color.ui_panel_item_label_disabled': '{color.text_disabled}',
+  'color.ui_panel_item_container_active': '{color.layer_active_01}',
+  'color.ui_panel_item_container_open': '{color.background_selected}',
+  'color.ui_panel_item_indicator': '{color.border_interactive}',
+  'color.navigation_list_item_container': '{color.layer_01}',
+  'color.navigation_list_item_border': '{color.border_subtle_01}',
+  'color.navigation_list_item_container_active': '{color.layer_active_01}',
+  'color.navigation_list_item_label': '{color.text_primary}',
+  'color.navigation_list_item_label_disabled': '{color.text_disabled}',
+  'color.navigation_list_item_subtext': '{color.text_secondary}',
+  'color.navigation_list_item_badge': '{color.button_primary}',
+  'color.navigation_list_item_icon': '{color.text_primary}',
+  'control.bottom_navigation_bar_height': 49,
+  'control.bottom_navigation_bar_indicator_width': 4,
+  'control.bottom_navigation_bar_padding_top': 6,
+  'control.bottom_navigation_bar_padding_inline': 2,
+  'control.bottom_navigation_bar_icon_size': 20,
+  'control.top_navigation_bar_height': 48,
+  'control.top_navigation_bar_seat_width': 100,
+  'control.top_navigation_bar_seat_width_single': 50,
+  'control.top_navigation_bar_link_padding_block': 13,
+  'control.top_navigation_bar_link_padding_outer': 16,
+  'control.top_navigation_bar_link_padding_inner': 8,
+  'control.top_navigation_bar_page_padding_inline': 16,
+  'control.top_navigation_bar_page_gap': 8,
+  'control.top_navigation_bar_content_padding': 16,
+  'control.bottom_toolbar_height': 49,
+  'control.bottom_toolbar_item_size': 48,
+  'control.bottom_toolbar_icon_size': 20,
+  'control.bottom_toolbar_link_padding': 13,
+  'control.bottom_toolbar_primary_action_bar_height': 48,
+  'control.bottom_toolbar_primary_action_size': 56,
+  'control.bottom_toolbar_primary_action_raise': 28,
+  'control.bottom_toolbar_primary_action_margin': 16,
+  'control.bottom_toolbar_primary_action_padding': 16,
+  'control.bottom_toolbar_primary_action_icon_size': 24,
+  'control.action_sheet_inset': 16,
+  'control.action_sheet_max_width': 480,
+  'control.action_sheet_padding_top': 22,
+  'control.action_sheet_padding_inline': 16,
+  'control.action_sheet_text_gap': 8,
+  'control.action_sheet_option_padding_block': 13,
+  'control.action_sheet_icon_size': 20,
+  'control.ui_panel_top_inset': 48,
+  'control.ui_panel_end_inset': 48,
+  'control.ui_panel_padding_bottom': 48,
+  'control.ui_panel_item_min_height': 48,
+  'control.ui_panel_item_padding_inline': 16,
+  'control.ui_panel_item_padding_block': 13,
+  'control.ui_panel_item_icon_padding': 14,
+  'control.ui_panel_item_icon_size': 20,
+  'control.ui_panel_item_indicator_width': 4,
+  'control.ui_panel_item_nested_padding_icon': 24,
+  'control.ui_panel_item_nested_padding': 72,
+  'control.navigation_list_item_min_height': 48,
+  'control.navigation_list_item_padding_end': 14,
+  'control.navigation_list_item_padding_block': 13,
+  'control.navigation_list_item_padding_start': 16,
+  'control.navigation_list_item_padding_start_unread': 30,
+  'control.navigation_list_item_seat_top_reverse': 29,
+  'control.navigation_list_item_badge_size': 6,
+  'control.navigation_list_item_badge_start': 17,
+  'control.navigation_list_item_badge_offset': 9,
+  'control.navigation_list_item_end_gap': 8,
+  'control.navigation_list_item_icon_size': 20,
+  'control.navigation_list_item_seat_size': 48,
+  'control.navigation_list_item_icon_padding': 14,
+  'type.bottom_navigation_bar_label': '{type.label01}',
+  'type.bottom_navigation_bar_label_active': '{type.label01}',
+  'type.top_navigation_bar_title': '{type.heading_compact_02}',
+  'type.top_navigation_bar_subtitle': '{type.helper_text_01}',
+  'type.top_navigation_bar_page_title': '{type.heading05}',
+  'type.top_navigation_bar_link': '{type.body_compact_02}',
+  'type.bottom_toolbar_link': '{type.body_compact_02}',
+  'type.action_sheet_title': '{type.heading_compact_01}',
+  'type.action_sheet_body': '{type.helper_text_01}',
+  'type.action_sheet_option': '{type.body_compact_02}',
+  'type.ui_panel_item_label': '{type.heading_compact_02}',
+  'type.ui_panel_item_nested_label': '{type.body_compact_02}',
+  'type.navigation_list_item_label': '{type.body_compact_02}',
+  'type.navigation_list_item_subtext': '{type.helper_text_01}'
+};
+
+describe('default template - contract v13 mobile pattern cells', () => {
+
+  it('should answer the mobile pattern cells identically in each scheme', () => {
+    for (const schemeName of ['light', 'dark']) {
+      const tokens = profile.schemes[schemeName].tokens;
+      for (const [name, expected] of Object.entries(V13_RAW)) {
+        assert.deepEqual(tokens[name], expected, schemeName + ' ' + name);
+      }
+      assert.equal(Object.keys(tokens).length, 2074, schemeName + ' token count');
     }
   });
 

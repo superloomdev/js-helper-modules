@@ -10,7 +10,7 @@ import brands from './brands.js';
 
 export default Object.freeze({
   id: 'superloom-default',
-  contract_version: 12,
+  contract_version: 13,
   adaptive: {
     options: ['auto', 'fixed', 'form.compact', 'form.medium']
   },
