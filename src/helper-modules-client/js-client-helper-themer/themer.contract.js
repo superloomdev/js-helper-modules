@@ -243,6 +243,14 @@
 // corner icon (`color.tile_icon_disabled`) and the card's icon seats
 // (`control.card_icon_padding`, `control.card_icon_gap`,
 // `color.card_icon_container_hover`, `color.card_icon_active`).
+//
+// Version 13 adds the mobile patterns: the bottom and top navigation bars,
+// the bottom toolbar and its raised primary action, the action sheet, the
+// UI panel and its item, and the navigation list item. Their fills,
+// rules, indicators, labels, glyphs, pressed fills and scrims; their
+// heights, seats, paddings, glyph sizes, insets and the list item's
+// badge; and their label, title, subtitle, link, option and text type
+// sets.
 
 
 /////////////////////////// Module-Loader START ////////////////////////////////
@@ -584,7 +592,28 @@ const GRID = Object.freeze({
       'data_table_batch_container', 'data_table_batch_label', 'data_table_batch_icon', 'data_table_batch_action_hover',
       'data_table_batch_focus', 'data_table_toolbar_container', 'data_table_toolbar_icon',
       'data_table_toolbar_action_hover', 'data_table_toolbar_action_open', 'data_table_toolbar_menu_container',
-      'data_table_search_container_hover'
+      'data_table_search_container_hover',
+      // v13: the mobile patterns
+      'bottom_navigation_bar_container', 'bottom_navigation_bar_border', 'bottom_navigation_bar_indicator',
+      'bottom_navigation_bar_container_active', 'bottom_navigation_bar_label', 'bottom_navigation_bar_label_active',
+      'bottom_navigation_bar_label_disabled',
+      'top_navigation_bar_container', 'top_navigation_bar_border', 'top_navigation_bar_title', 'top_navigation_bar_subtitle',
+      'top_navigation_bar_item_active', 'top_navigation_bar_link', 'top_navigation_bar_icon', 'top_navigation_bar_icon_disabled',
+      'bottom_toolbar_container', 'bottom_toolbar_border', 'bottom_toolbar_icon', 'bottom_toolbar_icon_disabled',
+      'bottom_toolbar_item_active', 'bottom_toolbar_link',
+      'bottom_toolbar_primary_action_container', 'bottom_toolbar_primary_action_container_active',
+      'bottom_toolbar_primary_action_container_disabled', 'bottom_toolbar_primary_action_icon',
+      'bottom_toolbar_primary_action_icon_disabled',
+      'action_sheet_scrim', 'action_sheet_container', 'action_sheet_border', 'action_sheet_title', 'action_sheet_body',
+      'action_sheet_option', 'action_sheet_option_active', 'action_sheet_option_danger', 'action_sheet_option_danger_label',
+      'action_sheet_divider', 'action_sheet_icon', 'action_sheet_cancel_container', 'action_sheet_cancel_container_active',
+      'action_sheet_cancel_label',
+      'ui_panel_scrim', 'ui_panel_container', 'ui_panel_border',
+      'ui_panel_item_label', 'ui_panel_item_label_disabled', 'ui_panel_item_container_active', 'ui_panel_item_container_open',
+      'ui_panel_item_indicator',
+      'navigation_list_item_container', 'navigation_list_item_border', 'navigation_list_item_container_active',
+      'navigation_list_item_label', 'navigation_list_item_label_disabled', 'navigation_list_item_subtext',
+      'navigation_list_item_badge', 'navigation_list_item_icon'
     ]
   )),
   control: Object.freeze([
@@ -882,7 +911,26 @@ const GRID = Object.freeze({
     'data_table_checkbox_padding_inline_expand', 'data_table_checkbox_padding_block', 'data_table_checkbox_padding_top_xl',
     'data_table_checkbox_label_height', 'data_table_checkbox_box_top', 'data_table_radio_column',
     'data_table_radio_padding_top_xl', 'data_table_batch_padding_inline', 'data_table_batch_divider_gap',
-    'data_table_batch_action_padding_inline', 'data_table_batch_icon_gap', 'data_table_batch_cancel_rule_height'
+    'data_table_batch_action_padding_inline', 'data_table_batch_icon_gap', 'data_table_batch_cancel_rule_height',
+    // v13: the mobile patterns
+    'bottom_navigation_bar_height', 'bottom_navigation_bar_indicator_width', 'bottom_navigation_bar_padding_top',
+    'bottom_navigation_bar_padding_inline', 'bottom_navigation_bar_icon_size',
+    'top_navigation_bar_height', 'top_navigation_bar_seat_width', 'top_navigation_bar_seat_width_single',
+    'top_navigation_bar_link_padding_block', 'top_navigation_bar_link_padding_outer', 'top_navigation_bar_link_padding_inner',
+    'top_navigation_bar_page_padding_inline', 'top_navigation_bar_page_gap', 'top_navigation_bar_content_padding',
+    'bottom_toolbar_height', 'bottom_toolbar_item_size', 'bottom_toolbar_icon_size', 'bottom_toolbar_link_padding',
+    'bottom_toolbar_primary_action_bar_height', 'bottom_toolbar_primary_action_size', 'bottom_toolbar_primary_action_raise',
+    'bottom_toolbar_primary_action_margin', 'bottom_toolbar_primary_action_padding', 'bottom_toolbar_primary_action_icon_size',
+    'action_sheet_inset', 'action_sheet_max_width', 'action_sheet_padding_top', 'action_sheet_padding_inline',
+    'action_sheet_text_gap', 'action_sheet_option_padding_block', 'action_sheet_icon_size',
+    'ui_panel_top_inset', 'ui_panel_end_inset', 'ui_panel_padding_bottom',
+    'ui_panel_item_min_height', 'ui_panel_item_padding_inline', 'ui_panel_item_padding_block', 'ui_panel_item_icon_padding',
+    'ui_panel_item_icon_size', 'ui_panel_item_indicator_width', 'ui_panel_item_nested_padding_icon', 'ui_panel_item_nested_padding',
+    'navigation_list_item_min_height', 'navigation_list_item_padding_end', 'navigation_list_item_padding_block',
+    'navigation_list_item_padding_start', 'navigation_list_item_padding_start_unread', 'navigation_list_item_seat_top_reverse',
+    'navigation_list_item_badge_size', 'navigation_list_item_badge_start', 'navigation_list_item_badge_offset',
+    'navigation_list_item_end_gap', 'navigation_list_item_icon_size', 'navigation_list_item_seat_size',
+    'navigation_list_item_icon_padding'
   ]),
   type: Object.freeze([
     'field_value', 'field_label', 'field_helper',
@@ -936,7 +984,12 @@ const GRID = Object.freeze({
     // v11 amendment 3 (U7): the structured list family
     'structured_list_head', 'structured_list_cell',
     // v12: the data table family
-    'data_table_head', 'data_table_cell', 'data_table_title', 'data_table_description', 'data_table_batch_label'
+    'data_table_head', 'data_table_cell', 'data_table_title', 'data_table_description', 'data_table_batch_label',
+    // v13: the mobile patterns
+    'bottom_navigation_bar_label', 'bottom_navigation_bar_label_active',
+    'top_navigation_bar_title', 'top_navigation_bar_subtitle', 'top_navigation_bar_page_title', 'top_navigation_bar_link',
+    'bottom_toolbar_link', 'action_sheet_title', 'action_sheet_body', 'action_sheet_option',
+    'ui_panel_item_label', 'ui_panel_item_nested_label', 'navigation_list_item_label', 'navigation_list_item_subtext'
   ]),
   shadow: Object.freeze(['level_00'].concat(BUTTON_KINDS.flatMap(function (kind) {
     return BUTTON_ELEVATION_STATES.map(function (state) {
@@ -1716,7 +1769,7 @@ function buildContract () {
 
 
   return Object.freeze({
-    version: 12,
+    version: 13,
     grid: GRID,
     leveled: LEVELED_SETS,
     leveled_index: LEVELED_INDEX,
