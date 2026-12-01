@@ -1845,6 +1845,7 @@ export default Object.freeze({
     'anatomy.content_switcher_selected_mark': 'hidden',
     'anatomy.overflow_menu_connector': 'shown',
     'anatomy.dialog_scroll_fade': 'shown',
+    'anatomy.action_sheet_widget': 'drawn',
     'shadow.level_01': {
       'shadow': true,
       'layers': [
@@ -6962,6 +6963,7 @@ export default Object.freeze({
     'control.navigation_list_item_icon_size': 20,
     'control.navigation_list_item_seat_size': 48,
     'control.navigation_list_item_icon_padding': 14,
+    'control.navigation_link_pressed_opacity': 0.8,
     'type.field_value': '{type.body_compact_01}',
     'type.field_label': '{type.label01}',
     'type.field_helper': '{type.helper_text_01}',
@@ -7235,7 +7237,8 @@ export default Object.freeze({
     'motion.loading_rotation': 690,
     'motion.loading_arc_cycle': 690,
     'motion.loading_arc_easing': '{motion.easing_standard_productive}',
-    'motion.skeleton_cycle': 3000
+    'motion.skeleton_cycle': 3000,
+    'motion.ui_panel_fade': 100
   },
   'meta': {
     'color.background': {
@@ -8397,6 +8400,9 @@ export default Object.freeze({
       'group': 'raw'
     },
     'anatomy.dialog_scroll_fade': {
+      'group': 'raw'
+    },
+    'anatomy.action_sheet_widget': {
       'group': 'raw'
     },
     'shadow.level_01': {
@@ -13022,6 +13028,9 @@ export default Object.freeze({
     'control.navigation_list_item_icon_padding': {
       'group': 'dimension'
     },
+    'control.navigation_link_pressed_opacity': {
+      'group': 'raw'
+    },
     'type.field_value': {
       'group': 'typeSet'
     },
@@ -13458,6 +13467,9 @@ export default Object.freeze({
       'group': 'easing'
     },
     'motion.skeleton_cycle': {
+      'group': 'duration'
+    },
+    'motion.ui_panel_fade': {
       'group': 'duration'
     }
   },

@@ -1687,6 +1687,9 @@ export default function buildGridRecipe (grid) {
     'type.ui_panel_item_nested_label': '{type.body_compact_02}', // @carbon/react-native components/UiPanelItem/index.tsx:179 Text's own body-compact-02 (probe 16/22/400/0)
     'type.navigation_list_item_label': '{type.body_compact_02}', // @carbon/react-native components/NavigationListItem/index.tsx:173 Text's own body-compact-02 (probe 16/22/400/0)
     'type.navigation_list_item_subtext': '{type.helper_text_01}', // @carbon/react-native components/NavigationListItem/index.tsx:176 helper-text-01 (probe 12/16/400/0.32)
+    // v13 amendment 1: the M9 gate's wave (plan 0162 U13t; `CONTRACT-REQUESTS.md` `## Queued at U12`)
+    'control.navigation_link_pressed_opacity': 0.8, // @carbon/react-native helpers/index.tsx:67-76 pressableFeedbackStyle with no custom style, opacity 0.8 while pressed; Link/index.tsx:110 the links of TopNavigationBar, BottomToolbar and BottomToolbarPrimaryAction
+    'motion.ui_panel_fade': 100, // @carbon/react-native components/UiPanel/index.tsx:78-92 Animated.timing opacity duration 100, in and out
     // v11 narrow-screen cells of the form classes (plan 0162 E14; `CONTRACT-REQUESTS.md`, U5's wave)
     'control.breadcrumb_stacked_item_min_height': 0, // breadcrumb/_breadcrumb.scss:25-33 below md the items stack one line each, 18 apart: the base keeps the line; form.compact and form.medium give the target floor
     'control.notification_toast_width_max': 352, // notification/_toast-notification.scss:28-46 inline-size 288px, from breakpoint(max) 22rem

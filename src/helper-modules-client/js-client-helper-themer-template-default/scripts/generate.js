@@ -97,7 +97,9 @@ const ANATOMY = {
   'anatomy.content_switcher_separator': 'short',
   'anatomy.content_switcher_selected_mark': 'hidden',
   'anatomy.overflow_menu_connector': 'shown',
-  'anatomy.dialog_scroll_fade': 'shown'
+  'anatomy.dialog_scroll_fade': 'shown',
+  // v13 amendment 1: the theme draws the action sheet
+  'anatomy.action_sheet_widget': 'drawn'
 };
 
 // --- Variants (v9): the two form classes the compact and medium pins draw ---

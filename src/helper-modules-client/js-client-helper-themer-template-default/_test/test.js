@@ -299,7 +299,8 @@ describe('default template - anatomy enums (v4)', () => {
     'anatomy.content_switcher_separator': 'short',
     'anatomy.content_switcher_selected_mark': 'hidden',
     'anatomy.overflow_menu_connector': 'shown',
-    'anatomy.dialog_scroll_fade': 'shown'
+    'anatomy.dialog_scroll_fade': 'shown',
+    'anatomy.action_sheet_widget': 'drawn'
   };
 
   for (const schemeName of ['light', 'dark']) {
@@ -1319,7 +1320,7 @@ describe('default template - contract v10 census cells', () => {
       for (const [name, expected] of Object.entries(V10_RAW)) {
         assert.deepEqual(tokens[name], expected, schemeName + ' ' + name);
       }
-      assert.equal(Object.keys(tokens).length, 2074, schemeName + ' token count');
+      assert.equal(Object.keys(tokens).length, 2077, schemeName + ' token count');
     }
   });
 
@@ -1396,7 +1397,7 @@ describe('default template - contract v11 header and narrow-screen cells', () =>
       for (const [name, expected] of Object.entries(V11_RAW)) {
         assert.deepEqual(tokens[name], expected, schemeName + ' ' + name);
       }
-      assert.equal(Object.keys(tokens).length, 2074, schemeName + ' token count');
+      assert.equal(Object.keys(tokens).length, 2077, schemeName + ' token count');
     }
   });
 
@@ -1530,7 +1531,7 @@ describe('default template - contract v11 amendment 4 cells', () => {
       for (const [name, expected] of Object.entries(V11_AMEND_4_RAW)) {
         assert.deepEqual(tokens[name], expected, schemeName + ' ' + name);
       }
-      assert.equal(Object.keys(tokens).length, 2074, schemeName + ' token count');
+      assert.equal(Object.keys(tokens).length, 2077, schemeName + ' token count');
     }
   });
 
@@ -1634,7 +1635,7 @@ describe('default template - contract v12 data table cells', () => {
       for (const [name, expected] of Object.entries(V12_RAW)) {
         assert.deepEqual(tokens[name], expected, schemeName + ' ' + name);
       }
-      assert.equal(Object.keys(tokens).length, 2074, schemeName + ' token count');
+      assert.equal(Object.keys(tokens).length, 2077, schemeName + ' token count');
     }
   });
 
@@ -1777,7 +1778,28 @@ describe('default template - contract v13 mobile pattern cells', () => {
       for (const [name, expected] of Object.entries(V13_RAW)) {
         assert.deepEqual(tokens[name], expected, schemeName + ' ' + name);
       }
-      assert.equal(Object.keys(tokens).length, 2074, schemeName + ' token count');
+      assert.equal(Object.keys(tokens).length, 2077, schemeName + ' token count');
+    }
+  });
+
+});
+
+// Contract v13 amendment 1 (plan 0162 U13t): the M9 gate's wave
+const V13_AMEND_1_RAW = {
+  'control.navigation_link_pressed_opacity': 0.8,
+  'motion.ui_panel_fade': 100,
+  'anatomy.action_sheet_widget': 'drawn'
+};
+
+describe('default template - contract v13 amendment 1 cells', () => {
+
+  it('should answer the amendment cells identically in each scheme', () => {
+    for (const schemeName of ['light', 'dark']) {
+      const tokens = profile.schemes[schemeName].tokens;
+      for (const [name, expected] of Object.entries(V13_AMEND_1_RAW)) {
+        assert.deepEqual(tokens[name], expected, schemeName + ' ' + name);
+      }
+      assert.equal(Object.keys(tokens).length, 2077, schemeName + ' token count');
     }
   });
 
