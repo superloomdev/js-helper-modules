@@ -45,16 +45,16 @@ function minimalTheme () {
 
 describe('contract registry - structure', () => {
 
-  it('should expose exactly 2074 tokens', () => {
-    assert.equal(Object.keys(contract.tokens).length, 2074);
+  it('should expose exactly 2077 tokens', () => {
+    assert.equal(Object.keys(contract.tokens).length, 2077);
   });
 
   it('should expose exactly 19 groups', () => {
     assert.equal(Object.keys(contract.groups).length, 19);
   });
 
-  it('should expose exactly 2074 meta entries', () => {
-    assert.equal(Object.keys(contract.meta).length, 2074);
+  it('should expose exactly 2077 meta entries', () => {
+    assert.equal(Object.keys(contract.meta).length, 2077);
   });
 
   it('should report contract version 13', () => {
@@ -87,7 +87,7 @@ describe('contract registry - group counts', () => {
     size: 22,
     type: 155,
     font: 12,
-    motion: 33,
+    motion: 34,
     shape: 9,
     border: 4,
     focus: 2,
@@ -98,9 +98,9 @@ describe('contract registry - group counts', () => {
     state: 6,
     tint: 5,
     stacking: 6,
-    anatomy: 31,
+    anatomy: 32,
     icon: 87,
-    control: 654
+    control: 655
   };
 
   for (const [group, count] of Object.entries(expected)) {
@@ -1252,7 +1252,7 @@ describe('contract v5 - control group and role tokens', () => {
 
 describe('contract v4 - anatomy group', () => {
 
-  it('should expose thirty-one enum structure tokens with their literal value lists', () => {
+  it('should expose thirty-two enum structure tokens with their literal value lists', () => {
     const anatomyTokens = tokenNames.filter(function (name) {
       return contract.tokens[name].group === 'anatomy';
     });
@@ -1288,7 +1288,8 @@ describe('contract v4 - anatomy group', () => {
       'anatomy.content_switcher_separator',
       'anatomy.content_switcher_selected_mark',
       'anatomy.overflow_menu_connector',
-      'anatomy.dialog_scroll_fade'
+      'anatomy.dialog_scroll_fade',
+      'anatomy.action_sheet_widget'
     ]);
     assert.deepEqual(contract.groups.anatomy, { tier: 'structure', type: 'enum', emit: 'raw' });
     assert.deepEqual(contract.tokens['anatomy.label'].values, ['above', 'floating']);
@@ -1324,10 +1325,11 @@ describe('contract v4 - anatomy group', () => {
     assert.deepEqual(contract.tokens['anatomy.content_switcher_selected_mark'].values, ['hidden', 'shown']);
     assert.deepEqual(contract.tokens['anatomy.overflow_menu_connector'].values, ['shown', 'hidden']);
     assert.deepEqual(contract.tokens['anatomy.dialog_scroll_fade'].values, ['shown', 'hidden']);
+    assert.deepEqual(contract.tokens['anatomy.action_sheet_widget'].values, ['drawn', 'system']);
   });
 
   it('should accept every listed value and reject an unlisted one', () => {
-    for (const name of ['anatomy.label', 'anatomy.switch_handle', 'anatomy.status_marker', 'anatomy.dialog_actions', 'anatomy.field_action', 'anatomy.button_label', 'anatomy.field_counter', 'anatomy.switch_state_text', 'anatomy.switch_edge', 'anatomy.progress_indeterminate', 'anatomy.tab_indicator', 'anatomy.dialog_close', 'anatomy.dialog_label', 'anatomy.list_selected_mark', 'anatomy.menu_icon_seat', 'anatomy.field_counter_format', 'anatomy.loading_motion', 'anatomy.tag_close', 'anatomy.tag_selected_mark', 'anatomy.tag_interactive_outline', 'anatomy.toggle_widget', 'anatomy.date_picker_widget', 'anatomy.time_picker_widget', 'anatomy.surface_material', 'anatomy.tab_overflow', 'anatomy.content_switcher_separator', 'anatomy.content_switcher_selected_mark', 'anatomy.overflow_menu_connector', 'anatomy.dialog_scroll_fade']) {
+    for (const name of ['anatomy.label', 'anatomy.switch_handle', 'anatomy.status_marker', 'anatomy.dialog_actions', 'anatomy.field_action', 'anatomy.button_label', 'anatomy.field_counter', 'anatomy.switch_state_text', 'anatomy.switch_edge', 'anatomy.progress_indeterminate', 'anatomy.tab_indicator', 'anatomy.dialog_close', 'anatomy.dialog_label', 'anatomy.list_selected_mark', 'anatomy.menu_icon_seat', 'anatomy.field_counter_format', 'anatomy.loading_motion', 'anatomy.tag_close', 'anatomy.tag_selected_mark', 'anatomy.tag_interactive_outline', 'anatomy.toggle_widget', 'anatomy.date_picker_widget', 'anatomy.time_picker_widget', 'anatomy.surface_material', 'anatomy.tab_overflow', 'anatomy.content_switcher_separator', 'anatomy.content_switcher_selected_mark', 'anatomy.overflow_menu_connector', 'anatomy.dialog_scroll_fade', 'anatomy.action_sheet_widget']) {
       for (const value of contract.tokens[name].values) {
         assert.equal(Themer.validateContract({ tokens: { [name]: value } }, {}).success, true, name + ' ' + value);
       }
@@ -1837,7 +1839,7 @@ describe('contract v5 amendment - the role grid', () => {
 
   it('should expose the grid by group and mark each cell', () => {
     assert.deepEqual(Object.keys(contract.grid), ['color', 'control', 'type', 'shadow', 'motion']);
-    assert.equal(gridNames.length, 1549);
+    assert.equal(gridNames.length, 1551);
     for (const group of Object.keys(contract.grid)) {
       for (const cell of contract.grid[group]) {
         assert.equal(contract.tokens[group + '.' + cell].group, group, group + '.' + cell);
@@ -2007,7 +2009,7 @@ describe('contract v7 - the remaining atom families\' cells', () => {
   });
 
   it('should add the motion group to the grid and emit its cells as durations, the arc easing as an easing', () => {
-    assert.deepEqual(contract.grid.motion, ['loading_rotation', 'loading_arc_cycle', 'loading_arc_easing', 'skeleton_cycle']);
+    assert.deepEqual(contract.grid.motion, ['loading_rotation', 'loading_arc_cycle', 'loading_arc_easing', 'skeleton_cycle', 'ui_panel_fade']);
     assert.deepEqual(contract.meta['motion.loading_rotation'], { group: 'duration' });
     assert.deepEqual(contract.meta['motion.loading_arc_easing'], { group: 'easing' });
     const engine = themerLoader(Lib, {});
@@ -2340,6 +2342,26 @@ describe('contract v8 - leveled tokens', () => {
     Themer.buildTheme(template, layers, 'web');
     assert.equal(JSON.stringify(template), template_json);
     assert.equal(JSON.stringify(layers), layers_json);
+  });
+
+});
+
+
+describe('contract v13 amendment 1 - the M9 gate\'s wave', () => {
+
+  it('should add the bars\' link fade as a raw control grid cell', () => {
+    assert.deepEqual(contract.tokens['control.navigation_link_pressed_opacity'], { group: 'control', grid: true, emit: 'raw' });
+    assert.deepEqual(contract.meta['control.navigation_link_pressed_opacity'], { group: 'raw' });
+  });
+
+  it('should add the UI panel\'s fade as a motion grid cell emitted as a duration', () => {
+    assert.deepEqual(contract.tokens['motion.ui_panel_fade'], { group: 'motion', grid: true });
+    assert.deepEqual(contract.meta['motion.ui_panel_fade'], { group: 'duration' });
+  });
+
+  it('should add the action sheet\'s system-widget choice', () => {
+    assert.deepEqual(contract.tokens['anatomy.action_sheet_widget'], { group: 'anatomy', values: ['drawn', 'system'] });
+    assert.equal(Themer.validateContract({ tokens: { 'anatomy.action_sheet_widget': 'system' } }, {}).success, true);
   });
 
 });

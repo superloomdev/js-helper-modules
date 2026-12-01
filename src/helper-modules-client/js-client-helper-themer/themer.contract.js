@@ -250,7 +250,11 @@
 // rules, indicators, labels, glyphs, pressed fills and scrims; their
 // heights, seats, paddings, glyph sizes, insets and the list item's
 // badge; and their label, title, subtitle, link, option and text type
-// sets.
+// sets. Its first amendment (the M9 gate's wave) gives the action sheet
+// its system-widget choice (`anatomy.action_sheet_widget`, `drawn` or
+// `system`), the bars' text actions their pressed fade
+// (`control.navigation_link_pressed_opacity`, a unitless opacity) and
+// the UI panel its fade (`motion.ui_panel_fade`).
 
 
 /////////////////////////// Module-Loader START ////////////////////////////////
@@ -930,7 +934,9 @@ const GRID = Object.freeze({
     'navigation_list_item_padding_start', 'navigation_list_item_padding_start_unread', 'navigation_list_item_seat_top_reverse',
     'navigation_list_item_badge_size', 'navigation_list_item_badge_start', 'navigation_list_item_badge_offset',
     'navigation_list_item_end_gap', 'navigation_list_item_icon_size', 'navigation_list_item_seat_size',
-    'navigation_list_item_icon_padding'
+    'navigation_list_item_icon_padding',
+    // v13 amendment 1 (U13t): the bars' text actions' pressed fade
+    'navigation_link_pressed_opacity'
   ]),
   type: Object.freeze([
     'field_value', 'field_label', 'field_helper',
@@ -1011,7 +1017,9 @@ const GRID = Object.freeze({
     // v7 batch 6 B3 round 3 amendment: the arc anatomy's expand/rotate
     // easing (an array4 curve, not a duration)
     'loading_arc_easing',
-    'skeleton_cycle'
+    'skeleton_cycle',
+    // v13 amendment 1 (U13t): the UI panel's fade
+    'ui_panel_fade'
   ])
 });
 
@@ -1041,7 +1049,9 @@ const GRID_CELL_DEFS = Object.freeze({
   // v10 amendment 7: the page header's breadcrumb section share - unitless, emits raw
   'control.page_header_breadcrumb_ratio': Object.freeze({ emit: 'raw' }),
   // v10 amendment 8: the same share below md - unitless, emits raw
-  'control.page_header_breadcrumb_ratio_sm': Object.freeze({ emit: 'raw' })
+  'control.page_header_breadcrumb_ratio_sm': Object.freeze({ emit: 'raw' }),
+  // v13 amendment 1: the bars' text actions' pressed opacity - unitless, emits raw
+  'control.navigation_link_pressed_opacity': Object.freeze({ emit: 'raw' })
 });
 
 
@@ -1529,7 +1539,7 @@ function buildContract () {
     'feedback.focus_trigger': Object.freeze({ group: 'feedback', values: ['any', 'keyboard'] }),
 
 
-    // ~~~~~~~~~~~~~~~~~~~~ anatomy.* (31 tokens) ~~~~~~~~~~~~~~~~~~~
+    // ~~~~~~~~~~~~~~~~~~~~ anatomy.* (32 tokens) ~~~~~~~~~~~~~~~~~~~
 
     'anatomy.label': Object.freeze({ group: 'anatomy', values: ['above', 'floating'] }),
     'anatomy.switch_handle': Object.freeze({ group: 'anatomy', values: ['fixed', 'grows'] }),
@@ -1574,6 +1584,8 @@ function buildContract () {
     'anatomy.content_switcher_selected_mark': Object.freeze({ group: 'anatomy', values: ['hidden', 'shown'] }),
     'anatomy.overflow_menu_connector': Object.freeze({ group: 'anatomy', values: ['shown', 'hidden'] }),
     'anatomy.dialog_scroll_fade': Object.freeze({ group: 'anatomy', values: ['shown', 'hidden'] }),
+    // v13 amendment 1: the action sheet's system-widget choice (D32)
+    'anatomy.action_sheet_widget': Object.freeze({ group: 'anatomy', values: ['drawn', 'system'] }),
 
 
     // ~~~~~~~~~~~~~~~~~~~~ shadow.* (5 tokens) ~~~~~~~~~~~~~~~~~~~
