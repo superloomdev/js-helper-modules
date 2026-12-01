@@ -1615,6 +1615,132 @@ export default function buildGridRecipe (grid) {
     'type.data_table_title': '{type.heading03}', // _data-table.scss:103-107 type-style('heading-03') (probe 20/28/400/0)
     'type.data_table_description': '{type.body_compact_01}', // _data-table.scss:109-121 type-style('body-compact-01')
     'type.data_table_batch_label': '{type.body_compact_01}', // action/_data-table-action.scss:476-478 type-style('body-compact-01')
+    // v13: the mobile patterns (plan 0162 U12; the mobile upstream 9.0.7 parsed, probes `recipes/probe/{BottomNavigationBar,TopNavigationBar,BottomToolbar,BottomToolbarPrimaryAction,ActionSheet,UiPanel,UiPanelItem,NavigationList,NavigationListItem}.cells.txt`)
+    'color.bottom_navigation_bar_container': colorOf('layer_01'), // @carbon/react-native components/BottomNavigationBar/index.tsx:27-35 wrapper backgroundColor layer01; :36-44 an inactive tab's top rule in the same fill
+    'color.bottom_navigation_bar_border': colorOf('border_subtle_01'), // @carbon/react-native components/BottomNavigationBar/index.tsx:27-35 wrapper borderTopColor borderSubtle01
+    'color.bottom_navigation_bar_indicator': colorOf('border_interactive'), // @carbon/react-native components/BottomNavigationBar/index.tsx:66-68 the active tab's top rule borderInteractive
+    'color.bottom_navigation_bar_container_active': colorOf('layer_active_01'), // @carbon/react-native components/BottomNavigationBar/index.tsx:72-79 pressed backgroundColor layerActive01
+    'color.bottom_navigation_bar_label': colorOf('icon_secondary'), // @carbon/react-native components/BottomNavigationBar/index.tsx:61 glyph and label iconSecondary
+    'color.bottom_navigation_bar_label_active': colorOf('icon_primary'), // @carbon/react-native components/BottomNavigationBar/index.tsx:66-67 active iconPrimary
+    'color.bottom_navigation_bar_label_disabled': colorOf('icon_disabled'), // @carbon/react-native components/BottomNavigationBar/index.tsx:64-65 disabled iconDisabled
+    'color.top_navigation_bar_container': colorOf('layer_01'), // @carbon/react-native components/TopNavigationBar/index.tsx:81-87 wrapper backgroundColor layer01
+    'color.top_navigation_bar_border': colorOf('border_subtle_01'), // @carbon/react-native components/TopNavigationBar/index.tsx:81-87 wrapper borderBottomColor borderSubtle01
+    'color.top_navigation_bar_title': colorOf('text_primary'), // @carbon/react-native components/TopNavigationBar/index.tsx:106-108,118-120 the title in Text's own textPrimary (Text/index.tsx:110)
+    'color.top_navigation_bar_subtitle': colorOf('text_secondary'), // @carbon/react-native components/TopNavigationBar/index.tsx:109-112,121-123 textSecondary
+    'color.top_navigation_bar_item_active': colorOf('background_active'), // @carbon/react-native components/TopNavigationBar/index.tsx:29-30 an active item's backgroundActive
+    'color.top_navigation_bar_link': colorOf('link_primary'), // @carbon/react-native components/TopNavigationBar/index.tsx:180,182 Link (Link/index.tsx:87) linkPrimary
+    'color.top_navigation_bar_icon': colorOf('icon_primary'), // @carbon/react-native components/TopNavigationBar/index.tsx:25 iconPrimary
+    'color.top_navigation_bar_icon_disabled': colorOf('icon_disabled'), // @carbon/react-native components/TopNavigationBar/index.tsx:28 iconDisabled
+    'color.bottom_toolbar_container': colorOf('layer_01'), // @carbon/react-native components/BottomToolbar/index.tsx:27-37 wrapper backgroundColor layer01; @carbon/react-native components/BottomToolbarPrimaryAction/index.tsx:44-53 the same
+    'color.bottom_toolbar_border': colorOf('border_subtle_01'), // @carbon/react-native components/BottomToolbar/index.tsx:27-37 wrapper borderTopColor borderSubtle01
+    'color.bottom_toolbar_icon': colorOf('icon_primary'), // @carbon/react-native components/BottomToolbar/index.tsx:53 iconPrimary
+    'color.bottom_toolbar_icon_disabled': colorOf('icon_disabled'), // @carbon/react-native components/BottomToolbar/index.tsx:55-57 iconDisabled
+    'color.bottom_toolbar_item_active': colorOf('layer_active_01'), // @carbon/react-native components/BottomToolbar/index.tsx:75 the ghost Button's pressed fill (probe #c6c6c6)
+    'color.bottom_toolbar_link': colorOf('link_primary'), // @carbon/react-native components/BottomToolbar/index.tsx:75 Link (Link/index.tsx:87) linkPrimary
+    'color.bottom_toolbar_primary_action_container': colorOf('button_primary'), // @carbon/react-native components/BottomToolbarPrimaryAction/index.tsx:58-67 primaryAction backgroundColor buttonPrimary
+    'color.bottom_toolbar_primary_action_container_active': colorOf('button_primary_active'), // @carbon/react-native components/BottomToolbarPrimaryAction/index.tsx:113-115 pressed buttonPrimaryActive
+    'color.bottom_toolbar_primary_action_container_disabled': colorOf('button_disabled'), // @carbon/react-native components/BottomToolbarPrimaryAction/index.tsx:117-119 disabled buttonDisabled
+    'color.bottom_toolbar_primary_action_icon': colorOf('text_on_color'), // @carbon/react-native components/BottomToolbarPrimaryAction/index.tsx:123 the glyph textOnColor
+    'color.bottom_toolbar_primary_action_icon_disabled': colorOf('text_on_color_disabled'), // @carbon/react-native components/BottomToolbarPrimaryAction/index.tsx:123 disabled textOnColorDisabled
+    'color.action_sheet_scrim': colorOf('overlay'), // @carbon/react-native components/ActionSheet/index.tsx:206 Overlay (Overlay/index.tsx:23) overlay
+    'color.action_sheet_container': colorOf('layer_01'), // @carbon/react-native components/ActionSheet/index.tsx:87-91 wrapper backgroundColor layer01
+    'color.action_sheet_border': colorOf('border_subtle_01'), // @carbon/react-native components/ActionSheet/index.tsx:92-98 textArea borderBottomColor borderSubtle01
+    'color.action_sheet_title': colorOf('text_primary'), // @carbon/react-native components/ActionSheet/index.tsx:213 the title in Text's own textPrimary
+    'color.action_sheet_body': colorOf('text_helper'), // @carbon/react-native components/ActionSheet/index.tsx:102-105 body textHelper
+    'color.action_sheet_option': colorOf('text_primary'), // @carbon/react-native components/ActionSheet/index.tsx:143-145,248 an option's text in Text's own textPrimary
+    'color.action_sheet_option_active': colorOf('button_secondary_active'), // @carbon/react-native components/ActionSheet/index.tsx:181-183 an option's pressed fill buttonSecondaryActive (the cancel's pressed fill is :185-187)
+    'color.action_sheet_option_danger': colorOf('button_danger_primary'), // @carbon/react-native components/ActionSheet/index.tsx:230-232 a danger option's buttonDangerPrimary
+    'color.action_sheet_option_danger_label': colorOf('text_primary'), // @carbon/react-native components/ActionSheet/index.tsx:248 a danger option's text keeps Text's own textPrimary (probe #161616)
+    'color.action_sheet_divider': colorOf('border_subtle_00'), // @carbon/react-native components/ActionSheet/index.tsx:234-237 a divider option's borderBottomColor borderSubtle00
+    'color.action_sheet_icon': colorOf('icon_primary'), // @carbon/react-native components/ActionSheet/index.tsx:224-225 createIcon's own iconPrimary (helpers/index.ts:33)
+    'color.action_sheet_cancel_container': colorOf('button_secondary'), // @carbon/react-native components/ActionSheet/index.tsx:117-121 cancelButton backgroundColor buttonSecondary
+    'color.action_sheet_cancel_container_active': colorOf('layer_active_01'), // @carbon/react-native components/ActionSheet/index.tsx:185-187 the cancel's pressed fill layerActive01
+    'color.action_sheet_cancel_label': colorOf('text_on_color'), // @carbon/react-native components/ActionSheet/index.tsx:122-124 cancelButtonText textOnColor
+    'color.ui_panel_scrim': colorOf('overlay'), // @carbon/react-native components/UiPanel/index.tsx:55-64 pressableRight backgroundColor overlay
+    'color.ui_panel_container': colorOf('layer_01'), // @carbon/react-native components/UiPanel/index.tsx:65-71 panelWrapper backgroundColor layer01
+    'color.ui_panel_border': colorOf('border_subtle_01'), // @carbon/react-native components/UiPanel/index.tsx:65-71 panelWrapper borderTopColor borderSubtle01
+    'color.ui_panel_item_label': colorOf('text_secondary'), // @carbon/react-native components/UiPanelItem/index.tsx:79-86 itemColor textSecondary, the text and the glyphs
+    'color.ui_panel_item_label_disabled': colorOf('text_disabled'), // @carbon/react-native components/UiPanelItem/index.tsx:81-83 disabled textDisabled
+    'color.ui_panel_item_container_active': colorOf('layer_active_01'), // @carbon/react-native components/UiPanelItem/index.tsx:147-149 pressed layerActive01
+    'color.ui_panel_item_container_open': colorOf('background_selected'), // @carbon/react-native components/UiPanelItem/index.tsx:93-98 an open item's backgroundSelected
+    'color.ui_panel_item_indicator': colorOf('border_interactive'), // @carbon/react-native components/UiPanelItem/index.tsx:116-123 openIndicator borderInteractive
+    'color.navigation_list_item_container': colorOf('layer_01'), // @carbon/react-native components/NavigationListItem/index.tsx:11-20 backgroundColor layer01
+    'color.navigation_list_item_border': colorOf('border_subtle_01'), // @carbon/react-native components/NavigationListItem/index.tsx:11-20 borderBottomColor borderSubtle01
+    'color.navigation_list_item_container_active': colorOf('layer_active_01'), // @carbon/react-native components/NavigationListItem/index.tsx:227-229 pressed layerActive01
+    'color.navigation_list_item_label': colorOf('text_primary'), // @carbon/react-native components/NavigationListItem/index.tsx:79-82,104-106 textIconColor textPrimary, the text and the glyphs
+    'color.navigation_list_item_label_disabled': colorOf('text_disabled'), // @carbon/react-native components/NavigationListItem/index.tsx:79-82,107-109 disabled textDisabled
+    'color.navigation_list_item_subtext': colorOf('text_secondary'), // @carbon/react-native components/NavigationListItem/index.tsx:107-109,133-135 the subtitle and the end text textSecondary
+    'color.navigation_list_item_badge': colorOf('button_primary'), // @carbon/react-native components/NavigationListItem/index.tsx:116-124 unreadBadge buttonPrimary
+    'color.navigation_list_item_icon': colorOf('text_primary'), // @carbon/react-native components/NavigationListItem/index.tsx:79-82 textIconColor textPrimary
+    'control.bottom_navigation_bar_height': 49, // @carbon/react-native components/BottomNavigationBar/index.tsx:27-35 wrapper height 49 (a 48 tab under the 1 rule)
+    'control.bottom_navigation_bar_indicator_width': 4, // @carbon/react-native components/BottomNavigationBar/index.tsx:36-44 itemStyle borderTopWidth 4
+    'control.bottom_navigation_bar_padding_top': 6, // @carbon/react-native components/BottomNavigationBar/index.tsx:36-44 itemStyle paddingTop 6
+    'control.bottom_navigation_bar_padding_inline': 2, // @carbon/react-native components/BottomNavigationBar/index.tsx:36-44 itemStyle paddingLeft and paddingRight 2
+    'control.bottom_navigation_bar_icon_size': 20, // @carbon/react-native components/BottomNavigationBar/index.tsx:83 createIcon 20 x 20
+    'control.top_navigation_bar_height': 48, // @carbon/react-native components/TopNavigationBar/index.tsx:88-93 headerWrapper minHeight 48
+    'control.top_navigation_bar_seat_width': 100, // @carbon/react-native components/TopNavigationBar/index.tsx:94-96,175 headerItemWrapper minWidth 100, and a link seat's (the link stretched to it measures 100)
+    'control.top_navigation_bar_seat_width_single': 50, // @carbon/react-native components/TopNavigationBar/index.tsx:171-173 one item a side minWidth 50
+    'control.top_navigation_bar_link_padding_block': 13, // @carbon/react-native components/TopNavigationBar/index.tsx:129-140 leftLink and rightLink paddingTop and paddingBottom 13
+    'control.top_navigation_bar_link_padding_outer': 16, // @carbon/react-native components/TopNavigationBar/index.tsx:129-140 leftLink paddingLeft, rightLink paddingRight 16
+    'control.top_navigation_bar_link_padding_inner': 8, // @carbon/react-native components/TopNavigationBar/index.tsx:129-134 leftLink paddingRight 8
+    'control.top_navigation_bar_page_padding_inline': 16, // @carbon/react-native components/TopNavigationBar/index.tsx:113-117 pageTitleWrapper paddingLeft and paddingRight 16
+    'control.top_navigation_bar_page_gap': 8, // @carbon/react-native components/TopNavigationBar/index.tsx:113-117 pageTitleWrapper marginBottom 8
+    'control.top_navigation_bar_content_padding': 16, // @carbon/react-native components/TopNavigationBar/index.tsx:124-128 additionalContent paddingLeft, paddingRight and paddingBottom 16
+    'control.bottom_toolbar_height': 49, // @carbon/react-native components/BottomToolbar/index.tsx:27-37 wrapper height 49
+    'control.bottom_toolbar_item_size': 48, // @carbon/react-native components/BottomToolbar/index.tsx:38-40 itemIconStyle width 48; @carbon/react-native components/BottomToolbarPrimaryAction/index.tsx:71-73 the same
+    'control.bottom_toolbar_icon_size': 20, // @carbon/react-native components/BottomToolbar/index.tsx:75 the ghost Button's 20 glyph
+    'control.bottom_toolbar_link_padding': 13, // @carbon/react-native components/BottomToolbar/index.tsx:41-43 linkStyle padding 13; @carbon/react-native components/BottomToolbarPrimaryAction/index.tsx:74-76 the same
+    'control.bottom_toolbar_primary_action_bar_height': 48, // @carbon/react-native components/BottomToolbarPrimaryAction/index.tsx:44-53 wrapper height 48
+    'control.bottom_toolbar_primary_action_size': 56, // @carbon/react-native components/BottomToolbarPrimaryAction/index.tsx:58-67 primaryAction width, height and borderRadius 56
+    'control.bottom_toolbar_primary_action_raise': 28, // @carbon/react-native components/BottomToolbarPrimaryAction/index.tsx:58-67 primaryAction marginTop -28
+    'control.bottom_toolbar_primary_action_margin': 16, // @carbon/react-native components/BottomToolbarPrimaryAction/index.tsx:58-67 primaryAction marginLeft and marginRight 16
+    'control.bottom_toolbar_primary_action_padding': 16, // @carbon/react-native components/BottomToolbarPrimaryAction/index.tsx:58-67 primaryAction padding 16
+    'control.bottom_toolbar_primary_action_icon_size': 24, // @carbon/react-native components/BottomToolbarPrimaryAction/index.tsx:123 createIcon 24 x 24
+    'control.action_sheet_inset': 16, // @carbon/react-native components/ActionSheet/index.tsx:72-77 containerWrapper margin 16 (0 fullBleed)
+    'control.action_sheet_max_width': 480, // @carbon/react-native components/ActionSheet/index.tsx:72-77 containerWrapper maxWidth 480
+    'control.action_sheet_padding_top': 22, // @carbon/react-native components/ActionSheet/index.tsx:92-98 textArea paddingTop 22
+    'control.action_sheet_padding_inline': 16, // @carbon/react-native components/ActionSheet/index.tsx:92-98 textArea padding 16, paddingBottom 0; :112-121 an option's and the cancel's paddingLeft 16
+    'control.action_sheet_text_gap': 8, // @carbon/react-native components/ActionSheet/index.tsx:99-105 the last text's marginBottom 8
+    'control.action_sheet_option_padding_block': 13, // @carbon/react-native components/ActionSheet/index.tsx:112-121 option and cancelButton padding 13
+    'control.action_sheet_icon_size': 20, // @carbon/react-native components/ActionSheet/index.tsx:134-138 iconStyle 20 x 20, paddingTop 1
+    'control.ui_panel_top_inset': 48, // @carbon/react-native components/UiPanel/index.tsx:52-54 pressableTop height 48 (the scrim from 49, :55-64)
+    'control.ui_panel_end_inset': 48, // @carbon/react-native components/UiPanel/index.tsx:65-71 panelWrapper marginRight 48
+    'control.ui_panel_padding_bottom': 48, // @carbon/react-native components/UiPanel/index.tsx:72-74 panelWrapperInner paddingBottom 48
+    'control.ui_panel_item_min_height': 48, // @carbon/react-native components/UiPanelItem/index.tsx:93-98,124-128 wrapper and nestedItem minHeight 48
+    'control.ui_panel_item_padding_inline': 16, // @carbon/react-native components/UiPanelItem/index.tsx:99-112 primaryText and childText padding 16
+    'control.ui_panel_item_padding_block': 13, // @carbon/react-native components/UiPanelItem/index.tsx:99-112 paddingTop and paddingBottom 13
+    'control.ui_panel_item_icon_padding': 14, // @carbon/react-native components/UiPanelItem/index.tsx:113-115 icon padding 14
+    'control.ui_panel_item_icon_size': 20, // @carbon/react-native components/UiPanelItem/index.tsx:202-205 createIcon 20 x 20
+    'control.ui_panel_item_indicator_width': 4, // @carbon/react-native components/UiPanelItem/index.tsx:116-123 openIndicator width 4
+    'control.ui_panel_item_nested_padding_icon': 24, // @carbon/react-native components/UiPanelItem/index.tsx:160 a child with a glyph paddingLeft 24
+    'control.ui_panel_item_nested_padding': 72, // @carbon/react-native components/UiPanelItem/index.tsx:160 a child without paddingLeft 72
+    'control.navigation_list_item_min_height': 48, // @carbon/react-native components/NavigationListItem/index.tsx:11-20 minHeight 48
+    'control.navigation_list_item_padding_end': 14, // @carbon/react-native components/NavigationListItem/index.tsx:91-96 pressableStyle paddingRight 14
+    'control.navigation_list_item_padding_block': 13, // @carbon/react-native components/NavigationListItem/index.tsx:97-103 contentWrapper paddingTop and paddingBottom 13; the seats' top (:87)
+    'control.navigation_list_item_padding_start': 16, // @carbon/react-native components/NavigationListItem/index.tsx:97-103 contentWrapper paddingLeft 16
+    'control.navigation_list_item_padding_start_unread': 30, // @carbon/react-native components/NavigationListItem/index.tsx:101 paddingLeft 30 with an unread badge
+    'control.navigation_list_item_seat_top_reverse': 29, // @carbon/react-native components/NavigationListItem/index.tsx:87 the seats' top 29 with a subtitle above the text
+    'control.navigation_list_item_badge_size': 6, // @carbon/react-native components/NavigationListItem/index.tsx:116-124 unreadBadge width, height and borderRadius 6
+    'control.navigation_list_item_badge_start': 17, // @carbon/react-native components/NavigationListItem/index.tsx:116-124 unreadBadge left 17
+    'control.navigation_list_item_badge_offset': 9, // @carbon/react-native components/NavigationListItem/index.tsx:116-124 unreadBadge top: the seats' top + 9
+    'control.navigation_list_item_end_gap': 8, // @carbon/react-native components/NavigationListItem/index.tsx:125-139 rightIcon, rightText and chevronIcon paddingLeft 8
+    'control.navigation_list_item_icon_size': 20, // @carbon/react-native components/NavigationListItem/index.tsx:245-253 createIcon 20 x 20
+    'control.navigation_list_item_seat_size': 48, // @carbon/react-native components/NavigationListItem/index.tsx:110-115,140-145 leftIcon and selectableArea width and height 48
+    'control.navigation_list_item_icon_padding': 14, // @carbon/react-native components/NavigationListItem/index.tsx:110-115 leftIcon padding 14 (its top the seats' top)
+    'type.bottom_navigation_bar_label': '{type.label01}', // @carbon/react-native components/BottomNavigationBar/index.tsx:84 label-01 (probe 12/16/400/0.32)
+    'type.bottom_navigation_bar_label_active': { type_set: true, font_size: 12, line_height_px: 16, letter_spacing: 0.32, weight: 600, font_family: 'sans' }, // @carbon/react-native components/BottomNavigationBar/index.tsx:49-51,84 label-01 in SemiBoldFont() when active (probe 12/16/600/0.32)
+    'type.top_navigation_bar_title': '{type.heading_compact_02}', // @carbon/react-native components/TopNavigationBar/index.tsx:157 heading-compact-02 (probe 16/22/600/0)
+    'type.top_navigation_bar_subtitle': '{type.helper_text_01}', // @carbon/react-native components/TopNavigationBar/index.tsx:158,193 helper-text-01 (probe 12/16/400/0.32)
+    'type.top_navigation_bar_page_title': '{type.heading05}', // @carbon/react-native components/TopNavigationBar/index.tsx:118-120,192 heading-05 in RegularFont() (probe 32/40/400/0)
+    'type.top_navigation_bar_link': '{type.body_compact_02}', // @carbon/react-native components/TopNavigationBar/index.tsx:180,182 Link's Text body-compact-02 (probe 16/22/400/0)
+    'type.bottom_toolbar_link': '{type.body_compact_02}', // @carbon/react-native components/BottomToolbar/index.tsx:75 Link's Text body-compact-02 (probe 16/22/400/0)
+    'type.action_sheet_title': '{type.heading_compact_01}', // @carbon/react-native components/ActionSheet/index.tsx:213 heading-compact-01 (probe 14/18/600/0.16)
+    'type.action_sheet_body': '{type.helper_text_01}', // @carbon/react-native components/ActionSheet/index.tsx:214 helper-text-01 (probe 12/16/400/0.32)
+    'type.action_sheet_option': '{type.body_compact_02}', // @carbon/react-native components/ActionSheet/index.tsx:248,262 Text's own body-compact-02 (probe 16/22/400/0)
+    'type.ui_panel_item_label': '{type.heading_compact_02}', // @carbon/react-native components/UiPanelItem/index.tsx:203 heading-compact-02 (probe 16/22/600/0)
+    'type.ui_panel_item_nested_label': '{type.body_compact_02}', // @carbon/react-native components/UiPanelItem/index.tsx:179 Text's own body-compact-02 (probe 16/22/400/0)
+    'type.navigation_list_item_label': '{type.body_compact_02}', // @carbon/react-native components/NavigationListItem/index.tsx:173 Text's own body-compact-02 (probe 16/22/400/0)
+    'type.navigation_list_item_subtext': '{type.helper_text_01}', // @carbon/react-native components/NavigationListItem/index.tsx:176 helper-text-01 (probe 12/16/400/0.32)
     // v11 narrow-screen cells of the form classes (plan 0162 E14; `CONTRACT-REQUESTS.md`, U5's wave)
     'control.breadcrumb_stacked_item_min_height': 0, // breadcrumb/_breadcrumb.scss:25-33 below md the items stack one line each, 18 apart: the base keeps the line; form.compact and form.medium give the target floor
     'control.notification_toast_width_max': 352, // notification/_toast-notification.scss:28-46 inline-size 288px, from breakpoint(max) 22rem

@@ -5847,6 +5847,138 @@ export default Object.freeze({
     'type.data_table_title': '{type.heading03}',
     'type.data_table_description': '{type.body_compact_01}',
     'type.data_table_batch_label': '{type.body_compact_01}',
+    'color.bottom_navigation_bar_container': '{color.layer_01}',
+    'color.bottom_navigation_bar_border': '{color.border_subtle_01}',
+    'color.bottom_navigation_bar_indicator': '{color.border_interactive}',
+    'color.bottom_navigation_bar_container_active': '{color.layer_active_01}',
+    'color.bottom_navigation_bar_label': '{color.icon_secondary}',
+    'color.bottom_navigation_bar_label_active': '{color.icon_primary}',
+    'color.bottom_navigation_bar_label_disabled': '{color.icon_disabled}',
+    'color.top_navigation_bar_container': '{color.layer_01}',
+    'color.top_navigation_bar_border': '{color.border_subtle_01}',
+    'color.top_navigation_bar_title': '{color.text_primary}',
+    'color.top_navigation_bar_subtitle': '{color.text_secondary}',
+    'color.top_navigation_bar_item_active': '{color.background_active}',
+    'color.top_navigation_bar_link': '{color.link_primary}',
+    'color.top_navigation_bar_icon': '{color.icon_primary}',
+    'color.top_navigation_bar_icon_disabled': '{color.icon_disabled}',
+    'color.bottom_toolbar_container': '{color.layer_01}',
+    'color.bottom_toolbar_border': '{color.border_subtle_01}',
+    'color.bottom_toolbar_icon': '{color.icon_primary}',
+    'color.bottom_toolbar_icon_disabled': '{color.icon_disabled}',
+    'color.bottom_toolbar_item_active': '{color.layer_active_01}',
+    'color.bottom_toolbar_link': '{color.link_primary}',
+    'color.bottom_toolbar_primary_action_container': '{color.button_primary}',
+    'color.bottom_toolbar_primary_action_container_active': '{color.button_primary_active}',
+    'color.bottom_toolbar_primary_action_container_disabled': '{color.button_disabled}',
+    'color.bottom_toolbar_primary_action_icon': '{color.text_on_color}',
+    'color.bottom_toolbar_primary_action_icon_disabled': '{color.text_on_color_disabled}',
+    'color.action_sheet_scrim': '{color.overlay}',
+    'color.action_sheet_container': '{color.layer_01}',
+    'color.action_sheet_border': '{color.border_subtle_01}',
+    'color.action_sheet_title': '{color.text_primary}',
+    'color.action_sheet_body': '{color.text_helper}',
+    'color.action_sheet_option': '{color.text_primary}',
+    'color.action_sheet_option_active': '{color.button_secondary_active}',
+    'color.action_sheet_option_danger': '{color.button_danger_primary}',
+    'color.action_sheet_option_danger_label': '{color.text_primary}',
+    'color.action_sheet_divider': '{color.border_subtle_00}',
+    'color.action_sheet_icon': '{color.icon_primary}',
+    'color.action_sheet_cancel_container': '{color.button_secondary}',
+    'color.action_sheet_cancel_container_active': '{color.layer_active_01}',
+    'color.action_sheet_cancel_label': '{color.text_on_color}',
+    'color.ui_panel_scrim': '{color.overlay}',
+    'color.ui_panel_container': '{color.layer_01}',
+    'color.ui_panel_border': '{color.border_subtle_01}',
+    'color.ui_panel_item_label': '{color.text_secondary}',
+    'color.ui_panel_item_label_disabled': '{color.text_disabled}',
+    'color.ui_panel_item_container_active': '{color.layer_active_01}',
+    'color.ui_panel_item_container_open': '{color.background_selected}',
+    'color.ui_panel_item_indicator': '{color.border_interactive}',
+    'color.navigation_list_item_container': '{color.layer_01}',
+    'color.navigation_list_item_border': '{color.border_subtle_01}',
+    'color.navigation_list_item_container_active': '{color.layer_active_01}',
+    'color.navigation_list_item_label': '{color.text_primary}',
+    'color.navigation_list_item_label_disabled': '{color.text_disabled}',
+    'color.navigation_list_item_subtext': '{color.text_secondary}',
+    'color.navigation_list_item_badge': '{color.button_primary}',
+    'color.navigation_list_item_icon': '{color.text_primary}',
+    'control.bottom_navigation_bar_height': 49,
+    'control.bottom_navigation_bar_indicator_width': 4,
+    'control.bottom_navigation_bar_padding_top': 6,
+    'control.bottom_navigation_bar_padding_inline': 2,
+    'control.bottom_navigation_bar_icon_size': 20,
+    'control.top_navigation_bar_height': 48,
+    'control.top_navigation_bar_seat_width': 100,
+    'control.top_navigation_bar_seat_width_single': 50,
+    'control.top_navigation_bar_link_padding_block': 13,
+    'control.top_navigation_bar_link_padding_outer': 16,
+    'control.top_navigation_bar_link_padding_inner': 8,
+    'control.top_navigation_bar_page_padding_inline': 16,
+    'control.top_navigation_bar_page_gap': 8,
+    'control.top_navigation_bar_content_padding': 16,
+    'control.bottom_toolbar_height': 49,
+    'control.bottom_toolbar_item_size': 48,
+    'control.bottom_toolbar_icon_size': 20,
+    'control.bottom_toolbar_link_padding': 13,
+    'control.bottom_toolbar_primary_action_bar_height': 48,
+    'control.bottom_toolbar_primary_action_size': 56,
+    'control.bottom_toolbar_primary_action_raise': 28,
+    'control.bottom_toolbar_primary_action_margin': 16,
+    'control.bottom_toolbar_primary_action_padding': 16,
+    'control.bottom_toolbar_primary_action_icon_size': 24,
+    'control.action_sheet_inset': 16,
+    'control.action_sheet_max_width': 480,
+    'control.action_sheet_padding_top': 22,
+    'control.action_sheet_padding_inline': 16,
+    'control.action_sheet_text_gap': 8,
+    'control.action_sheet_option_padding_block': 13,
+    'control.action_sheet_icon_size': 20,
+    'control.ui_panel_top_inset': 48,
+    'control.ui_panel_end_inset': 48,
+    'control.ui_panel_padding_bottom': 48,
+    'control.ui_panel_item_min_height': 48,
+    'control.ui_panel_item_padding_inline': 16,
+    'control.ui_panel_item_padding_block': 13,
+    'control.ui_panel_item_icon_padding': 14,
+    'control.ui_panel_item_icon_size': 20,
+    'control.ui_panel_item_indicator_width': 4,
+    'control.ui_panel_item_nested_padding_icon': 24,
+    'control.ui_panel_item_nested_padding': 72,
+    'control.navigation_list_item_min_height': 48,
+    'control.navigation_list_item_padding_end': 14,
+    'control.navigation_list_item_padding_block': 13,
+    'control.navigation_list_item_padding_start': 16,
+    'control.navigation_list_item_padding_start_unread': 30,
+    'control.navigation_list_item_seat_top_reverse': 29,
+    'control.navigation_list_item_badge_size': 6,
+    'control.navigation_list_item_badge_start': 17,
+    'control.navigation_list_item_badge_offset': 9,
+    'control.navigation_list_item_end_gap': 8,
+    'control.navigation_list_item_icon_size': 20,
+    'control.navigation_list_item_seat_size': 48,
+    'control.navigation_list_item_icon_padding': 14,
+    'type.bottom_navigation_bar_label': '{type.label01}',
+    'type.bottom_navigation_bar_label_active': {
+      'type_set': true,
+      'font_size': 12,
+      'line_height_px': 16,
+      'letter_spacing': 0.32,
+      'weight': 600,
+      'font_family': 'sans'
+    },
+    'type.top_navigation_bar_title': '{type.heading_compact_02}',
+    'type.top_navigation_bar_subtitle': '{type.helper_text_01}',
+    'type.top_navigation_bar_page_title': '{type.heading05}',
+    'type.top_navigation_bar_link': '{type.body_compact_02}',
+    'type.bottom_toolbar_link': '{type.body_compact_02}',
+    'type.action_sheet_title': '{type.heading_compact_01}',
+    'type.action_sheet_body': '{type.helper_text_01}',
+    'type.action_sheet_option': '{type.body_compact_02}',
+    'type.ui_panel_item_label': '{type.heading_compact_02}',
+    'type.ui_panel_item_nested_label': '{type.body_compact_02}',
+    'type.navigation_list_item_label': '{type.body_compact_02}',
+    'type.navigation_list_item_subtext': '{type.helper_text_01}',
     'control.breadcrumb_stacked_item_min_height': 0,
     'control.notification_toast_width_max': 352,
     'control.notification_action_close_clearance': 0,
@@ -9840,6 +9972,174 @@ export default Object.freeze({
     'color.data_table_search_container_hover': {
       'group': 'color'
     },
+    'color.bottom_navigation_bar_container': {
+      'group': 'color'
+    },
+    'color.bottom_navigation_bar_border': {
+      'group': 'color'
+    },
+    'color.bottom_navigation_bar_indicator': {
+      'group': 'color'
+    },
+    'color.bottom_navigation_bar_container_active': {
+      'group': 'color'
+    },
+    'color.bottom_navigation_bar_label': {
+      'group': 'color'
+    },
+    'color.bottom_navigation_bar_label_active': {
+      'group': 'color'
+    },
+    'color.bottom_navigation_bar_label_disabled': {
+      'group': 'color'
+    },
+    'color.top_navigation_bar_container': {
+      'group': 'color'
+    },
+    'color.top_navigation_bar_border': {
+      'group': 'color'
+    },
+    'color.top_navigation_bar_title': {
+      'group': 'color'
+    },
+    'color.top_navigation_bar_subtitle': {
+      'group': 'color'
+    },
+    'color.top_navigation_bar_item_active': {
+      'group': 'color'
+    },
+    'color.top_navigation_bar_link': {
+      'group': 'color'
+    },
+    'color.top_navigation_bar_icon': {
+      'group': 'color'
+    },
+    'color.top_navigation_bar_icon_disabled': {
+      'group': 'color'
+    },
+    'color.bottom_toolbar_container': {
+      'group': 'color'
+    },
+    'color.bottom_toolbar_border': {
+      'group': 'color'
+    },
+    'color.bottom_toolbar_icon': {
+      'group': 'color'
+    },
+    'color.bottom_toolbar_icon_disabled': {
+      'group': 'color'
+    },
+    'color.bottom_toolbar_item_active': {
+      'group': 'color'
+    },
+    'color.bottom_toolbar_link': {
+      'group': 'color'
+    },
+    'color.bottom_toolbar_primary_action_container': {
+      'group': 'color'
+    },
+    'color.bottom_toolbar_primary_action_container_active': {
+      'group': 'color'
+    },
+    'color.bottom_toolbar_primary_action_container_disabled': {
+      'group': 'color'
+    },
+    'color.bottom_toolbar_primary_action_icon': {
+      'group': 'color'
+    },
+    'color.bottom_toolbar_primary_action_icon_disabled': {
+      'group': 'color'
+    },
+    'color.action_sheet_scrim': {
+      'group': 'color'
+    },
+    'color.action_sheet_container': {
+      'group': 'color'
+    },
+    'color.action_sheet_border': {
+      'group': 'color'
+    },
+    'color.action_sheet_title': {
+      'group': 'color'
+    },
+    'color.action_sheet_body': {
+      'group': 'color'
+    },
+    'color.action_sheet_option': {
+      'group': 'color'
+    },
+    'color.action_sheet_option_active': {
+      'group': 'color'
+    },
+    'color.action_sheet_option_danger': {
+      'group': 'color'
+    },
+    'color.action_sheet_option_danger_label': {
+      'group': 'color'
+    },
+    'color.action_sheet_divider': {
+      'group': 'color'
+    },
+    'color.action_sheet_icon': {
+      'group': 'color'
+    },
+    'color.action_sheet_cancel_container': {
+      'group': 'color'
+    },
+    'color.action_sheet_cancel_container_active': {
+      'group': 'color'
+    },
+    'color.action_sheet_cancel_label': {
+      'group': 'color'
+    },
+    'color.ui_panel_scrim': {
+      'group': 'color'
+    },
+    'color.ui_panel_container': {
+      'group': 'color'
+    },
+    'color.ui_panel_border': {
+      'group': 'color'
+    },
+    'color.ui_panel_item_label': {
+      'group': 'color'
+    },
+    'color.ui_panel_item_label_disabled': {
+      'group': 'color'
+    },
+    'color.ui_panel_item_container_active': {
+      'group': 'color'
+    },
+    'color.ui_panel_item_container_open': {
+      'group': 'color'
+    },
+    'color.ui_panel_item_indicator': {
+      'group': 'color'
+    },
+    'color.navigation_list_item_container': {
+      'group': 'color'
+    },
+    'color.navigation_list_item_border': {
+      'group': 'color'
+    },
+    'color.navigation_list_item_container_active': {
+      'group': 'color'
+    },
+    'color.navigation_list_item_label': {
+      'group': 'color'
+    },
+    'color.navigation_list_item_label_disabled': {
+      'group': 'color'
+    },
+    'color.navigation_list_item_subtext': {
+      'group': 'color'
+    },
+    'color.navigation_list_item_badge': {
+      'group': 'color'
+    },
+    'color.navigation_list_item_icon': {
+      'group': 'color'
+    },
     'control.field_outline_width': {
       'group': 'dimension'
     },
@@ -11604,6 +11904,171 @@ export default Object.freeze({
     'control.data_table_batch_cancel_rule_height': {
       'group': 'dimension'
     },
+    'control.bottom_navigation_bar_height': {
+      'group': 'dimension'
+    },
+    'control.bottom_navigation_bar_indicator_width': {
+      'group': 'dimension'
+    },
+    'control.bottom_navigation_bar_padding_top': {
+      'group': 'dimension'
+    },
+    'control.bottom_navigation_bar_padding_inline': {
+      'group': 'dimension'
+    },
+    'control.bottom_navigation_bar_icon_size': {
+      'group': 'dimension'
+    },
+    'control.top_navigation_bar_height': {
+      'group': 'dimension'
+    },
+    'control.top_navigation_bar_seat_width': {
+      'group': 'dimension'
+    },
+    'control.top_navigation_bar_seat_width_single': {
+      'group': 'dimension'
+    },
+    'control.top_navigation_bar_link_padding_block': {
+      'group': 'dimension'
+    },
+    'control.top_navigation_bar_link_padding_outer': {
+      'group': 'dimension'
+    },
+    'control.top_navigation_bar_link_padding_inner': {
+      'group': 'dimension'
+    },
+    'control.top_navigation_bar_page_padding_inline': {
+      'group': 'dimension'
+    },
+    'control.top_navigation_bar_page_gap': {
+      'group': 'dimension'
+    },
+    'control.top_navigation_bar_content_padding': {
+      'group': 'dimension'
+    },
+    'control.bottom_toolbar_height': {
+      'group': 'dimension'
+    },
+    'control.bottom_toolbar_item_size': {
+      'group': 'dimension'
+    },
+    'control.bottom_toolbar_icon_size': {
+      'group': 'dimension'
+    },
+    'control.bottom_toolbar_link_padding': {
+      'group': 'dimension'
+    },
+    'control.bottom_toolbar_primary_action_bar_height': {
+      'group': 'dimension'
+    },
+    'control.bottom_toolbar_primary_action_size': {
+      'group': 'dimension'
+    },
+    'control.bottom_toolbar_primary_action_raise': {
+      'group': 'dimension'
+    },
+    'control.bottom_toolbar_primary_action_margin': {
+      'group': 'dimension'
+    },
+    'control.bottom_toolbar_primary_action_padding': {
+      'group': 'dimension'
+    },
+    'control.bottom_toolbar_primary_action_icon_size': {
+      'group': 'dimension'
+    },
+    'control.action_sheet_inset': {
+      'group': 'dimension'
+    },
+    'control.action_sheet_max_width': {
+      'group': 'dimension'
+    },
+    'control.action_sheet_padding_top': {
+      'group': 'dimension'
+    },
+    'control.action_sheet_padding_inline': {
+      'group': 'dimension'
+    },
+    'control.action_sheet_text_gap': {
+      'group': 'dimension'
+    },
+    'control.action_sheet_option_padding_block': {
+      'group': 'dimension'
+    },
+    'control.action_sheet_icon_size': {
+      'group': 'dimension'
+    },
+    'control.ui_panel_top_inset': {
+      'group': 'dimension'
+    },
+    'control.ui_panel_end_inset': {
+      'group': 'dimension'
+    },
+    'control.ui_panel_padding_bottom': {
+      'group': 'dimension'
+    },
+    'control.ui_panel_item_min_height': {
+      'group': 'dimension'
+    },
+    'control.ui_panel_item_padding_inline': {
+      'group': 'dimension'
+    },
+    'control.ui_panel_item_padding_block': {
+      'group': 'dimension'
+    },
+    'control.ui_panel_item_icon_padding': {
+      'group': 'dimension'
+    },
+    'control.ui_panel_item_icon_size': {
+      'group': 'dimension'
+    },
+    'control.ui_panel_item_indicator_width': {
+      'group': 'dimension'
+    },
+    'control.ui_panel_item_nested_padding_icon': {
+      'group': 'dimension'
+    },
+    'control.ui_panel_item_nested_padding': {
+      'group': 'dimension'
+    },
+    'control.navigation_list_item_min_height': {
+      'group': 'dimension'
+    },
+    'control.navigation_list_item_padding_end': {
+      'group': 'dimension'
+    },
+    'control.navigation_list_item_padding_block': {
+      'group': 'dimension'
+    },
+    'control.navigation_list_item_padding_start': {
+      'group': 'dimension'
+    },
+    'control.navigation_list_item_padding_start_unread': {
+      'group': 'dimension'
+    },
+    'control.navigation_list_item_seat_top_reverse': {
+      'group': 'dimension'
+    },
+    'control.navigation_list_item_badge_size': {
+      'group': 'dimension'
+    },
+    'control.navigation_list_item_badge_start': {
+      'group': 'dimension'
+    },
+    'control.navigation_list_item_badge_offset': {
+      'group': 'dimension'
+    },
+    'control.navigation_list_item_end_gap': {
+      'group': 'dimension'
+    },
+    'control.navigation_list_item_icon_size': {
+      'group': 'dimension'
+    },
+    'control.navigation_list_item_seat_size': {
+      'group': 'dimension'
+    },
+    'control.navigation_list_item_icon_padding': {
+      'group': 'dimension'
+    },
     'type.field_value': {
       'group': 'typeSet'
     },
@@ -11845,6 +12310,48 @@ export default Object.freeze({
       'group': 'typeSet'
     },
     'type.data_table_batch_label': {
+      'group': 'typeSet'
+    },
+    'type.bottom_navigation_bar_label': {
+      'group': 'typeSet'
+    },
+    'type.bottom_navigation_bar_label_active': {
+      'group': 'typeSet'
+    },
+    'type.top_navigation_bar_title': {
+      'group': 'typeSet'
+    },
+    'type.top_navigation_bar_subtitle': {
+      'group': 'typeSet'
+    },
+    'type.top_navigation_bar_page_title': {
+      'group': 'typeSet'
+    },
+    'type.top_navigation_bar_link': {
+      'group': 'typeSet'
+    },
+    'type.bottom_toolbar_link': {
+      'group': 'typeSet'
+    },
+    'type.action_sheet_title': {
+      'group': 'typeSet'
+    },
+    'type.action_sheet_body': {
+      'group': 'typeSet'
+    },
+    'type.action_sheet_option': {
+      'group': 'typeSet'
+    },
+    'type.ui_panel_item_label': {
+      'group': 'typeSet'
+    },
+    'type.ui_panel_item_nested_label': {
+      'group': 'typeSet'
+    },
+    'type.navigation_list_item_label': {
+      'group': 'typeSet'
+    },
+    'type.navigation_list_item_subtext': {
       'group': 'typeSet'
     },
     'shadow.level_00': {
