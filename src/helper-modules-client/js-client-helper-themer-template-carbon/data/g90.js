@@ -887,6 +887,7 @@ export default Object.freeze({
     'anatomy.content_switcher_selected_mark': 'hidden',
     'anatomy.overflow_menu_connector': 'shown',
     'anatomy.dialog_scroll_fade': 'shown',
+    'anatomy.action_sheet_widget': 'drawn',
     'icon.accessibility': {
       'icon': true,
       'viewBox': '0 0 32 32',
@@ -5870,7 +5871,7 @@ export default Object.freeze({
     'color.bottom_toolbar_link': '{color.link_primary}',
     'color.bottom_toolbar_primary_action_container': '{color.button_primary}',
     'color.bottom_toolbar_primary_action_container_active': '{color.button_primary_active}',
-    'color.bottom_toolbar_primary_action_container_disabled': '{color.button_disabled}',
+    'color.bottom_toolbar_primary_action_container_disabled': '{color.layer_active_01}',
     'color.bottom_toolbar_primary_action_icon': '{color.text_on_color}',
     'color.bottom_toolbar_primary_action_icon_disabled': '{color.text_on_color_disabled}',
     'color.action_sheet_scrim': '{color.overlay}',
@@ -5979,6 +5980,8 @@ export default Object.freeze({
     'type.ui_panel_item_nested_label': '{type.body_compact_02}',
     'type.navigation_list_item_label': '{type.body_compact_02}',
     'type.navigation_list_item_subtext': '{type.helper_text_01}',
+    'control.navigation_link_pressed_opacity': 0.8,
+    'motion.ui_panel_fade': 100,
     'control.breadcrumb_stacked_item_min_height': 0,
     'control.notification_toast_width_max': 352,
     'control.notification_action_close_clearance': 0,
@@ -7444,6 +7447,9 @@ export default Object.freeze({
       'group': 'raw'
     },
     'anatomy.dialog_scroll_fade': {
+      'group': 'raw'
+    },
+    'anatomy.action_sheet_widget': {
       'group': 'raw'
     },
     'shadow.level_01': {
@@ -12069,6 +12075,9 @@ export default Object.freeze({
     'control.navigation_list_item_icon_padding': {
       'group': 'dimension'
     },
+    'control.navigation_link_pressed_opacity': {
+      'group': 'raw'
+    },
     'type.field_value': {
       'group': 'typeSet'
     },
@@ -12506,6 +12515,9 @@ export default Object.freeze({
     },
     'motion.skeleton_cycle': {
       'group': 'duration'
+    },
+    'motion.ui_panel_fade': {
+      'group': 'duration'
     }
   },
   'variants': {
@@ -12513,7 +12525,8 @@ export default Object.freeze({
       'tokens': {
         'anatomy.toggle_widget': 'system',
         'anatomy.date_picker_widget': 'system',
-        'anatomy.time_picker_widget': 'system'
+        'anatomy.time_picker_widget': 'system',
+        'anatomy.action_sheet_widget': 'system'
       }
     },
     'platform.android': {

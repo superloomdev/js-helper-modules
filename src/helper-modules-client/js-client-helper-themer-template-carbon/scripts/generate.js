@@ -115,7 +115,9 @@ const ANATOMY = {
   'anatomy.content_switcher_separator': 'short',
   'anatomy.content_switcher_selected_mark': 'hidden',
   'anatomy.overflow_menu_connector': 'shown',
-  'anatomy.dialog_scroll_fade': 'shown'
+  'anatomy.dialog_scroll_fade': 'shown',
+  // v13 amendment 1: the theme draws the action sheet
+  'anatomy.action_sheet_widget': 'drawn'
 };
 
 // --- Variants (v9): Carbon Mobile's own touch set ------------------------
@@ -141,12 +143,14 @@ const VARIANT_TOUCH_PINS = {
   'type.selection_label': '{type.body01}'
 };
 const VARIANTS = Object.freeze({
-  // iOS hands every picker to the OS (D25); Android the toggle only
+  // iOS hands every picker and the action sheet to the OS (D25;
+  // `ActionSheet/index.tsx:177-179`); Android the toggle only
   'platform.ios': Object.freeze({
     tokens: {
       'anatomy.toggle_widget': 'system',
       'anatomy.date_picker_widget': 'system',
-      'anatomy.time_picker_widget': 'system'
+      'anatomy.time_picker_widget': 'system',
+      'anatomy.action_sheet_widget': 'system'
     }
   }),
   'platform.android': Object.freeze({

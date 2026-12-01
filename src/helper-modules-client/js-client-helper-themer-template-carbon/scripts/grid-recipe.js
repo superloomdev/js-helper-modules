@@ -1639,7 +1639,7 @@ export default function buildGridRecipe (grid) {
     'color.bottom_toolbar_link': colorOf('link_primary'), // @carbon/react-native components/BottomToolbar/index.tsx:75 Link (Link/index.tsx:87) linkPrimary
     'color.bottom_toolbar_primary_action_container': colorOf('button_primary'), // @carbon/react-native components/BottomToolbarPrimaryAction/index.tsx:58-67 primaryAction backgroundColor buttonPrimary
     'color.bottom_toolbar_primary_action_container_active': colorOf('button_primary_active'), // @carbon/react-native components/BottomToolbarPrimaryAction/index.tsx:113-115 pressed buttonPrimaryActive
-    'color.bottom_toolbar_primary_action_container_disabled': colorOf('button_disabled'), // @carbon/react-native components/BottomToolbarPrimaryAction/index.tsx:117-119 disabled buttonDisabled
+    'color.bottom_toolbar_primary_action_container_disabled': colorOf('layer_active_01'), // @carbon/react-native components/BottomToolbarPrimaryAction/index.tsx:117-119 disabled buttonDisabled of the mobile themes, #c6c6c6 in g10 and #525252 in g100: the web themes' layer_active_01, not their button_disabled (v13 amendment 1, U13t)
     'color.bottom_toolbar_primary_action_icon': colorOf('text_on_color'), // @carbon/react-native components/BottomToolbarPrimaryAction/index.tsx:123 the glyph textOnColor
     'color.bottom_toolbar_primary_action_icon_disabled': colorOf('text_on_color_disabled'), // @carbon/react-native components/BottomToolbarPrimaryAction/index.tsx:123 disabled textOnColorDisabled
     'color.action_sheet_scrim': colorOf('overlay'), // @carbon/react-native components/ActionSheet/index.tsx:206 Overlay (Overlay/index.tsx:23) overlay
@@ -1741,6 +1741,9 @@ export default function buildGridRecipe (grid) {
     'type.ui_panel_item_nested_label': '{type.body_compact_02}', // @carbon/react-native components/UiPanelItem/index.tsx:179 Text's own body-compact-02 (probe 16/22/400/0)
     'type.navigation_list_item_label': '{type.body_compact_02}', // @carbon/react-native components/NavigationListItem/index.tsx:173 Text's own body-compact-02 (probe 16/22/400/0)
     'type.navigation_list_item_subtext': '{type.helper_text_01}', // @carbon/react-native components/NavigationListItem/index.tsx:176 helper-text-01 (probe 12/16/400/0.32)
+    // v13 amendment 1: the M9 gate's wave (plan 0162 U13t; `CONTRACT-REQUESTS.md` `## Queued at U12`)
+    'control.navigation_link_pressed_opacity': 0.8, // @carbon/react-native helpers/index.tsx:67-76 pressableFeedbackStyle with no custom style, opacity 0.8 while pressed; Link/index.tsx:110 the links of TopNavigationBar, BottomToolbar and BottomToolbarPrimaryAction
+    'motion.ui_panel_fade': 100, // @carbon/react-native components/UiPanel/index.tsx:78-92 Animated.timing opacity duration 100, in and out
     // v11 narrow-screen cells of the form classes (plan 0162 E14; `CONTRACT-REQUESTS.md`, U5's wave)
     'control.breadcrumb_stacked_item_min_height': 0, // breadcrumb/_breadcrumb.scss:25-33 below md the items stack one line each, 18 apart: the base keeps the line; form.compact and form.medium give the target floor
     'control.notification_toast_width_max': 352, // notification/_toast-notification.scss:28-46 inline-size 288px, from breakpoint(max) 22rem

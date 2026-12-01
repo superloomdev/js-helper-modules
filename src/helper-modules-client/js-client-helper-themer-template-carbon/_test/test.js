@@ -265,7 +265,8 @@ describe('carbon template - anatomy enums (v4)', () => {
     'anatomy.content_switcher_separator': 'short',
     'anatomy.content_switcher_selected_mark': 'hidden',
     'anatomy.overflow_menu_connector': 'shown',
-    'anatomy.dialog_scroll_fade': 'shown'
+    'anatomy.dialog_scroll_fade': 'shown',
+    'anatomy.action_sheet_widget': 'drawn'
   };
 
   for (const schemeName of ['white', 'g10', 'g90', 'g100']) {
@@ -768,7 +769,8 @@ describe('carbon template - v9 variants', () => {
       assert.deepEqual(profile.schemes[schemeName].variants['platform.ios'].tokens, {
         'anatomy.toggle_widget': 'system',
         'anatomy.date_picker_widget': 'system',
-        'anatomy.time_picker_widget': 'system'
+        'anatomy.time_picker_widget': 'system',
+        'anatomy.action_sheet_widget': 'system'
       });
       assert.deepEqual(profile.schemes[schemeName].variants['platform.android'].tokens, {
         'anatomy.toggle_widget': 'system'
@@ -1394,7 +1396,7 @@ describe('carbon template - contract v10 census cells', () => {
       for (const [name, expected] of Object.entries(V10_RAW)) {
         assert.deepEqual(tokens[name], expected, schemeName + ' ' + name);
       }
-      assert.equal(Object.keys(tokens).length, 2074, schemeName + ' token count');
+      assert.equal(Object.keys(tokens).length, 2077, schemeName + ' token count');
     }
   });
 
@@ -1471,7 +1473,7 @@ describe('carbon template - contract v11 header and narrow-screen cells', () => 
       for (const [name, expected] of Object.entries(V11_RAW)) {
         assert.deepEqual(tokens[name], expected, schemeName + ' ' + name);
       }
-      assert.equal(Object.keys(tokens).length, 2074, schemeName + ' token count');
+      assert.equal(Object.keys(tokens).length, 2077, schemeName + ' token count');
     }
   });
 
@@ -1615,7 +1617,7 @@ describe('carbon template - contract v11 amendment 4 cells', () => {
       for (const [name, expected] of Object.entries(V11_AMEND_4_RAW)) {
         assert.deepEqual(tokens[name], expected, schemeName + ' ' + name);
       }
-      assert.equal(Object.keys(tokens).length, 2074, schemeName + ' token count');
+      assert.equal(Object.keys(tokens).length, 2077, schemeName + ' token count');
     }
   });
 
@@ -1719,7 +1721,7 @@ describe('carbon template - contract v12 data table cells', () => {
       for (const [name, expected] of Object.entries(V12_RAW)) {
         assert.deepEqual(tokens[name], expected, schemeName + ' ' + name);
       }
-      assert.equal(Object.keys(tokens).length, 2074, schemeName + ' token count');
+      assert.equal(Object.keys(tokens).length, 2077, schemeName + ' token count');
     }
   });
 
@@ -1750,7 +1752,7 @@ const V13_RAW = {
   'color.bottom_toolbar_link': '{color.link_primary}',
   'color.bottom_toolbar_primary_action_container': '{color.button_primary}',
   'color.bottom_toolbar_primary_action_container_active': '{color.button_primary_active}',
-  'color.bottom_toolbar_primary_action_container_disabled': '{color.button_disabled}',
+  'color.bottom_toolbar_primary_action_container_disabled': '{color.layer_active_01}',
   'color.bottom_toolbar_primary_action_icon': '{color.text_on_color}',
   'color.bottom_toolbar_primary_action_icon_disabled': '{color.text_on_color_disabled}',
   'color.action_sheet_scrim': '{color.overlay}',
@@ -1862,7 +1864,37 @@ describe('carbon template - contract v13 mobile pattern cells', () => {
       for (const [name, expected] of Object.entries(V13_RAW)) {
         assert.deepEqual(tokens[name], expected, schemeName + ' ' + name);
       }
-      assert.equal(Object.keys(tokens).length, 2074, schemeName + ' token count');
+      assert.equal(Object.keys(tokens).length, 2077, schemeName + ' token count');
+    }
+  });
+
+});
+
+// Contract v13 amendment 1 (plan 0162 U13t): the M9 gate's wave
+const V13_AMEND_1_RAW = {
+  'control.navigation_link_pressed_opacity': 0.8,
+  'motion.ui_panel_fade': 100,
+  'anatomy.action_sheet_widget': 'drawn'
+};
+
+describe('carbon template - contract v13 amendment 1 cells', () => {
+
+  it('should answer the amendment cells identically in each scheme', () => {
+    for (const schemeName of ['white', 'g10', 'g90', 'g100']) {
+      const tokens = profile.schemes[schemeName].tokens;
+      for (const [name, expected] of Object.entries(V13_AMEND_1_RAW)) {
+        assert.deepEqual(tokens[name], expected, schemeName + ' ' + name);
+      }
+      assert.equal(Object.keys(tokens).length, 2077, schemeName + ' token count');
+    }
+  });
+
+  it('should fill the disabled primary action as the mobile themes do', () => {
+    const expected = { white: '#c6c6c6', g10: '#c6c6c6', g90: '#6f6f6f', g100: '#525252' };
+    for (const schemeName of Object.keys(expected)) {
+      const built = Themer.buildTheme(profile.schemes[schemeName], [], 'native');
+      assert.equal(built.tokens['color.bottom_toolbar_primary_action_container_disabled'], built.tokens['color.layer_active_01'], schemeName);
+      assert.equal(built.tokens['color.layer_active_01'], expected[schemeName], schemeName);
     }
   });
 
