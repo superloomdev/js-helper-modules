@@ -1677,7 +1677,7 @@ const V13_RAW = {
   'color.action_sheet_option': '{color.text_primary}',
   'color.action_sheet_option_active': '{color.button_secondary_active}',
   'color.action_sheet_option_danger': '{color.button_danger_primary}',
-  'color.action_sheet_option_danger_label': '{color.text_primary}',
+  'color.action_sheet_option_danger_label': '{color.text_on_color}',
   'color.action_sheet_divider': '{color.border_subtle_00}',
   'color.action_sheet_icon': '{color.icon_primary}',
   'color.action_sheet_cancel_container': '{color.button_secondary}',

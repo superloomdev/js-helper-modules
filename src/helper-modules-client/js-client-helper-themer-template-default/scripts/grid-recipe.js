@@ -1596,7 +1596,7 @@ export default function buildGridRecipe (grid) {
     'color.action_sheet_option': colorOf('text_primary'), // @carbon/react-native components/ActionSheet/index.tsx:143-145,248 an option's text in Text's own textPrimary
     'color.action_sheet_option_active': colorOf('button_secondary_active'), // @carbon/react-native components/ActionSheet/index.tsx:181-183 an option's pressed fill buttonSecondaryActive (the cancel's pressed fill is :185-187)
     'color.action_sheet_option_danger': colorOf('button_danger_primary'), // @carbon/react-native components/ActionSheet/index.tsx:230-232 a danger option's buttonDangerPrimary
-    'color.action_sheet_option_danger_label': colorOf('text_primary'), // @carbon/react-native components/ActionSheet/index.tsx:248 a danger option's text keeps Text's own textPrimary (probe #161616)
+    'color.action_sheet_option_danger_label': colorOf('text_on_color'), // @carbon/react-native components/ActionSheet/index.tsx:248 keeps Text's own textPrimary on the danger fill; this template's danger fill is its own SEMANTIC.error (generate.js), which carries white text, as its danger button's label (FILLED.danger)
     'color.action_sheet_divider': colorOf('border_subtle_00'), // @carbon/react-native components/ActionSheet/index.tsx:234-237 a divider option's borderBottomColor borderSubtle00
     'color.action_sheet_icon': colorOf('icon_primary'), // @carbon/react-native components/ActionSheet/index.tsx:224-225 createIcon's own iconPrimary (helpers/index.ts:33)
     'color.action_sheet_cancel_container': colorOf('button_secondary'), // @carbon/react-native components/ActionSheet/index.tsx:117-121 cancelButton backgroundColor buttonSecondary
