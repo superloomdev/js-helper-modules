@@ -65,8 +65,8 @@ describe('default template - profile identity', () => {
     assert.equal(profile.id, 'superloom-default');
   });
 
-  it('should export contract_version 13', () => {
-    assert.equal(profile.contract_version, 13);
+  it('should export contract_version 1', () => {
+    assert.equal(profile.contract_version, 1);
   });
 
   it('should have light and dark schemes', () => {
