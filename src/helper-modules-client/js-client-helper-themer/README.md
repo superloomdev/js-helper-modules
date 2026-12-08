@@ -120,7 +120,11 @@ auditRoles(theme) -> { success, findings } | async:no
   differ, every shadow level is translucent. A template's tests run it over every scheme so a value
   that would draw an unreadable label is caught before any component draws it.
 
-### Contract version 7
+### Contract version 1
+
+Version 1 is the first published contract: 2077 tokens in 19 groups (`getContract().version` is `1`). The sections below record how the unpublished pre-release revisions grew it, up to revision 7; revisions 8 to 13 extended the role grid to the later component families and are not described here.
+
+#### Pre-release revision 7
 
 Version 7 extends the role grid to the remaining atom-tier components: the divider, link, loading, progress step, skeleton and view families, plus member cells where one member of an existing family draws differently (the button set, the button skeleton, the combo button, the inline loading line, the saving status, the closable, interactive, selectable and skeleton tags, the landing view):
 
@@ -134,7 +138,7 @@ Version 7 extends the role grid to the remaining atom-tier components: the divid
 
 The contract registry now carries 1133 tokens in 19 groups.
 
-### Contract version 6
+#### Pre-release revision 6
 
 Version 6 extends the role grid to the next component batch, so the same families hold for a Select's option list, a menu, a switch, a tag, a progress bar, a tooltip, tabs, a dialog and a toast notification:
 
@@ -145,7 +149,7 @@ Version 6 extends the role grid to the next component batch, so the same familie
 
 The contract registry now carries 995 tokens in 19 groups.
 
-### Contract version 5
+#### Pre-release revision 5
 
 Version 5 adds per-component roles, so a component reads one role and each template answers it with its own number where the shared scales hold one value for every design system:
 
@@ -155,14 +159,14 @@ Version 5 adds per-component roles, so a component reads one role and each templ
 
 The contract registry now carries 763 tokens in 19 groups. Contract version 5 was amended inside its milestone with the role grid (`contract.grid`, 269 cells marked `grid: true`): for the `field` family (TextInput, Select and later field-like components), each `button` kind and the `selection` family, one role per part a component draws, per state, per property (color, width, space, type set, elevation). A member cell (`text_input_container_hover`, `select_outline_disabled`, `select_indicator_focus`) exists only where a reference gives one member a different value. It also adds `shadow.level_00` (no elevation), `feedback.focus_trigger` (`any` | `keyboard`) and the icon roles `invalid`, `dropdown_indicator`, `checked_indicator` and `mixed_indicator`, and removes `anatomy.caret` (the glyph a part shows is an icon role, never an enum) and `feedback.focus` (each family's ring is its grid cells; a negative offset draws it inside the edge). A second amendment adds `anatomy.button_label` (`top` | `center`): where a button taller than the default height draws its label.
 
-### Contract version 4
+#### Pre-release revision 4
 
 Version 4 adds two groups, so a template is theme plus icons and a component system holds no glyph or shape choice of its own:
 
 - **`anatomy`** (structure tier, `enum`, 5 tokens): `anatomy.label` (`above` | `floating`), `anatomy.switch_handle` (`fixed` | `grows`), `anatomy.status_marker` (`bar_icon` | `plain`), `anatomy.dialog_actions` (`stretched` | `trailing`), `anatomy.slider_handle` (`round` | `bar`). Each names a shape choice design systems answer differently; a component system implements every listed value and the template picks one.
 - **`icon`** (value tier, `icon`, 78 tokens): one token per semantic glyph name, `icon.close`, `icon.chevron_down`, `icon.warning`, and so on, alphabetical. The value type is the **icon literal** `{ icon: true, viewBox, paths, sizes? }`: `viewBox` is four space-separated finite numbers with positive width and height; `paths` is a non-empty list of `{ d, fillRule? }` with non-empty `d` and `fillRule` one of `nonzero` or `evenodd`; `sizes`, when present, maps positive integer pixel sizes to variants `{ viewBox, paths }` of the same shape, each in its own coordinate space (an icon set's 16-pixel glyph is often drawn on a 16-unit grid). No other keys are allowed. Emit passes the literal through unchanged on both platforms; a brand layer overrides an icon like any other token. The contract registry now carries 469 tokens in 18 groups.
 
-### Contract version 3
+#### Pre-release revision 3
 
 Version 3 adds the `stacking` structure group: `stacking.dropdown`, `stacking.modal`, `stacking.header`, `stacking.overlay`, and `stacking.floating`. These raw numeric tokens let each design-system template publish its surface order without a component library carrying a private z-index table. Version 3 carried 385 tokens in 16 groups.
 

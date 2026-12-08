@@ -1781,7 +1781,7 @@ function buildContract () {
 
 
   return Object.freeze({
-    version: 13,
+    version: 1,
     grid: GRID,
     leveled: LEVELED_SETS,
     leveled_index: LEVELED_INDEX,

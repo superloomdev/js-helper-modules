@@ -126,7 +126,7 @@ Returns the frozen token contract registry. Same reference on every call. Never 
 ```javascript
 const contract = Themer.getContract();
 
-contract.version;    // contract version string
+contract.version;    // contract version number (1)
 contract.groups;     // emitter group names
 contract.tokens;     // one entry per contract token: { group, emit?, values? }
 contract.meta;       // derived metadata, can be attached to a template as template.meta

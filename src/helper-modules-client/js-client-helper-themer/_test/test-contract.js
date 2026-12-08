@@ -57,8 +57,8 @@ describe('contract registry - structure', () => {
     assert.equal(Object.keys(contract.meta).length, 2077);
   });
 
-  it('should report contract version 13', () => {
-    assert.equal(contract.version, 13);
+  it('should report contract version 1', () => {
+    assert.equal(contract.version, 1);
   });
 
   it('should be a frozen object', () => {
@@ -1121,8 +1121,8 @@ describe('contract v2 - C14 border width rename', () => {
     assert.ok(contract.tokens['border.width_04']);
   });
 
-  it('should report contract version 13', () => {
-    assert.equal(contract.version, 13);
+  it('should report contract version 1', () => {
+    assert.equal(contract.version, 1);
   });
 
 });
