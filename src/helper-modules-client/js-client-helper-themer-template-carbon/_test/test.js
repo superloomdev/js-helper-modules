@@ -43,8 +43,8 @@ describe('carbon template - profile identity', () => {
     assert.equal(profile.id, 'carbon-v11');
   });
 
-  it('should export contract_version 13', () => {
-    assert.equal(profile.contract_version, 13);
+  it('should export contract_version 1', () => {
+    assert.equal(profile.contract_version, 1);
   });
 
   it('should export reference with Carbon package versions', () => {
