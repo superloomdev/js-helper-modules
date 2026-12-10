@@ -1320,7 +1320,7 @@ describe('default template - contract v10 census cells', () => {
       for (const [name, expected] of Object.entries(V10_RAW)) {
         assert.deepEqual(tokens[name], expected, schemeName + ' ' + name);
       }
-      assert.equal(Object.keys(tokens).length, 2077, schemeName + ' token count');
+      assert.equal(Object.keys(tokens).length, 2078, schemeName + ' token count');
     }
   });
 
@@ -1397,7 +1397,7 @@ describe('default template - contract v11 header and narrow-screen cells', () =>
       for (const [name, expected] of Object.entries(V11_RAW)) {
         assert.deepEqual(tokens[name], expected, schemeName + ' ' + name);
       }
-      assert.equal(Object.keys(tokens).length, 2077, schemeName + ' token count');
+      assert.equal(Object.keys(tokens).length, 2078, schemeName + ' token count');
     }
   });
 
@@ -1531,7 +1531,7 @@ describe('default template - contract v11 amendment 4 cells', () => {
       for (const [name, expected] of Object.entries(V11_AMEND_4_RAW)) {
         assert.deepEqual(tokens[name], expected, schemeName + ' ' + name);
       }
-      assert.equal(Object.keys(tokens).length, 2077, schemeName + ' token count');
+      assert.equal(Object.keys(tokens).length, 2078, schemeName + ' token count');
     }
   });
 
@@ -1635,7 +1635,7 @@ describe('default template - contract v12 data table cells', () => {
       for (const [name, expected] of Object.entries(V12_RAW)) {
         assert.deepEqual(tokens[name], expected, schemeName + ' ' + name);
       }
-      assert.equal(Object.keys(tokens).length, 2077, schemeName + ' token count');
+      assert.equal(Object.keys(tokens).length, 2078, schemeName + ' token count');
     }
   });
 
@@ -1778,7 +1778,7 @@ describe('default template - contract v13 mobile pattern cells', () => {
       for (const [name, expected] of Object.entries(V13_RAW)) {
         assert.deepEqual(tokens[name], expected, schemeName + ' ' + name);
       }
-      assert.equal(Object.keys(tokens).length, 2077, schemeName + ' token count');
+      assert.equal(Object.keys(tokens).length, 2078, schemeName + ' token count');
     }
   });
 
@@ -1799,7 +1799,7 @@ describe('default template - contract v13 amendment 1 cells', () => {
       for (const [name, expected] of Object.entries(V13_AMEND_1_RAW)) {
         assert.deepEqual(tokens[name], expected, schemeName + ' ' + name);
       }
-      assert.equal(Object.keys(tokens).length, 2077, schemeName + ' token count');
+      assert.equal(Object.keys(tokens).length, 2078, schemeName + ' token count');
     }
   });
 

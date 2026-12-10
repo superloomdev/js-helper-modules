@@ -6410,6 +6410,7 @@ export default Object.freeze({
     'control.tab_contained_height': '{size.size_large}',
     'control.tab_contained_padding_block': '{spacing.spacing_03}',
     'control.tab_item_gap': '{border.width_01}',
+    'control.tab_item_gap_min': '{border.width_01}',
     'control.notification_width': 288,
     'control.notification_radius': '{shape.radius_00}',
     'control.notification_marker_width': 3,
@@ -11367,6 +11368,9 @@ export default Object.freeze({
       'group': 'dimension'
     },
     'control.tab_item_gap': {
+      'group': 'dimension'
+    },
+    'control.tab_item_gap_min': {
       'group': 'dimension'
     },
     'control.notification_width': {
