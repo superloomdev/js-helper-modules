@@ -4690,6 +4690,7 @@ export default Object.freeze({
     'control.tab_contained_padding_block': '{spacing.spacing_03}',
     'control.tab_padding_inline': '{spacing.spacing_05}',
     'control.tab_item_gap': '{border.width_01}',
+    'control.tab_item_gap_min': -2,
     'control.tab_divider_width': 0,
     'control.tab_track_width': '{border.width_02}',
     'control.tab_indicator_width': '{border.width_02}',
@@ -10414,6 +10415,9 @@ export default Object.freeze({
       'group': 'dimension'
     },
     'control.tab_item_gap': {
+      'group': 'dimension'
+    },
+    'control.tab_item_gap_min': {
       'group': 'dimension'
     },
     'control.notification_width': {

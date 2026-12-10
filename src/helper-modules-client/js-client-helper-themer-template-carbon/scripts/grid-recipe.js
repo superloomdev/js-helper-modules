@@ -410,6 +410,10 @@ export default function buildGridRecipe (grid) {
     'control.tab_padding_inline': '{spacing.spacing_05}',
     // Each item carries a hidden dismissable seat that reserves a hairline
     'control.tab_item_gap': '{border.width_01}',
+    // That seat is 3px wide inside -1px margins and shrinks while no item
+    // does, so an overflowing row closes it to the two margins
+    // (`tabs/_tabs.scss` `.cds--tabs__nav-item--close--hidden`)
+    'control.tab_item_gap_min': -2,
     'control.tab_divider_width': 0,
     'control.tab_track_width': '{border.width_02}',
     'control.tab_indicator_width': '{border.width_02}',
