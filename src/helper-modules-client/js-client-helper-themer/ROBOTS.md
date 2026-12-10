@@ -61,7 +61,7 @@ vocabulary, the token contract, ships in this package as data and is read throug
 getContract() -> Object | async:no
   Frozen registry { version, groups, tokens, meta }. tokens has one entry per contract token
   ({ group, emit?, values? }); meta is derived and can be attached to a template as template.meta.
-  Same reference on every call. Never throws. Version 1, the first published contract, has 2077
+  Same reference on every call. Never throws. Version 1, the first published contract, has 2078
   tokens in 19 groups, the role grid (`contract.grid`) among them.
 
 validateContract(theme, options) -> { success, errors, warnings } | async:no

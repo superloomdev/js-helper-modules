@@ -69,7 +69,9 @@
 // a menu's separator color, `control.tab_contained_height` and
 // `control.tab_contained_padding_block`: the contained tab variant's
 // height and label block inset, `control.tab_item_gap`: the space a
-// system's tab anatomy reserves after each item, and
+// system's tab anatomy reserves after each item,
+// `control.tab_item_gap_min`: the space it closes to when the row
+// overflows (the item seat shrinks before any item does), and
 // `anatomy.switch_edge`: whether a switch's edge is a drawn `border`
 // that costs room or a `skin` it paints free. A fifth amendment adds a
 // menu's width floor (`control.menu_min_width`, and
@@ -658,8 +660,9 @@ const GRID = Object.freeze({
     // v6 fourth amendment: the contained tab's height and its label's block
     // inset, where a system seats a variant at a taller measure
     'tab_contained_height', 'tab_contained_padding_block',
-    // the space a system's tab anatomy reserves after each item
-    'tab_item_gap',
+    // the space a system's tab anatomy reserves after each item, and the
+    // space it closes to when the row overflows its bar
+    'tab_item_gap', 'tab_item_gap_min',
     // v6: the notification family
     'notification_width', 'notification_radius', 'notification_marker_width', 'notification_icon_size',
     // v6: the icon button member
