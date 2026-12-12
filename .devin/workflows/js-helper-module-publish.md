@@ -169,7 +169,7 @@ This run can show a failure mode or a gap in the standard or in this workflow. I
 1. Journal it with `/learn` in the correct pitfall file BEFORE you continue.
 2. Run `/finalize-docs` in `codebase-superloom`.
 3. Change this workflow so that the next run benefits.
-4. Update the active plan in `__dev__/plans/` and STOP.
+4. When a plan runs, write its state files in `__dev__/execution/NNNN/`. Then STOP.
 
 ## Per-run Verification Checklist
 

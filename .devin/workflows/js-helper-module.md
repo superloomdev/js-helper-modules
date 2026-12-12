@@ -34,7 +34,7 @@ If the verb is not clear or the module path is missing, ask. Do not guess.
 2. **Phases run in order.** Do not skip, merge, reorder or parallelize them.
 3. **No improvisation.** Use only the commands in this file, with `[module-path]`, `[module_root]` and `[old-token]` replaced. If no instruction matches a situation, STOP and ask.
 4. **When you are not sure, STOP.** This includes a rule that is not clear, an undecided convention and an output that you cannot interpret. Report what you see and ask.
-5. **No files outside the module.** Do not write scratch scripts or notes files in the repository. Plan-state updates go only to the active plan file in `__dev__/plans/`.
+5. **No files outside the module.** Do not write scratch scripts or notes files in the repository. Plan-state updates go only to the state files of the running plan in `__dev__/execution/NNNN/`.
 6. **Manual edits only.** Read the whole file, then make each change by hand with the editor tool. FORBIDDEN: one-off scripts, bulk `sed -i`/`awk`/`perl -pi` rewrites, codemods, find-and-replace in a terminal. Use terminal text tools only for read-only detection and verification. If an edit seems too repetitive to do by hand, read the file again. Do not write a script.
 7. **Mark a checklist line done only after you did it in this run.**
 
@@ -407,7 +407,7 @@ This run can show a failure mode or a gap in the standard or in this workflow. I
 1. Journal it with `/learn` in the correct pitfall file BEFORE you continue.
 2. Run `/finalize-docs` in `codebase-superloom`.
 3. Change the embedded Standard or the checks of this file, so that the next run benefits.
-4. Update the active plan in `__dev__/plans/` and STOP. Do not continue to another module automatically.
+4. When a plan runs, write its state files in `__dev__/execution/NNNN/`. Then STOP. Do not continue to another module automatically.
 
 ## Per-run Verification Checklist
 

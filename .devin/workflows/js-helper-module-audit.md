@@ -392,7 +392,7 @@ If you cannot classify a deviation with confidence, mark it `UNCLASSIFIED`. Exam
      - **execution-missed:** the checks of the workflow DO cover this finding, but the agent did not report it. This is an execution error, not a design gap.
    - **Creator-diff classification:** the three-bucket table of Phase 4.5, with the bucket counts: `Bucket 1 (docs drift): N | Bucket 2 (code drift): N | Bucket 3 (intentional): N | Unclassified: N`.
    - **Gate results:** the lint and test status, and the confirmation that the audit converged (two clean passes in a row).
-   - **Plan state:** the active plan and the step in progress.
+   - **Plan state:** the running plan and the unit in progress.
 
 2. **Do not fix automatically.** Give the corrective actions to the module workflow:
    ```
