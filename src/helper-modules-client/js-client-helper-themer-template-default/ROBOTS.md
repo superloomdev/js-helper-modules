@@ -14,7 +14,7 @@ The hand-picked values are four hues: `color.interactive` (and the button, link 
 
 ## Regeneration
 
-`npm run generate` (dev only) must produce no diff; `npm run sync-icon-map` refreshes `scripts/icon-map.json` from `rnw-components-v2/data/icons.json`. Tests assert the full contract key count, contract validity with `required` equal to every key, contrast of every text-on-background pair under `contrast: 'report'`, the engine's role audit (`auditRoles`) on both schemes, the anatomy values, every icon literal valid with size variants and provenance, unit gate, engine build, byte-identical regeneration.
+`npm run generate` (dev only) must produce no diff; `npm run sync-icon-map` refreshes `scripts/icon-map.json` from `rnw-components/data/icons.json`. Tests assert the full contract key count, contract validity with `required` equal to every key, contrast of every text-on-background pair under `contrast: 'report'`, the engine's role audit (`auditRoles`) on both schemes, the anatomy values, every icon literal valid with size variants and provenance, unit gate, engine build, byte-identical regeneration.
 
 ## Exports
 

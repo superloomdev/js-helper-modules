@@ -3,7 +3,7 @@
 // Each brand is `{ name, light: { tokens }, dark: { tokens } }`; the host
 // applies the layer matching its scheme's polarity on top of the base.
 // `rounded` and `acme` are copied from
-// codebase-demo-client-rnw-v2/src/themes/brand-layers.js.
+// codebase-demo-client-rnw/src/themes/brand-layers.js.
 
 export default Object.freeze({
 
