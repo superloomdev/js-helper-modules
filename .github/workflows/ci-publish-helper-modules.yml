@@ -4496,7 +4496,7 @@ jobs:
           node-version: '24'
           registry-url: 'https://npm.pkg.github.com'
       - name: Country parity across basic contact adapters
-        working-directory: _catalog-tests
+        working-directory: .github/catalog-tests
         run: |
           npm install
           npm test
