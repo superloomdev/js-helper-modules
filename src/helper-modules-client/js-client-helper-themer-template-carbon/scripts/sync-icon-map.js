@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 const ICON_SET = 'carbon';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const workspaceDefault = resolve(here, '..', '..', '..', '..', '..', 'codebase-rnw-components-v2', 'data', 'icons.json');
+const workspaceDefault = resolve(here, '..', '..', '..', '..', '..', 'codebase-rnw-components', 'data', 'icons.json');
 const sourcePath = process.argv[2] || process.env.SUPERLOOM_ICONS_SOURCE || workspaceDefault;
 
 const raw = readFileSync(sourcePath, 'utf8');
@@ -36,7 +36,7 @@ for (const name of Object.keys(source.icons)) {
 }
 
 const snapshot = {
-  source: 'rnw-components-v2/data/icons.json',
+  source: 'rnw-components/data/icons.json',
   source_sha256: sha256,
   set: ICON_SET,
   upstream: source.sources[ICON_SET],

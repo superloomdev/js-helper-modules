@@ -23,7 +23,7 @@ const built = Themer.buildTheme(profile.schemes.white, [], 'native');
 
 ```bash
 npm install
-npm run sync-icon-map   # refresh scripts/icon-map.json from rnw-components-v2/data/icons.json
+npm run sync-icon-map   # refresh scripts/icon-map.json from rnw-components/data/icons.json
 npm run generate
 ```
 

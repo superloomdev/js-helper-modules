@@ -121,9 +121,8 @@ const ANATOMY = {
 };
 
 // --- Variants (v9): Carbon Mobile's own touch set ------------------------
-// `raw-carbon-mobile-variant.md` (codebase-superloom
-// __dev__/evidence/0160/census-m5/) measured the mobile components; the
-// mobile Menu inherits the 48px option row through `menu_item_height` ->
+// The census of milestone 5 measured the mobile components. The mobile
+// Menu inherits the 48px option row through `menu_item_height` ->
 // `list_item_height` -> `option_height`, so no menu pin is needed. Carbon's
 // mobile apps run `platform.ios` or `platform.android`; `form.compact` and
 // `form.medium` carry the same touch set plus the per-form cells measured

@@ -12645,7 +12645,7 @@ export default Object.freeze({
     'icons': {
       'package': '@carbon/icons',
       'version': '11.92.0',
-      'map_source': 'rnw-components-v2/data/icons.json',
+      'map_source': 'rnw-components/data/icons.json',
       'map_sha256': 'e999ea430be9a68899f97a3d13a42fa2c59adfb6840e4bf4efbd0241e8726c55',
       'drawings': {
         'switch_checked_indicator': '@carbon/react 1.115.0 Toggle/Toggle.js toggle__check'

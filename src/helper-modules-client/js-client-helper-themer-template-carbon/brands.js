@@ -35,7 +35,7 @@ export default Object.freeze({
   }),
 
   // Rounded: two tokens, copied from
-  // codebase-demo-client-rnw-v2/src/themes/brand-layers.js
+  // codebase-demo-client-rnw/src/themes/brand-layers.js
   rounded: Object.freeze({
     name: 'rounded',
     light: Object.freeze({
