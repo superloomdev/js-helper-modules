@@ -12,8 +12,25 @@ The pack covers the 249 official entries and Ascension Island (`ac`),
 Tristan da Cunha (`ta`), and Kosovo (`xk`). Numeric codes are strings so that
 leading zeroes remain intact.
 
-The codes come from `i18n-iso-countries` at `7.14.0`, with explicit codes for
-`ac` and `ta`. The English display names come from Unicode CLDR at `49.0.0`.
+The codes come from `i18n-iso-countries`, with explicit codes for `ac` and `ta`.
+The English display names come from Unicode CLDR.
+
+## Data Source
+
+| Source | Exact version | Gives |
+|---|---|---|
+| `i18n-iso-countries` | `7.14.0` | Country codes |
+| `cldr-localenames-full` | `49.0.0` | English country names |
+
+The version is frozen. It moves only by the steps below.
+
+1. Move the exact version in `package.json`.
+2. Run `npm run generate`.
+3. Read each changed row of the table.
+4. Run `npm test`.
+5. Publish.
+
+Depends on this data: `helper-contact-phone-adapter-basic`, `helper-contact-address-adapter-basic`, `helper-contact-address-adapter-extended`.
 
 ## Regeneration
 

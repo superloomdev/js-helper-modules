@@ -12,11 +12,28 @@ string, or `null` for `ac` and `ta`. The 249 official ISO 3166-1 rows have
 
 None.
 
+## Data Source
+
+| Source | Exact version | Gives |
+|---|---|---|
+| `i18n-iso-countries` | `7.14.0` | Country codes |
+| `cldr-localenames-full` | `49.0.0` | English country names |
+
+The version is frozen. It moves only by the steps below.
+
+1. Move the exact version in `package.json`.
+2. Run `npm run generate`.
+3. Read each changed row of the table.
+4. Run `npm test`.
+5. Publish.
+
+Depends on this data: `helper-contact-phone-adapter-basic`, `helper-contact-address-adapter-basic`, `helper-contact-address-adapter-extended`.
+
 ## Regeneration
 
 Run `npm run generate`. The generator uses the codes from
-`i18n-iso-countries` at `7.14.0` and adds explicit codes for `ac` and `ta`.
-The English display names come from Unicode CLDR at `49.0.0`.
+`i18n-iso-countries` and adds explicit codes for `ac` and `ta`.
+The English display names come from Unicode CLDR.
 The test checks the public export and compares the regenerated file byte for byte.
 
 ## Exports
