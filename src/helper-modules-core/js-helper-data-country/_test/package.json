@@ -1,0 +1,11 @@
+{
+  "name": "js-helper-data-country-test",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test.js"
+  },
+  "dependencies": {
+    "helper-data-country": "file:../"
+  }
+}

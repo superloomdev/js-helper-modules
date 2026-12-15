@@ -1,0 +1,34 @@
+{
+  "name": "@superloomdev/js-helper-data-country",
+  "description": "Frozen country codes and English names for applications and adapter tables.",
+  "version": "1.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./data-country.js",
+    "./package.json": "./package.json"
+  },
+  "author": {
+    "name": "sj00"
+  },
+  "contributors": [],
+  "private": false,
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "generate": "node scripts/generate.js",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@superloomdev/js-helper-eslint-config": "^1.0.0",
+    "eslint": "^10.2.0",
+    "i18n-iso-countries": "7.14.0"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "public"
+  }
+}

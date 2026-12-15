@@ -18,6 +18,7 @@
 #   4. test-time → publish-time
 #   5. test-money → publish-money
 #   6. test-client-crypto → publish-client-crypto
+#   6a. test-data-country → publish-data-country
 #   7. test-contact-phone → publish-contact-phone
 #   8. test-contact-phone-adapter-basic → publish-contact-phone-adapter-basic
 #   8a. test-contact-phone-adapter-extended → publish-contact-phone-adapter-extended
@@ -559,11 +560,64 @@ jobs:
         with:
           working-directory: src/helper-modules-client/js-client-helper-crypto
   # ###########################################################################
+  #   MODULE 6a: js-helper-data-country (reference data pack)
+  # ###########################################################################
+
+  test-data-country:
+    needs: [detect, publish-client-crypto]
+    if: |
+      always() &&
+      !cancelled() &&
+      needs.detect.result == 'success' &&
+      contains(fromJSON(needs.detect.outputs.test_modules), 'src/helper-modules-core/js-helper-data-country')
+    runs-on: ubuntu-latest
+    env:
+      NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          registry-url: 'https://npm.pkg.github.com'
+      - name: Install and test
+        working-directory: src/helper-modules-core/js-helper-data-country
+        run: |
+          npm install
+          npm run lint --if-present
+          cd _test && npm install && npm test
+
+  publish-data-country:
+    needs: [detect, test-data-country]
+    if: |
+      !cancelled() &&
+      needs.detect.result == 'success' &&
+      needs['test-data-country'].result == 'success' &&
+      needs.detect.outputs.publish_modules != '[]' &&
+      needs.detect.outputs.publish_modules != '' &&
+      contains(fromJSON(needs.detect.outputs.publish_modules), 'src/helper-modules-core/js-helper-data-country')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          registry-url: 'https://npm.pkg.github.com'
+      - name: Pin npm to v10
+        run: npm install -g npm@10
+      - uses: ./.github/actions/publish-guard
+        with:
+          working-directory: src/helper-modules-core/js-helper-data-country
+  # ###########################################################################
   #   MODULE 7: js-helper-contact-phone (needs utils, debug)
   # ###########################################################################
 
   test-contact-phone:
-    needs: [detect, publish-client-crypto]
+    needs: [detect, publish-data-country]
     if: |
       always() &&
       !cancelled() &&
