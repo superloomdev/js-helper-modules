@@ -3,8 +3,12 @@
 // Covers 5 countries with different length rules, plus edge cases.
 
 
-import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { test } from 'node:test';
 import countryData from 'helper-data-country';
 
 import { Adapter, ContactPhone, COUNTRY_DATA } from './loader.js';
@@ -218,6 +222,29 @@ test('core getNumberType returns null through basic adapter', function () {
 
 
 // ~~~~~~~~~~~~~~~~~~~~ Data integrity ~~~~~~~~~~~~~~~~~~~~
+
+test('should regenerate the shipped phone table byte for byte', function () {
+
+  // Create an isolated output directory.
+  const outDir = mkdtempSync(join(tmpdir(), 'helper-contact-phone-adapter-basic-'));
+  const moduleDir = resolve(import.meta.dirname, '..');
+  const filename = 'basic.country-data.json';
+
+  // Run the real generator and compare the bytes without changing the shipped file.
+  try {
+    execFileSync(process.execPath, [join(moduleDir, 'scripts/generate-country-data.js'), outDir]);
+    assert.equal(
+      readFileSync(join(outDir, filename), 'utf8'),
+      readFileSync(join(moduleDir, 'data', filename), 'utf8')
+    );
+  } finally {
+
+    // Remove only the directory created by this test.
+    rmSync(outDir, { recursive: true });
+  }
+
+});
+
 
 test('all countries have calling_code, min_length, max_length', function () {
 

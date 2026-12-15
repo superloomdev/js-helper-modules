@@ -56,7 +56,20 @@ Never emits: `CONTACT_PHONE_INVALID_LENGTH`, `CONTACT_PHONE_INVALID_PATTERN`
 
 ## Data Source
 
-The list comes from `helper-data-country`, minus seven territories without phone numbering. Calling codes and lengths come from `libphonenumber-js` min metadata at `1.13.18`. 245 country codes. ~20 KB. Re-run: `npm run generate`.
+| Source | Exact version | Gives |
+|---|---|---|
+| `helper-data-country` | the published `1.0.0` | Country list, minus seven territories without phone numbering |
+| `libphonenumber-js` | `1.13.18` | Calling codes and national number lengths |
+
+The version is frozen. It moves only by the steps below.
+
+1. Move the exact version in `package.json`.
+2. Run `npm run generate`.
+3. Read each changed row of the table.
+4. Run `npm test`.
+5. Publish.
+
+Depends on this data: `helper-contact-phone-adapter-extended`.
 
 ## Documentation
 

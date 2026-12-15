@@ -13,7 +13,7 @@ Choose this adapter when bundle size matters more than validation depth: browser
 
 ## Why Use This Adapter
 
-- **~20 KB data.** The generator uses the country list from `helper-data-country` and the calling codes and lengths from `libphonenumber-js` at `1.13.18`. The generated file is committed, so consumers need no build step.
+- **~20 KB data.** The generator uses the country list from `helper-data-country` and the calling codes and lengths from `libphonenumber-js`. The generated file is committed, so consumers need no build step.
 - **Zero runtime dependencies.** No `libphonenumber-js` in your bundle. The data is extracted at build time and shipped as a static JavaScript object.
 - **Length + charset validation.** Catches typos and wrong-length inputs. Does not catch invalid digit patterns (use the extended adapter for that).
 - **245 country codes.** The shared list excludes seven territories without phone numbering.
@@ -45,6 +45,23 @@ Lib.ContactPhone = contactPhone(Lib, { Adapter });
 This module has no runtime dependencies.
 
 This module expects one peer module in the `Lib` container (Utils). For the full dependency breakdown, see [Configuration](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-core/js-helper-contact-phone-adapter-basic/docs/configuration.md).
+
+## Data Source
+
+| Source | Exact version | Gives |
+|---|---|---|
+| `helper-data-country` | the published `1.0.0` | Country list, minus seven territories without phone numbering |
+| `libphonenumber-js` | `1.13.18` | Calling codes and national number lengths |
+
+The version is frozen. It moves only by the steps below.
+
+1. Move the exact version in `package.json`.
+2. Run `npm run generate`.
+3. Read each changed row of the table.
+4. Run `npm test`.
+5. Publish.
+
+Depends on this data: `helper-contact-phone-adapter-extended`.
 
 ## License
 

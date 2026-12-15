@@ -181,8 +181,10 @@ supportedCodes.forEach(function (countryCode) {
 });
 
 
-// Generate the output file (pure JSON, no code wrapper)
-const outputPath = path.join(import.meta.dirname, '..', 'data', 'basic.country-data.json');
+// Write the table to the requested directory or to the module data directory.
+const outDir = process.argv[2] ?? path.join(import.meta.dirname, '..', 'data');
+const outputPath = path.join(outDir, 'basic.country-data.json');
+fs.mkdirSync(outDir, { recursive: true });
 fs.writeFileSync(outputPath, JSON.stringify(countries, null, 2) + '\n');
 
 // Report
