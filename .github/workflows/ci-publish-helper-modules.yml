@@ -127,7 +127,7 @@ jobs:
   # Detect: which modules need testing and which need publishing.
   # Runs on every trigger.
   #
-  # test_modules    = (modules with file changes) UNION (modules needing publish)
+  # test_modules    = changed modules UNION modules needing publish UNION data pack dependents
   # publish_modules = modules whose <name>@<version> is not yet on the registry
   #
   # The registry-existence check supports BOTH:
@@ -220,9 +220,35 @@ jobs:
             done
           fi
 
-          # Step 4: TEST_MODULES = CHANGED_MODULES UNION PUBLISH_MODULES.
+          # Also test modules that consume a changed data pack, including npm aliases.
+          DATA_DEPENDENTS=""
+          for PACK in $CHANGED_MODULES; do
+            if [[ "${PACK##*/}" != js-helper-data-* || ! -f "$PACK/package.json" ]]; then
+              continue
+            fi
+            PACK_NAME=$(jq -er '.name' "$PACK/package.json")
+
+            for MODULE in $ALL_MODULES; do
+              for MANIFEST in "$MODULE/package.json" "$MODULE/_test/package.json"; do
+                if [ ! -f "$MANIFEST" ]; then
+                  continue
+                fi
+                if jq -e --arg pack "$PACK_NAME" '
+                  any((.dependencies, .devDependencies, .optionalDependencies, .peerDependencies)
+                    // {} | to_entries[];
+                    .key == $pack or (.value | startswith("npm:" + $pack + "@")))
+                ' "$MANIFEST" > /dev/null; then
+                  DATA_DEPENDENTS="${DATA_DEPENDENTS}${MODULE}"$'\n'
+                  echo "data pack dependent: $MODULE (of $PACK)"
+                  break
+                fi
+              done
+            done
+          done
+
+          # Step 4: Join the changed modules, publish candidates, and data pack dependents.
           # We always test before publishing, even when no file changed in this commit.
-          TEST_MODULES=$(printf '%s\n%s' "$CHANGED_MODULES" "$PUBLISH_MODULES" \
+          TEST_MODULES=$(printf '%s\n%s\n%s' "$CHANGED_MODULES" "$PUBLISH_MODULES" "$DATA_DEPENDENTS" \
             | grep -v '^$' \
             | sort -u)
 
