@@ -22,4 +22,4 @@ None.
 
 ## Data Source
 
-Postal code length bounds generated from libphonenumber-js (country list) and hard-coded postal length data. 245 countries. ~20 KB. Re-run: `npm run generate`.
+The generator combines all 252 codes from `helper-data-country` with local postal length rules. Taiwan (`tw`) accepts lengths from 3 to 6. Re-run: `npm run generate`.

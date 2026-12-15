@@ -7,7 +7,7 @@ Basic address adapter for `helper-contact-address`. Postal code length bounds pe
 
 ## What This Is
 
-The basic adapter for the contact-address family. Provides postal code length bounds for 245 countries, no subdivision data (always returns valid), and no regex pattern validation. Zero runtime dependencies.
+The basic adapter for the contact-address family. It provides postal code length bounds for all 252 entries in `helper-data-country`. It has no subdivision data, regex pattern validation, or runtime dependencies.
 
 ## Extended Documentation
 

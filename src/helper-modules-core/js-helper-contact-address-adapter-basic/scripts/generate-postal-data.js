@@ -1,20 +1,17 @@
 // Info: Data generation script for helper-contact-address-adapter-basic.
-// Extracts country list and postal code length bounds from libphonenumber-js
-// metadata (country list) and hard-coded postal code length data.
+// Combines the list from helper-data-country with postal code length rules.
 //
-// Source: libphonenumber-js (country list), postal-code-checker (postal lengths)
+// Source: helper-data-country (country list), postal-code-checker (postal lengths)
 // License: MIT
 //
 // Re-run: npm run generate
 // Output: data/basic.postal-data.json
 import fs from 'node:fs';
 import path from 'node:path';
+import countryData from 'helper-data-country';
 
-// Get country list from libphonenumber-js metadata
-import metadata from 'libphonenumber-js/min/metadata';
-const countries = Object.keys(metadata.countries).map(function (code) {
-  return code.toLowerCase();
-});
+// Take the full list of country codes from the shared data pack.
+const countries = Object.keys(countryData);
 
 // Postal code length bounds per country.
 // Countries with no postal system have required: false.
@@ -59,7 +56,7 @@ const postalRules = {
   vn: { min_length: 6, max_length: 6, required: true },
   ph: { min_length: 4, max_length: 4, required: true },
   my: { min_length: 5, max_length: 5, required: true },
-  tw: { min_length: 6, max_length: 318, required: true },
+  tw: { min_length: 3, max_length: 6, required: true },
   ar: { min_length: 4, max_length: 8, required: true },
   cl: { min_length: 7, max_length: 7, required: true },
   co: { min_length: 6, max_length: 6, required: true },

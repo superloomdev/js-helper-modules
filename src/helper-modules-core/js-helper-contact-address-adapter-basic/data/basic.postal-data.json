@@ -44,6 +44,11 @@
     "max_length": 20,
     "required": true
   },
+  "aq": {
+    "min_length": 0,
+    "max_length": 20,
+    "required": true
+  },
   "ar": {
     "min_length": 4,
     "max_length": 8,
@@ -160,6 +165,11 @@
     "required": true
   },
   "bt": {
+    "min_length": 0,
+    "max_length": 20,
+    "required": true
+  },
+  "bv": {
     "min_length": 0,
     "max_length": 20,
     "required": true
@@ -439,6 +449,11 @@
     "max_length": 5,
     "required": true
   },
+  "gs": {
+    "min_length": 0,
+    "max_length": 20,
+    "required": true
+  },
   "gt": {
     "min_length": 0,
     "max_length": 20,
@@ -463,6 +478,11 @@
     "min_length": 0,
     "max_length": 0,
     "required": false
+  },
+  "hm": {
+    "min_length": 0,
+    "max_length": 20,
+    "required": true
   },
   "hn": {
     "min_length": 0,
@@ -884,6 +904,11 @@
     "max_length": 20,
     "required": true
   },
+  "pn": {
+    "min_length": 0,
+    "max_length": 20,
+    "required": true
+  },
   "pr": {
     "min_length": 0,
     "max_length": 20,
@@ -1059,6 +1084,11 @@
     "max_length": 20,
     "required": true
   },
+  "tf": {
+    "min_length": 0,
+    "max_length": 20,
+    "required": true
+  },
   "tg": {
     "min_length": 0,
     "max_length": 20,
@@ -1115,8 +1145,8 @@
     "required": true
   },
   "tw": {
-    "min_length": 6,
-    "max_length": 318,
+    "min_length": 3,
+    "max_length": 6,
     "required": true
   },
   "tz": {
@@ -1133,6 +1163,11 @@
     "min_length": 0,
     "max_length": 0,
     "required": false
+  },
+  "um": {
+    "min_length": 0,
+    "max_length": 20,
+    "required": true
   },
   "us": {
     "min_length": 5,

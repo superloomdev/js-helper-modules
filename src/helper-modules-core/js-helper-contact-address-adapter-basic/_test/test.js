@@ -1,6 +1,7 @@
 // Info: Test suite for helper-contact-address-adapter-basic.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import countryData from 'helper-data-country';
 
 import loader from './loader.js';
 const { Adapter, ContactAddress } = loader;
@@ -20,12 +21,10 @@ test('adapter exposes 5 contract methods', function () {
 });
 
 
-test('listCountries returns non-empty array', function () {
+test('should list every country from the shared data pack', function () {
 
-  const countries = Adapter.listCountries();
-
-  assert.ok(Array.isArray(countries));
-  assert.ok(countries.length > 200);
+  // Compare the public table keys without relying on output order.
+  assert.deepEqual([...Adapter.listCountries()].sort(), Object.keys(countryData).sort());
 
 });
 
@@ -120,6 +119,25 @@ test('validatePostalCode rejects too-long postal code', function () {
   assert.equal(result.reason, 'CONTACT_ADDRESS_TOO_LONG');
 
 });
+
+
+// Check Taiwan at both bounds and one character outside each bound.
+for (const [postalCode, valid, reason] of [
+  ['12', false, 'CONTACT_ADDRESS_TOO_SHORT'],
+  ['123', true, null],
+  ['123456', true, null],
+  ['1234567', false, 'CONTACT_ADDRESS_TOO_LONG']
+]) {
+
+  // Test length only, as the basic adapter does not check digit patterns.
+  test(`should ${valid ? 'accept' : 'reject'} a Taiwan postal code of length ${postalCode.length}`, function () {
+
+    // Check the exact result for this boundary.
+    assert.deepEqual(Adapter.validatePostalCode('tw', postalCode), { valid, reason });
+
+  });
+
+}
 
 
 test('validatePostalCode accepts any value for no-postal-system country', function () {

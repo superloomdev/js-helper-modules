@@ -2,6 +2,8 @@
 
 Basic address adapter. Postal length bounds. No subdivisions.
 
+The country list comes from `helper-data-country` at build time.
+
 ## Type
 
 Core module. Adapter (Class F). Factory pattern.
