@@ -1,34 +1,43 @@
-// Info: Generate a frozen country table from the pinned ISO source.
-import { mkdirSync, writeFileSync } from 'node:fs';
+// Info: Generate a frozen country table from pinned code and name sources.
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import isoCountries from 'i18n-iso-countries';
 
 const EXTRA_COUNTRIES = {
-  AC: { iso_alpha3: 'ASC', name_en: 'Ascension Island' },
-  TA: { iso_alpha3: 'TAA', name_en: 'Tristan da Cunha' }
+  AC: 'ASC',
+  TA: 'TAA'
 };
 
 
 function buildCountryRows () {
 
-  // Get the source rows and add the two supplemental territories.
+  // Get the ISO codes and add the two supplemental territories.
   const alpha3 = isoCountries.getAlpha2Codes();
-  const names = isoCountries.getNames('en', { select: 'official' });
   const codes = [...Object.keys(alpha3), ...Object.keys(EXTRA_COUNTRIES)].sort();
+
+  // Load the English display names keyed by uppercase territory code.
+  const namesPath = resolve(import.meta.dirname, '../node_modules/cldr-localenames-full/main/en/territories.json');
+  const names = JSON.parse(readFileSync(namesPath, 'utf8')).main.en.localeDisplayNames.territories;
 
   // Keep field order stable for regeneration.
   return codes.map(code => {
 
     // Select the explicit values only for the supplemental territories.
-    const extra = EXTRA_COUNTRIES[code];
+    const extraAlpha3 = EXTRA_COUNTRIES[code];
+    const name = names[code];
+
+    // Stop if the name source does not cover a code.
+    if (name === undefined) {
+      throw new Error(`Missing CLDR English territory name for ${code}`);
+    }
 
     // Return the row with the same fields as the official entries.
     return {
       iso_alpha2: code,
-      iso_alpha3: extra?.iso_alpha3 ?? alpha3[code],
-      iso_numeric: extra ? null : isoCountries.alpha2ToNumeric(code),
-      name_en: extra?.name_en ?? names[code],
-      official: !extra && code !== 'XK'
+      iso_alpha3: extraAlpha3 ?? alpha3[code],
+      iso_numeric: extraAlpha3 ? null : isoCountries.alpha2ToNumeric(code),
+      name_en: name,
+      official: !extraAlpha3 && code !== 'XK'
     };
   });
 

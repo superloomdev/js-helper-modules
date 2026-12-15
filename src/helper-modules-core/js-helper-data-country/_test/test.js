@@ -50,6 +50,21 @@ describe('country data pack', () => {
     assert.equal(countries.af.iso_numeric, '004');
   });
 
+  it('should use regular English territory names', () => {
+
+    // Assert the display names for official and supplemental codes.
+    assert.equal(countries.tw.name_en, 'Taiwan');
+    assert.equal(countries.us.name_en, 'United States');
+    assert.equal(countries.gb.name_en, 'United Kingdom');
+    assert.equal(countries.ru.name_en, 'Russia');
+    assert.equal(countries.ir.name_en, 'Iran');
+    assert.equal(countries.kr.name_en, 'South Korea');
+    assert.equal(countries.va.name_en, 'Vatican City');
+    assert.equal(countries.in.name_en, 'India');
+    assert.equal(countries.ac.name_en, 'Ascension Island');
+    assert.equal(countries.xk.name_en, 'Kosovo');
+  });
+
   it('should regenerate byte-identical data when given a temporary directory', () => {
 
     // Create an isolated output directory.

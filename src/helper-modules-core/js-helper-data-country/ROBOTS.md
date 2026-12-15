@@ -14,8 +14,9 @@ None.
 
 ## Regeneration
 
-Run `npm run generate`. The generator uses the development dependency
-`i18n-iso-countries` at `7.14.0` and adds explicit rows for `ac` and `ta`.
+Run `npm run generate`. The generator uses the codes from
+`i18n-iso-countries` at `7.14.0` and adds explicit codes for `ac` and `ta`.
+The English display names come from Unicode CLDR at `49.0.0`.
 The test checks the public export and compares the regenerated file byte for byte.
 
 ## Exports

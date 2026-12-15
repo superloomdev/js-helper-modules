@@ -12,6 +12,9 @@ The pack covers the 249 official entries and Ascension Island (`ac`),
 Tristan da Cunha (`ta`), and Kosovo (`xk`). Numeric codes are strings so that
 leading zeroes remain intact.
 
+The codes come from `i18n-iso-countries` at `7.14.0`, with explicit codes for
+`ac` and `ta`. The English display names come from Unicode CLDR at `49.0.0`.
+
 ## Regeneration
 
 With development dependencies installed, run `npm run generate` to regenerate

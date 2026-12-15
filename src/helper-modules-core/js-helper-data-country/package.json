@@ -19,11 +19,13 @@
   "scripts": {
     "generate": "node scripts/generate.js",
     "lint": "eslint .",
-    "lint:fix": "eslint . --fix"
+    "lint:fix": "eslint . --fix",
+    "test": "cd _test && npm install && npm test"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@superloomdev/js-helper-eslint-config": "^1.0.0",
+    "cldr-localenames-full": "49.0.0",
     "eslint": "^10.2.0",
     "i18n-iso-countries": "7.14.0"
   },
