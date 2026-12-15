@@ -135,7 +135,7 @@
   },
   "ar": {
     "patterns": [
-      "/^(?:((?:[A-HJ-NP-Z])?\\d{4})([A-Z]{3})?)$/"
+      "/^(?:[A-HJ-NP-Z]\\d{4}[A-Z]{3})$/"
     ],
     "required": true,
     "subdivisions": [
@@ -778,119 +778,10 @@
   },
   "eg": {
     "patterns": [
-      "/^(?:\\d{5})$/"
+      "/^(?:\\d{7}|\\d{5})$/"
     ],
     "required": true,
-    "subdivisions": [
-      {
-        "code": "ALX",
-        "name": "Alexandria Governorate"
-      },
-      {
-        "code": "ASN",
-        "name": "Aswan Governorate"
-      },
-      {
-        "code": "AST",
-        "name": "Asyut Governorate"
-      },
-      {
-        "code": "BA",
-        "name": "Red Sea Governorate"
-      },
-      {
-        "code": "BH",
-        "name": "El Beheira Governorate"
-      },
-      {
-        "code": "BNS",
-        "name": "Beni Suef Governorate"
-      },
-      {
-        "code": "C",
-        "name": "Cairo Governorate"
-      },
-      {
-        "code": "DK",
-        "name": "Dakahlia Governorate"
-      },
-      {
-        "code": "DT",
-        "name": "Damietta Governorate"
-      },
-      {
-        "code": "FYM",
-        "name": "Faiyum Governorate"
-      },
-      {
-        "code": "GH",
-        "name": "Gharbia Governorate"
-      },
-      {
-        "code": "GZ",
-        "name": "Giza Governorate"
-      },
-      {
-        "code": "IS",
-        "name": "Ismailia Governorate"
-      },
-      {
-        "code": "JS",
-        "name": "South Sinai Governorate"
-      },
-      {
-        "code": "KB",
-        "name": "Qalyubia Governorate"
-      },
-      {
-        "code": "KFS",
-        "name": "Kafr El Sheikh Governorate"
-      },
-      {
-        "code": "KN",
-        "name": "Qena Governorate"
-      },
-      {
-        "code": "LX",
-        "name": "Luxor Governorate"
-      },
-      {
-        "code": "MN",
-        "name": "Menia Governorate"
-      },
-      {
-        "code": "MNF",
-        "name": "Menofia Governorate"
-      },
-      {
-        "code": "MT",
-        "name": "Matrouh Governorate"
-      },
-      {
-        "code": "PTS",
-        "name": "Port Said Governorate"
-      },
-      {
-        "code": "SHG",
-        "name": "Sohag Governorate"
-      },
-      {
-        "code": "SHR",
-        "name": "Ash Sharqia Governorate"
-      },
-      {
-        "code": "SIN",
-        "name": "North Sinai Governorate"
-      },
-      {
-        "code": "SUZ",
-        "name": "Suez Governorate"
-      },
-      {
-        "code": "WAD",
-        "name": "New Valley Governorate"
-      }
-    ]
+    "subdivisions": null
   },
   "eh": {
     "patterns": [
@@ -1383,12 +1274,12 @@
         "name": "Bihar"
       },
       {
-        "code": "CH",
-        "name": "Chandigarh"
+        "code": "CG",
+        "name": "Chhattisgarh"
       },
       {
-        "code": "CT",
-        "name": "Chhattisgarh"
+        "code": "CH",
+        "name": "Chandigarh"
       },
       {
         "code": "DH",
@@ -1463,7 +1354,7 @@
         "name": "Nagaland"
       },
       {
-        "code": "OR",
+        "code": "OD",
         "name": "Odisha"
       },
       {
@@ -1483,10 +1374,6 @@
         "name": "Sikkim"
       },
       {
-        "code": "TG",
-        "name": "Telangana"
-      },
-      {
         "code": "TN",
         "name": "Tamil Nadu"
       },
@@ -1495,12 +1382,16 @@
         "name": "Tripura"
       },
       {
-        "code": "UP",
-        "name": "Uttar Pradesh"
+        "code": "TS",
+        "name": "Telangana"
       },
       {
-        "code": "UT",
+        "code": "UK",
         "name": "Uttarakhand"
+      },
+      {
+        "code": "UP",
+        "name": "Uttar Pradesh"
       },
       {
         "code": "WB",
@@ -1691,6 +1582,10 @@
         "name": "Frosinone"
       },
       {
+        "code": "GA",
+        "name": "Gallura Nord-Est Sardegna"
+      },
+      {
         "code": "GE",
         "name": "Genova"
       },
@@ -1781,6 +1676,10 @@
       {
         "code": "NU",
         "name": "Nuoro"
+      },
+      {
+        "code": "OG",
+        "name": "Ogliastra"
       },
       {
         "code": "OR",
@@ -1875,6 +1774,10 @@
         "name": "Salerno"
       },
       {
+        "code": "SD",
+        "name": "Sulcis Iglesiente"
+      },
+      {
         "code": "SI",
         "name": "Siena"
       },
@@ -1961,6 +1864,10 @@
       {
         "code": "VR",
         "name": "Verona"
+      },
+      {
+        "code": "VS",
+        "name": "Medio Campidano"
       },
       {
         "code": "VT",
@@ -2251,10 +2158,6 @@
         "name": "Incheon"
       },
       {
-        "code": "29",
-        "name": "Gwangju"
-      },
-      {
         "code": "30",
         "name": "Daejeon"
       },
@@ -2283,10 +2186,6 @@
         "name": "Jeollabuk-do"
       },
       {
-        "code": "46",
-        "name": "Jeollanam-do"
-      },
-      {
         "code": "47",
         "name": "Gyeongsangbuk-do"
       },
@@ -2301,6 +2200,10 @@
       {
         "code": "50",
         "name": "Sejong"
+      },
+      {
+        "code": "전남광주통합특별시",
+        "name": "Jeonnam-Gwangju"
       }
     ]
   },
@@ -2320,7 +2223,7 @@
   },
   "kz": {
     "patterns": [
-      "/^(?:\\d{6})$/"
+      "/^(?:[A-Z]\\d{2}[A-Z0-9]{4}|\\d{6})$/"
     ],
     "required": true,
     "subdivisions": null
@@ -2773,7 +2676,7 @@
   },
   "ng": {
     "patterns": [
-      "/^(?:\\d{6})$/"
+      "/^(?:[A-Z]{2}[ -]?(?:0[1-9]|[1-9]\\d)[ -]?[A-Z\\d]{3}[ -]?[A-Z]{2}[ -]?(?:0[1-9]|[1-9]\\d)|\\d{6})$/"
     ],
     "required": true,
     "subdivisions": null
@@ -3313,7 +3216,7 @@
   },
   "py": {
     "patterns": [
-      "/^(?:\\d{4})$/"
+      "/^(?:\\d{6})$/"
     ],
     "required": true,
     "subdivisions": null
@@ -3806,7 +3709,7 @@
   },
   "sv": {
     "patterns": [
-      "/^(?:CP [1-3][1-7][0-2]\\d)$/"
+      "/^(?:[1-3][1-7][0-2]\\d)$/"
     ],
     "required": true,
     "subdivisions": [
@@ -4593,8 +4496,10 @@
     ]
   },
   "tt": {
-    "patterns": [],
-    "required": false,
+    "patterns": [
+      "/^(?:\\d{6})$/"
+    ],
+    "required": true,
     "subdivisions": null
   },
   "tv": {

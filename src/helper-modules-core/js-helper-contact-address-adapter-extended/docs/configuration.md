@@ -22,4 +22,4 @@ None. Data is generated at build time.
 
 ## Data Source
 
-The generator uses all 252 codes from `helper-data-country` and adds postal patterns and subdivision lists from `postal-code-checker` when available. Re-run: `npm run generate`.
+The generator uses all 252 codes from `helper-data-country` and adds postal patterns and subdivision lists from `postal-code-checker` at `2.4.0` when available. Re-run: `npm run generate`.
