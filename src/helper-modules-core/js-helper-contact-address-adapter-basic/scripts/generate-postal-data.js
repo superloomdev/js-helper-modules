@@ -116,8 +116,10 @@ countries.forEach(function (cc) {
   }
 });
 
-// Generate output
-const outputPath = path.join(import.meta.dirname, '..', 'data', 'basic.postal-data.json');
+// Write the table to the requested directory or to the module data directory.
+const outDir = process.argv[2] ?? path.join(import.meta.dirname, '..', 'data');
+const outputPath = path.join(outDir, 'basic.postal-data.json');
+fs.mkdirSync(outDir, { recursive: true });
 fs.writeFileSync(outputPath, JSON.stringify(data, null, 2) + '\n');
 
 console.log('Generated ' + outputPath);

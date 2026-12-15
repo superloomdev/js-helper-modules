@@ -38,6 +38,24 @@ Lib.ContactAddress = contactAddress(Lib, { Adapter });
 | `validatePostalCode` | `validatePostalCode(country_code, postal_code)` | `{ valid, reason }` |
 | `validateSubdivision` | `validateSubdivision(country_code, subdivision_code)` | `{ valid: true, reason: null }` (always) |
 
+## Data Source
+
+| Source | Exact version | Gives |
+|---|---|---|
+| `helper-data-country` | the published `1.0.0` | Country list |
+
+The generator defines the postal length rules as literals and reads no outside source for those rules.
+
+The version is frozen. It moves only by the steps below.
+
+1. Move the exact version in `package.json`.
+2. Run `npm run generate`.
+3. Read each changed row of the table.
+4. Run `npm test`.
+5. Publish.
+
+Depends on this data: `helper-contact-address-adapter-extended`.
+
 ## Documentation
 
 - [`docs/api.md`](docs/api.md)
