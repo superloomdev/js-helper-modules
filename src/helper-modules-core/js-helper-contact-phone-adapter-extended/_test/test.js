@@ -273,6 +273,14 @@ test('swap: both adapters reject a non-numeric input with the same reason', func
 });
 
 
+test('should expose the same countries when swapping phone adapters', function () {
+
+  // Compare the public lists independent of their ordering.
+  assert.deepEqual([...Adapter.listCountries()].sort(), [...BasicAdapter.listCountries()].sort());
+
+});
+
+
 test('swap: both adapters report the same calling code for a country', function () {
 
   // Metadata that both carry must agree, or a formatted E.164 differs by adapter
