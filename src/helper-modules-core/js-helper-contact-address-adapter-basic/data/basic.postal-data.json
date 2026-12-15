@@ -326,7 +326,7 @@
   },
   "eg": {
     "min_length": 5,
-    "max_length": 5,
+    "max_length": 7,
     "required": true
   },
   "eh": {
@@ -821,7 +821,7 @@
   },
   "ng": {
     "min_length": 6,
-    "max_length": 6,
+    "max_length": 15,
     "required": true
   },
   "ni": {

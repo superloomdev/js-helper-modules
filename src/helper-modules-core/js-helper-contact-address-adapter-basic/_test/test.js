@@ -140,6 +140,25 @@ for (const [postalCode, valid, reason] of [
 }
 
 
+// Check the widened upper bounds and the first length outside each bound.
+for (const [country, postalCode, valid, reason] of [
+  ['eg', '1234567', true, null],
+  ['eg', '12345678', false, 'CONTACT_ADDRESS_TOO_LONG'],
+  ['ng', '123456789012345', true, null],
+  ['ng', '1234567890123456', false, 'CONTACT_ADDRESS_TOO_LONG']
+]) {
+
+  // Test length only, as the basic adapter does not check digit patterns.
+  test(`should ${valid ? 'accept' : 'reject'} a ${country} postal code of length ${postalCode.length}`, function () {
+
+    // Check the exact result for this boundary.
+    assert.deepEqual(Adapter.validatePostalCode(country, postalCode), { valid, reason });
+
+  });
+
+}
+
+
 test('validatePostalCode accepts any value for no-postal-system country', function () {
 
   const result = Adapter.validatePostalCode('ae', 'anything');
