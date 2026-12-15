@@ -56,7 +56,7 @@ Never emits: `CONTACT_PHONE_INVALID_LENGTH`, `CONTACT_PHONE_INVALID_PATTERN`
 
 ## Data Source
 
-The list comes from `helper-data-country`, minus seven territories without phone numbering. Calling codes and lengths come from `libphonenumber-js` min metadata. 245 country codes. ~20 KB. Re-run: `npm run generate`.
+The list comes from `helper-data-country`, minus seven territories without phone numbering. Calling codes and lengths come from `libphonenumber-js` min metadata at `1.13.18`. 245 country codes. ~20 KB. Re-run: `npm run generate`.
 
 ## Documentation
 

@@ -28,7 +28,7 @@ None. Country data is generated at build time and committed as a static JavaScri
 
 ## Data Source
 
-The country list comes from `helper-data-country`. The calling codes and lengths come from `libphonenumber-js` min metadata, which is sourced from Google's PhoneNumberMetadata.xml.
+The country list comes from `helper-data-country`. The calling codes and lengths come from `libphonenumber-js` min metadata at `1.13.18`, which is sourced from Google's PhoneNumberMetadata.xml.
 
 - **Build-time devDependencies:** `helper-data-country` and `libphonenumber-js`
 - **Generated file:** `data/basic.country-data.json` (~20 KB, committed)
