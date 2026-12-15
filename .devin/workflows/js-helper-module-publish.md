@@ -70,6 +70,8 @@ npm pack --dry-run 2>&1 | tail -30
 
 Only the source, `README.md`, `ROBOTS.md`, `docs/` and `package.json` ship. There is no `.npmrc` in the module, in `_test/` or in the repository root. If unexpected files show, examine `.npmignore` (the reference is `js-helper-utils`).
 
+For a data pack, check that the frozen entry ships. The generator and regeneration test do not ship. Verify the pack's peer dependencies by kind. See `codebase-superloom/docs/languages/js/module-structure.md` - Data Pack Modules.
+
 ## Phase 4 - CI Registration (first publish only)
 
 If this module was never published:

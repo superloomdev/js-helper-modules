@@ -66,6 +66,8 @@ If the verb is not clear or the module path is missing, ask. Do not guess.
 
 **Structural invariants** (each can be verified, and the source is in parentheses):
 
+- **Data pack:** export frozen data. Do not add a loader, factory, companions, runtime logic or a framework dependency. Keep the generator in `scripts/` and out of the tarball. Pin its source as an exact development dependency. Test that regeneration matches the export. A reference theme can have the Themer peer for its contract test. Reference data has no peers (`module-structure.md` - Data Pack Modules).
+- **Data pack consumers:** generate the local table from the pack. Test it against the pack, not another consumer (`module-structure.md` - Data Pack Modules).
 - **Loader:** the signature is `(shared_libs, config)`. `Lib` is picked **by reference** from the injected container. There is no self-built `Lib` and no module-scope singleton state in a factory (`module-structure.md`).
 - **Companions:** `[name].config.js`, `[name].errors.js` and `[name].validators.js` exist, also when they are minimal. Inline ERRORS or inline config validation in the loader is a violation (`module-structure.md` - Universal Companion Files).
 - **Single-import rule:** only `[name].js` imports the companions and `data/*.json`. Validators and parts get `ERRORS` and static data by injection (`module-structure.md`).
@@ -112,9 +114,10 @@ If the verb is not clear or the module path is missing, ask. Do not guess.
 
 ## Verb: create
 
-1. **Class first.** Find the class of the module in `codebase-superloom/docs/languages/js/module-classes.md`, and its directory in the module directory structure of the repository. State both. If the class is not clear, STOP and ask.
+1. **Class first.** Find the class of the module in `codebase-superloom/docs/languages/js/module-classes.md`, and its directory in the module directory structure of the repository. For a data pack, use `module-structure.md` - Data Pack Modules instead. State the class or kind and the directory. If the class or kind is not clear, STOP and ask.
 2. **Re-ground** (Phase A below) for the class.
 3. **Generate from the skeleton.** Open the class skeleton in `codebase-superloom/docs/languages/js/module-structure.md` and build each file from it. The files are the entry, the three companions, `package.json`, the `_test/` set and the docs set for the class. Copy `eslint.config.js` and `.npmignore` from `js-helper-utils`. Do not generate from memory. Do not copy a sibling.
+   - For a data pack, use Data Pack Modules in place of the loader skeleton. Write the data entry, generator, regeneration test, manifest and release files. Use the directory name for its kind.
 4. **Adapter-backed, extension, and driver-wrapper lifecycles:**
    - A feature module comes first, with an in-memory store (`_test/memory-store.js`). Publish it before the adapters. Add the adapters one at a time against the shared contract suite.
    - An extension comes after its parent. It imports the parent. Its entry file is `extension.js`.
@@ -133,6 +136,7 @@ If the verb is not clear or the module path is missing, ask. Do not guess.
    **Proof-of-read (hard gate):** for each document, quote ONE rule verbatim with its section, read from disk in THIS run. If there are no quotes, Phase A is not done.
    **Registry search:** search `codebase-superloom/docs/languages/js/conventions-registry.md` for each name, config key and return field that this module introduces. Record the row numbers that you examined. If the author cannot name these rows, the step is not done.
 3. Get the fingerprint again. Read the class skeleton of this module in `module-structure.md` verbatim. Then read one clean reference module of the same class in full (`s3`, `dynamodb`, `verify`, `verify-store-*`, `styler`, never `utils`). If the skeleton and the reference disagree, STOP and report. Do not select one without a word.
+   - For a data pack, read Data Pack Modules and a reference pack. Use its data shape and regeneration test in place of the loader and interface checks.
 4. Output a binding-rules checklist. Each line cites its source.
 
 ### Phase B - Audit
@@ -149,6 +153,7 @@ If the verb is not clear or the module path is missing, ask. Do not guess.
    - the info banner, the loader statement groups AND their step comments, the companion wiring
    - the validators loader signature `(Lib, ERRORS)`, the `createInterface` slots, the section banners
    - the function bodies The worked body of the skeleton is normative for comment density. Record each mismatch.
+   - For a data pack, compare the entry, generator and regeneration test with Data Pack Modules. Mark loader, companion and function-export checks inapplicable.
 4. **Verb doctrine check:**
    - List each exported function name. For each name, give the doctrine verb that it uses and the return shape that the doctrine gives that verb (`function-naming.md`). Then compare it with the real return.
    - Output one line for each function: `functionName | verb | doctrine return shape | actual return shape | verdict`. If there is no output line, the check did not run.
@@ -266,7 +271,7 @@ Run all checks. A finding returns to Phase C. Then the ENTIRE phase runs again. 
    git grep -n "performanceAuditLog" -- ':(glob)[module-path]/**/*.js' ':!*/node_modules/*' ':!*/_test/*'
    ```
    Drivers: each I/O method and the client init emit exactly one `'End'` call. Non-drivers: delete calls that time delegated helper calls. Keep only calls that time substantial in-process work of the module itself. Store adapters and thin wrappers usually have zero calls.
-6. Companion and injection checks:
+6. Companion and injection checks. For a data pack, skip the commands. Verify that there are no companions or injection points:
    // turbo
    ```bash
    # All three companions must exist (Cwd = [repo-root])
@@ -378,7 +383,7 @@ Run all checks. A finding returns to Phase C. Then the ENTIRE phase runs again. 
     **g) Catch fallback:** the first comment in a `catch` states what happens instead.
 
     The Mandatory Set is the audit floor, not the ceiling. JavaScript has no step-comment checker in lint yet, so this check is manual. The reply MUST contain `Step-comment conformance: [clean | N gaps -> fixed]`.
-14. **Skeleton conformance re-diff (hard gate).** Open the class skeleton again next to the entry file. Verify again element by element, including the function bodies against the worked body of the skeleton. The reply MUST contain `Skeleton conformance: [clean | N mismatches -> fixed]`.
+14. **Skeleton conformance re-diff (hard gate).** Open the class skeleton again next to the entry file. Verify again element by element, including the function bodies against the worked body of the skeleton. For a data pack, use the Data Pack Modules contract. The reply MUST contain `Skeleton conformance: [clean | N mismatches -> fixed]`.
 15. **Manual checks** (a grep cannot do them): table cells have no period at the end. The README has no signatures, config tables or install commands. Compare three `ROBOTS.md` signatures with `docs/api.md`.
 16. State the convergence explicitly: "Pass N found zero new findings. The previous pass was also clean. Converged." This statement is valid ONLY with the Phase B read-evidence table and the conformance verdicts in this conversation.
 

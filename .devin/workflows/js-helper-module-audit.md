@@ -85,6 +85,7 @@ The convention is what the real, passing modules do. Get it again from them. Do 
    ```
 
 2. **Put each module in a category** with `codebase-superloom/docs/languages/js/module-classes.md`. The categories are stateless singleton, stateful factory, adapter-backed factory, store adapter, vendor wrapper and client-side driver wrapper.
+   - For a data pack, use its kind from `codebase-superloom/docs/languages/js/module-structure.md` - Data Pack Modules. Use a reference pack for its layout and regeneration test.
 
 3. **Read one reference module of each category in full.** Read each file: `[name].js`, `[name].config.js`, `[name].errors.js`, `[name].validators.js`, `package.json`, `_test/loader.js`, `_test/package.json`, `_test/test.js`, `README.md`, `ROBOTS.md` and `docs/`.
 
@@ -297,6 +298,7 @@ These are the *dimensions* to audit, each with the place where its rules live. F
 |---|---|
 | Code formatting, comments, spacing | `languages/js/code-formatting.md` |
 | Module structure, loader, public/private surface, exports | `languages/js/module-structure.md`, `languages/js/factory-vs-singleton.md` |
+| Data pack shape and regeneration | `languages/js/module-structure.md` - Data Pack Modules. Check the frozen export, source pin, generator, test and tarball. Mark loader and companion checks inapplicable |
 | Dependency and peer-dependency wiring | `languages/js/dependencies.md` |
 | Test layout, loader, and dependency wiring | `dev/testing-local-modules.md`, `languages/js/unit-test-authoring.md`, `languages/js/module-testing.md` |
 | Error handling and catalogs | `languages/js/error-handling.md` |
