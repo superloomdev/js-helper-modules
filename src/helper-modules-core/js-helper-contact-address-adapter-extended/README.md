@@ -7,7 +7,7 @@ Extended address adapter for `helper-contact-address`. Postal code regex pattern
 
 ## What This Is
 
-The extended adapter for the contact-address family. It lists all 252 entries in `helper-data-country` and adds postal code patterns and ISO 3166-2 subdivisions where `postal-code-checker` at `2.4.0` provides them. It has no runtime dependencies.
+The extended adapter for the contact-address family. It lists all 252 entries in `helper-data-country` and adds postal code patterns and ISO 3166-2 subdivisions where `postal-code-checker` provides them. It has no runtime dependencies.
 
 ## Extended Documentation
 
@@ -24,6 +24,23 @@ import contactAddress from 'helper-contact-address';
 const Adapter = contactAddressAdapterExtended(Lib, {});
 Lib.ContactAddress = contactAddress(Lib, { Adapter });
 ```
+
+## Data Source
+
+| Source | Exact version | Gives |
+|---|---|---|
+| `helper-data-country` | the published `1.0.0` | Country list |
+| `postal-code-checker` | `2.4.0` | Postal code patterns and ISO 3166-2 subdivisions |
+
+The version is frozen. It moves only by the steps below.
+
+1. Move the exact version in `package.json`.
+2. Run `npm run generate`.
+3. Read each changed row of the table.
+4. Run `npm test`.
+5. Publish.
+
+Depends on this data: none.
 
 ## License
 

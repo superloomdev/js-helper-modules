@@ -1,6 +1,10 @@
 // Info: Test suite for helper-contact-address-adapter-extended.
-import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { test } from 'node:test';
 import countryData from 'helper-data-country';
 
 import loader from './loader.js';
@@ -36,6 +40,32 @@ test('listCountries includes known countries', function () {
   assert.ok(countries.includes('us'));
   assert.ok(countries.includes('in'));
   assert.ok(countries.includes('gb'));
+
+});
+
+
+
+// ~~~~~~~~~~~~~~~~~~~~ Data integrity ~~~~~~~~~~~~~~~~~~~~
+
+test('should regenerate the shipped address table byte for byte', function () {
+
+  // Create an isolated output directory.
+  const outDir = mkdtempSync(join(tmpdir(), 'helper-contact-address-adapter-extended-'));
+  const moduleDir = resolve(import.meta.dirname, '..');
+  const filename = 'extended.address-data.json';
+
+  // Run the real generator and compare the bytes without changing the shipped file.
+  try {
+    execFileSync(process.execPath, [join(moduleDir, 'scripts/generate-address-data.js'), outDir]);
+    assert.equal(
+      readFileSync(join(outDir, filename), 'utf8'),
+      readFileSync(join(moduleDir, 'data', filename), 'utf8')
+    );
+  } finally {
+
+    // Remove only the directory created by this test.
+    rmSync(outDir, { recursive: true });
+  }
 
 });
 

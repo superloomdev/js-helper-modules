@@ -69,8 +69,10 @@ countries.forEach(function (cc) {
 
 });
 
-// Generate output - pure JSON, no comments or module.exports wrapper
-const outputPath = path.join(import.meta.dirname, '..', 'data', 'extended.address-data.json');
+// Write the table to the requested directory or to the module data directory.
+const outDir = process.argv[2] ?? path.join(import.meta.dirname, '..', 'data');
+const outputPath = path.join(outDir, 'extended.address-data.json');
+fs.mkdirSync(outDir, { recursive: true });
 fs.writeFileSync(outputPath, JSON.stringify(data, null, 2) + '\n');
 
 // Stats
