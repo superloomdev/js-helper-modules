@@ -12,7 +12,7 @@ The basic phone adapter implements the 4-method contract defined by `helper-cont
 adapter.listCountries() -> [String]
 ```
 
-Returns an array of 245 ISO 3166-1 alpha-2 country codes (lowercase).
+Returns the 245 lowercase alpha-2 codes from `helper-data-country` that have phone numbering.
 
 ### getMetadata
 

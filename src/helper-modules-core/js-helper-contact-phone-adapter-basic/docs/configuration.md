@@ -28,12 +28,12 @@ None. Country data is generated at build time and committed as a static JavaScri
 
 ## Data Source
 
-Country data is generated from `libphonenumber-js` min metadata, which is sourced from Google's PhoneNumberMetadata.xml.
+The country list comes from `helper-data-country`. The calling codes and lengths come from `libphonenumber-js` min metadata, which is sourced from Google's PhoneNumberMetadata.xml.
 
-- **Build-time devDependency:** `libphonenumber-js`
+- **Build-time devDependencies:** `helper-data-country` and `libphonenumber-js`
 - **Generated file:** `data/basic.country-data.json` (~20 KB, committed)
 - **Re-run:** `npm run generate`
-- **Countries:** 245 (all ISO 3166-1 countries in Google's metadata)
+- **Countries:** 245, excluding `aq`, `bv`, `gs`, `hm`, `pn`, `tf` and `um`, which have no phone numbering entry
 - **Fields per country:** `calling_code`, `min_length`, `max_length`
 - **max_length cap:** Capped at `15 - calling_code.length` to stay within E.164
 

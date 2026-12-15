@@ -1,6 +1,6 @@
 // Info: Data generation script for helper-contact-phone-adapter-basic.
-// Reads libphonenumber-js metadata and extracts country calling codes
-// and national number length bounds. Outputs a JSON file.
+// Uses helper-data-country for country codes and libphonenumber-js metadata
+// for calling codes and national number length bounds. Outputs a JSON file.
 //
 // Source: libphonenumber-js (Google PhoneNumberMetadata.xml)
 // License: MIT
@@ -11,9 +11,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 // Access the metadata from libphonenumber-js
-// The min metadata is sufficient for country list, calling codes, and lengths
+// The min metadata is sufficient for calling codes and lengths
 import metadata from 'libphonenumber-js/min/metadata';
 import { Metadata } from 'libphonenumber-js';
+import countryData from 'helper-data-country';
+import countriesWithoutPhone from './countries-without-phone.js';
 
 
 // Extract country data from the metadata
@@ -24,11 +26,29 @@ const countries = {};
 // The national number length bounds are in the formats array
 const metadataCountries = metadata.countries;
 
-Object.keys(metadataCountries).forEach(function (isoCode) {
+// Require each exception to still have no phone metadata.
+for (const countryCode of countriesWithoutPhone) {
 
-  // Convert to lowercase for our convention
-  const countryCode = isoCode.toLowerCase();
+  // Stop if the metadata now supports an excluded code.
+  if (Object.hasOwn(metadataCountries, countryCode.toUpperCase())) {
+    throw new Error('Unexpected phone metadata for excluded country: ' + countryCode);
+  }
 
+}
+
+// Use the shared list, excluding territories without phone numbering.
+const supportedCodes = Object.keys(countryData).filter(code => !countriesWithoutPhone.includes(code));
+supportedCodes.forEach(function (countryCode) {
+
+  // Look up the uppercase code in the metadata.
+  const isoCode = countryCode.toUpperCase();
+
+  // Stop if the source lists a code with no metadata and no exception.
+  if (!Object.hasOwn(metadataCountries, isoCode)) {
+    throw new Error('Missing phone metadata for country: ' + countryCode);
+  }
+
+  // Read the metadata once for this country.
   const entry = metadataCountries[isoCode];
 
   // entry[0] is the calling code (e.g. '91' for India)

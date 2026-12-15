@@ -5,8 +5,10 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import countryData from 'helper-data-country';
 
 import { Adapter, ContactPhone, COUNTRY_DATA } from './loader.js';
+import countriesWithoutPhone from '../scripts/countries-without-phone.js';
 
 
 
@@ -41,6 +43,15 @@ test('listCountries includes known countries', function () {
   assert.ok(countries.includes('gb'));
   assert.ok(countries.includes('de'));
   assert.ok(countries.includes('jp'));
+
+});
+
+
+test('should cover the shared country list exactly when the phone exceptions are included', function () {
+
+  // Concatenate rather than deduplicate so an overlap fails the assertion.
+  const actual = [...Object.keys(COUNTRY_DATA), ...countriesWithoutPhone].sort();
+  assert.deepEqual(actual, Object.keys(countryData).sort());
 
 });
 

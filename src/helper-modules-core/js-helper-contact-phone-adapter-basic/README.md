@@ -13,10 +13,10 @@ Choose this adapter when bundle size matters more than validation depth: browser
 
 ## Why Use This Adapter
 
-- **~20 KB data.** Generated from `libphonenumber-js` metadata at build time. The generated file is committed, so consumers need no build step.
+- **~20 KB data.** The generator uses the country list from `helper-data-country` and the calling codes and lengths from `libphonenumber-js`. The generated file is committed, so consumers need no build step.
 - **Zero runtime dependencies.** No `libphonenumber-js` in your bundle. The data is extracted at build time and shipped as a static JavaScript object.
 - **Length + charset validation.** Catches typos and wrong-length inputs. Does not catch invalid digit patterns (use the extended adapter for that).
-- **245 countries.** Every country recognized by Google's PhoneNumberMetadata.
+- **245 country codes.** The shared list excludes seven territories without phone numbering.
 
 ## When to Choose Extended Instead
 

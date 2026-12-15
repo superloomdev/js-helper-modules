@@ -12,6 +12,7 @@
   "dependencies": {
     "helper-utils": "npm:@superloomdev/js-helper-utils@^1.0.0",
     "helper-contact-phone": "npm:@superloomdev/js-helper-contact-phone@^1.0.0",
+    "helper-data-country": "npm:@superloomdev/js-helper-data-country@^1.0.0",
     "helper-contact-phone-adapter-basic": "file:../"
   },
   "scripts": {
