@@ -31,7 +31,7 @@
     "eslint": "^10.2.0",
     "@eslint/js": "^10.0.1",
     "@superloomdev/js-helper-eslint-config": "^1.0.0",
-    "libphonenumber-js": "^1.12.0",
+    "helper-data-country": "npm:@superloomdev/js-helper-data-country@^1.0.0",
     "postal-code-checker": "^2.3.0"
   },
   "scripts": {

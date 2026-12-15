@@ -7,7 +7,7 @@ Extended address adapter for `helper-contact-address`. Postal code regex pattern
 
 ## What This Is
 
-The extended adapter for the contact-address family. Provides postal code regex pattern validation for 174 countries and ISO 3166-2 subdivision lists for 24 countries. Zero runtime dependencies (data is generated at build time from `postal-code-checker`).
+The extended adapter for the contact-address family. It lists all 252 entries in `helper-data-country` and adds postal code patterns and ISO 3166-2 subdivisions where `postal-code-checker` provides them. It has no runtime dependencies.
 
 ## Extended Documentation
 

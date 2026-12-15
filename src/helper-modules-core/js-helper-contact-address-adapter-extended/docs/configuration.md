@@ -22,4 +22,4 @@ None. Data is generated at build time.
 
 ## Data Source
 
-Postal patterns and subdivision lists generated from `postal-code-checker`. Country list from `libphonenumber-js`. 245 countries, 174 with postal patterns, 24 with subdivisions. ~90 KB. Re-run: `npm run generate`.
+The generator uses all 252 codes from `helper-data-country` and adds postal patterns and subdivision lists from `postal-code-checker` when available. Re-run: `npm run generate`.

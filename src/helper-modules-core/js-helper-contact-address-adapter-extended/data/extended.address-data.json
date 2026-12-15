@@ -128,6 +128,11 @@
     "required": false,
     "subdivisions": null
   },
+  "aq": {
+    "patterns": [],
+    "required": false,
+    "subdivisions": null
+  },
   "ar": {
     "patterns": [
       "/^(?:((?:[A-HJ-NP-Z])?\\d{4})([A-Z]{3})?)$/"
@@ -523,6 +528,11 @@
       "/^(?:\\d{5})$/"
     ],
     "required": true,
+    "subdivisions": null
+  },
+  "bv": {
+    "patterns": [],
+    "required": false,
     "subdivisions": null
   },
   "bw": {
@@ -1245,6 +1255,13 @@
     "required": true,
     "subdivisions": null
   },
+  "gs": {
+    "patterns": [
+      "/^(?:SIQQ 1ZZ)$/"
+    ],
+    "required": true,
+    "subdivisions": null
+  },
   "gt": {
     "patterns": [
       "/^(?:\\d{5})$/"
@@ -1274,6 +1291,13 @@
   "hk": {
     "patterns": [],
     "required": false,
+    "subdivisions": null
+  },
+  "hm": {
+    "patterns": [
+      "/^(?:\\d{4})$/"
+    ],
+    "required": true,
     "subdivisions": null
   },
   "hn": {
@@ -3254,6 +3278,13 @@
     "required": true,
     "subdivisions": null
   },
+  "pn": {
+    "patterns": [
+      "/^(?:PCRN 1ZZ)$/"
+    ],
+    "required": true,
+    "subdivisions": null
+  },
   "pr": {
     "patterns": [
       "/^(?:(00[679]\\d{2})(?:[ \\-](\\d{4}))?)$/"
@@ -3867,6 +3898,11 @@
     "subdivisions": null
   },
   "td": {
+    "patterns": [],
+    "required": false,
+    "subdivisions": null
+  },
+  "tf": {
     "patterns": [],
     "required": false,
     "subdivisions": null
@@ -4788,6 +4824,13 @@
   "ug": {
     "patterns": [],
     "required": false,
+    "subdivisions": null
+  },
+  "um": {
+    "patterns": [
+      "/^(?:96898)$/"
+    ],
+    "required": true,
     "subdivisions": null
   },
   "us": {

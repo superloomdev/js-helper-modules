@@ -14,7 +14,7 @@ Core module. Adapter (Class F). Factory pattern.
 
 ## Direct Dependencies
 
-None. Data is generated at build time.
+None. At build time, the generator gets the country list from `helper-data-country` and the patterns and subdivisions from `postal-code-checker`.
 
 ## Loader Pattern
 

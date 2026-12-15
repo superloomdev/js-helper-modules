@@ -1,10 +1,10 @@
 // Info: Data generation script for helper-contact-address-adapter-extended.
 // Extracts postal code regex patterns and subdivision lists from
-// postal-code-checker, and country list from libphonenumber-js.
+// postal-code-checker, and the country list from helper-data-country.
 //
 // Source: postal-code-checker (postal patterns + subdivisions),
-//         libphonenumber-js (country list)
-// License: MIT (postal-code-checker), MIT (libphonenumber-js)
+//         helper-data-country (country list)
+// License: MIT
 //
 // Re-run: npm run generate
 // Output: data/extended.address-data.json
@@ -12,12 +12,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import * as pcc from 'postal-code-checker';
-import metadata from 'libphonenumber-js/min/metadata';
+import countriesByCode from 'helper-data-country';
 
-// Get country list from libphonenumber-js
-const countries = Object.keys(metadata.countries).map(function (code) {
-  return code.toLowerCase();
-});
+// Take the full list of country codes from the shared data pack.
+const countries = Object.keys(countriesByCode);
 
 // Build the full data object
 const data = {};

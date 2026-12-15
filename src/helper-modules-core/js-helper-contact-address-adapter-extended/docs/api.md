@@ -2,7 +2,7 @@
 
 ## listCountries
 
-Returns 245 ISO 3166-1 alpha-2 country codes (lowercase).
+Returns the 252 lowercase alpha-2 codes from `helper-data-country`.
 
 ## getPostalRule
 

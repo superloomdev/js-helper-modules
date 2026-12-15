@@ -1,6 +1,7 @@
 // Info: Test suite for helper-contact-address-adapter-extended.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import countryData from 'helper-data-country';
 
 import loader from './loader.js';
 const { Adapter, BasicAdapter, ContactAddress, ContactAddressBasic } = loader;
@@ -20,12 +21,10 @@ test('adapter exposes 5 contract methods', function () {
 });
 
 
-test('listCountries returns non-empty array', function () {
+test('should list every country from the shared data pack', function () {
 
-  const countries = Adapter.listCountries();
-
-  assert.ok(Array.isArray(countries));
-  assert.ok(countries.length > 200);
+  // Compare the public table keys without relying on output order.
+  assert.deepEqual([...Adapter.listCountries()].sort(), Object.keys(countryData).sort());
 
 });
 
