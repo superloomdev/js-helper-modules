@@ -44,7 +44,7 @@ If the verb is not clear or the module path is missing, ask. Do not guess.
 - Write one line for each command, or one `&&` chain. Add nothing after it.
 - Pipe long output through `| tail -N`.
 - A sweep grep exits non-zero when it is clean. That is the pass condition. Do not chain sweep greps with `&&`. Chain them with `;` and put quotes around `echo` labels.
-- `// turbo` marks a read-only or idempotent step that can run automatically. **A mutation step never runs automatically.** Registry operations, `git commit`, `git push` and publish always need explicit approval.
+- `// turbo` marks a read-only step. Install and test commands can write files. Do not run them automatically. Registry operations, `git commit`, `git push` and publish always need explicit approval.
 
 ## The Standard (embedded; sources cited)
 
@@ -185,13 +185,12 @@ Run all checks. A finding returns to Phase C. Then the ENTIRE phase runs again. 
    // turbo
    ```bash
    # Cwd = [module_root]
-   npm run lint 2>&1 | tail -20
+   set -o pipefail; npm run lint 2>&1 | tail -20
    ```
 2. Tests through a clean install (all must pass). This is the fresh-install gate of the Pre-Commit Protocol (`codebase-superloom/docs/dev/testing-local-modules.md` - Pre-Commit Protocol). It is mandatory in each run. An E409 from the registry is transient. Wait 30 to 60 seconds and run it again. Do not use `--legacy-peer-deps`:
-   // turbo
    ```bash
    # Cwd = [module_root]/_test
-   rm -rf node_modules package-lock.json && npm install && npm test 2>&1 | tail -40
+   set -o pipefail; rm -rf node_modules package-lock.json && npm install && npm test 2>&1 | tail -40
    ```
 3. Sweep battery. Each sweep must return nothing for this module (`Cwd = [repo-root]`):
    // turbo
@@ -251,15 +250,7 @@ Run all checks. A finding returns to Phase C. Then the ENTIRE phase runs again. 
    in_jsdoc && /[^ ]/ { match($0,/^ */); c=RLENGTH; if(c!=jsdoc_col && c<=jsdoc_col+4) print FILENAME":"NR": CONTENT col "c" (should be "jsdoc_col")" }
    ' {} +
    ```
-   For each hit, move the content line or the closer to the `/*` column. The fix awk moves all content and closers to the `/*` column:
-   ```bash
-   awk '
-   /\/\*{8,}/ { match($0,/^ */); jsdoc_col=RLENGTH; in_jsdoc=1; print; next }
-   in_jsdoc && /\*{8,}\// { match($0,/^ */); c=RLENGTH; if(c!=jsdoc_col){sub(/^ */,"");i="";for(j=0;j<jsdoc_col;j++)i=i" ";print i$0}else{print}; in_jsdoc=0; next }
-   in_jsdoc && /[^ ]/ { match($0,/^ */); c=RLENGTH; if(c!=jsdoc_col&&c<=jsdoc_col+4){sub(/^ */,"");i="";for(j=0;j<jsdoc_col;j++)i=i" ";print i$0}else{print}; next }
-   { print }
-   ' [file] > [file].tmp && mv [file].tmp [file]
-   ```
+   For each hit, move the content line or the closer to the `/*` column by hand.
    Run the sweep again until it prints nothing.
 5. Performance-audit checks. The first sweep must print nothing. Then judge the remaining calls against the Standard:
    // turbo
@@ -322,7 +313,7 @@ Run all checks. A finding returns to Phase C. Then the ENTIRE phase runs again. 
    // turbo
    ```bash
    # .indexOf(x) > -1 or .indexOf(x) !== -1 should use Lib.Utils.inArray or native .includes()
-   git grep -nE "\.indexOf\([^)]+\) (>|<)=? -1" -- ':(glob)[module-path]/**/*.js' ':!*/node_modules/*' ':!*/_data/*' ':!*/_test/*'
+   git grep -nE "\.indexOf\([^)]+\) (!==|[<>]=?) -1" -- ':(glob)[module-path]/**/*.js' ':!*/node_modules/*' ':!*/_data/*' ':!*/_test/*'
    ```
    A hit is a violation to change to the primitive of the peer dependency, or a permitted form. For example, `.includes()` on a string is `String.prototype.includes`, not array membership. Record the verdict for each hit.
 9. **Peer-dependency utilization review (manual gate, a grep cannot do it):**
@@ -351,8 +342,8 @@ Run all checks. A finding returns to Phase C. Then the ENTIRE phase runs again. 
     ```
     // turbo
     ```bash
-    # "main" present without "exports" in package.json (CJS signature); must return nothing when clean
-    grep -q '"main"' [module-path]/package.json && ! grep -q '"exports"' [module-path]/package.json && echo 'FAIL: "main" present without "exports"'
+    # A top-level "main" field is not permitted, even with "exports"
+    python3 -c 'import json,sys; sys.exit("FAIL: main field present" if "main" in json.load(open(sys.argv[1])) else 0)' "[module-path]/package.json"
     ```
     // turbo
     ```bash
@@ -429,7 +420,7 @@ This run can show a failure mode or a gap in the standard or in this workflow. I
 - [ ] Type-guard sweep run, each `typeof` hit judged as a violation or a permitted form
 - [ ] Peer-dep primitive sweeps run (stringReverse, isEmptyString/Array, `=== ''` / `!== ''`, isEmptyObject, inArray), each hit judged
 - [ ] Peer-dep utilization review done (peerDeps and ROBOTS.md read, source compared), verdict line output
-- [ ] ESM conformance sweeps clean (CJS remnants, `.js` extensions, `main` without `exports`, `scripts/` module type)
+- [ ] ESM conformance sweeps clean (CJS remnants, `.js` extensions, no `main` field, `scripts/` module type)
 - [ ] Skeleton conformance verdict line output
 - [ ] Step-comment conformance verdict line output (all 7 sub-checks: every block, mandatory set, every return, bodies, branch blocks, guard after a call, catch fallback)
 - [ ] `file:` rule holds

@@ -19,7 +19,7 @@ Example: `/js-helper-module-publish [module-path]`
 2. **Phases run in order.** Do not skip, merge, reorder or parallelize them.
 3. **No improvisation.** Use only the commands in this file, with `[module-path]`, `[module_root]` and `[name]` replaced. If no instruction matches a situation, STOP and ask.
 4. **When you are not sure, STOP.** Report what you see and ask.
-5. **No files outside the module.** Do not write scratch scripts or notes files in the repository.
+5. **No files outside the module**, except `.github/workflows/ci-publish-helper-modules.yml` for first publication. Do not write scratch scripts or notes files in the repository.
 6. **Manual edits only.** Read the whole file, then make each change by hand with the editor tool. FORBIDDEN: one-off scripts, bulk `sed -i`/`awk`/`perl -pi` rewrites, codemods, find-and-replace in a terminal.
 7. **Mark a checklist line done only after you did it in this run.**
 
@@ -36,13 +36,12 @@ Example: `/js-helper-module-publish [module-path]`
    // turbo
    ```bash
    # Cwd = [module_root]
-   npm run lint 2>&1 | tail -20
+   set -o pipefail; npm run lint 2>&1 | tail -20
    ```
 2. **Clean-install tests must pass.** This is the fresh-install gate of the Pre-Commit Protocol (`codebase-superloom/docs/dev/testing-local-modules.md` - Pre-Commit Protocol). It is mandatory for each publish:
-   // turbo
    ```bash
    # Cwd = [module_root]/_test
-   rm -rf node_modules package-lock.json && npm install && npm test 2>&1 | tail -40
+   set -o pipefail; rm -rf node_modules package-lock.json && npm install && npm test 2>&1 | tail -40
    ```
    An E409 from the registry is transient. Wait 30 to 60 seconds and run the command again. Do not use `--legacy-peer-deps`.
 3. If one of the two steps fails, STOP and report. Do not go to Phase 2.
@@ -56,7 +55,7 @@ Verify each item in `[module_root]/package.json`:
 3. **`license: MIT`**
 4. **`engines.node >= 24`**
 5. **`publishConfig.registry`** is exactly `https://npm.pkg.github.com` (no `/@superloomdev` scope suffix at the end)
-6. **Version** bumped by SemVer (a new module starts at `1.0.0`). State the old version and the new version.
+6. **Version** follows the target repository policy. In this repository, keep `1.0.0` unchanged. For normal SemVer, bump the version and state the old and new values.
 
 If a field is wrong, fix it by hand. Then verify it again.
 
@@ -104,7 +103,7 @@ Enter this phase only when the `AGENTS.md` of the target repository documents sa
    gh api "orgs/superloomdev/packages/npm/[PACKAGE_NAME]/versions?per_page=100" --jq '.[] | select(.name == "[VERSION]") | .id'
    ```
    Exactly one ID must match. If no ID or more than one ID returns, stop and diagnose. The autonomous execution protocol forbids a bulk delete of all versions.
-3. **Delete only the identified version:**
+3. **Delete only the identified version.** Before the DELETE, state the exact package, version and version ID. If the running plan does not already approve that exact deletion, STOP for the owner's approval.
    ```bash
    gh api --method DELETE "orgs/superloomdev/packages/npm/[PACKAGE_NAME]/versions/[VERSION_ID]"
    ```
@@ -112,7 +111,7 @@ Enter this phase only when the `AGENTS.md` of the target repository documents sa
    ```bash
    gh api "orgs/superloomdev/packages/npm/[PACKAGE_NAME]/versions?per_page=100" --jq '.[] | select(.name == "[VERSION]") | .id'
    ```
-   An empty result means that the delete was successful. If the response still lists the version, the delete failed. Do NOT continue. Diagnose the delete.
+   A successful response without the exact version ID confirms absence. If it was the only version, the exact `404 Package not found` also confirms absence. Stop if that ID is still present. Stop on auth failures, network failures or other 404 responses. Do not treat them as evidence.
 5. Go to Phase 6.
 
 ## Phase 6 - Commit
