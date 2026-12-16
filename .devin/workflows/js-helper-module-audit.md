@@ -25,7 +25,7 @@ This workflow exists because conventions drift when an agent trusts its working 
 
 **Evidence rule (hard gate).** Each convention that you state in this run must cite its source: a document path and section, or a `file:line` in a reference module. A rule without a citation is unverified. It does not count. Read the source before you use it. If the final report has a claim without a citation, the run is not complete.
 
-This workflow is **read-only and idempotent**. Phases 0 through 4.5 change nothing, so you can always run it again. The only output is a report (Phase 5). Fixes are a separate step that the user confirms, through `/js-helper-module fix`.
+This workflow is **read-only in the target repository**. Run the clean test install and plant sweep fixtures only in scratch. The only deliverable is a report (Phase 5). The user confirms fixes separately through `/js-helper-module fix`.
 
 ## When To Run
 
@@ -48,7 +48,7 @@ These rules prevent a known failure. An agent added filler lines to a command, t
 
 ## Phase 0: Activate and Scope
 
-1. **Declare the target.** State the modules in focus (the default is the active module). Phase 3 covers only these modules.
+1. **Declare the target.** State one module path. If it is missing, ask for it. Phase 3 covers only that module.
 
 2. **Stop edits.** Make no source change until you present Phase 5 and the user confirms.
 
@@ -81,7 +81,7 @@ The convention is what the real, passing modules do. Get it again from them. Do 
    // turbo
    ```bash
    # Cwd = [repo-root]
-   find . -maxdepth 3 -name "package.json" -not -path "*/node_modules/*" -not -path "*/_test/*" -exec dirname {} \; | sort
+   find ./src -maxdepth 3 -name "package.json" -not -path "*/node_modules/*" -not -path "*/_test/*" -exec dirname {} \; | sort
    ```
 
 2. **Put each module in a category** with `codebase-superloom/docs/languages/js/module-classes.md`. The categories are stateless singleton, stateful factory, adapter-backed factory, store adapter, vendor wrapper and client-side driver wrapper.
@@ -105,13 +105,17 @@ After the reads, run the gates (set `Cwd`, never `cd`):
 // turbo
 ```bash
 # Lint  (Cwd = [module_root])
-npm run lint 2>&1 | tail -20
+set -o pipefail; npm run lint 2>&1 | tail -20
 ```
 
-// turbo
+Copy the target worktree files into a new `[scratch-module]` directory in the designated scratch folder. Do not copy dependencies, lockfiles or registry configuration. Keep the relative test-module path intact.
 ```bash
-# Tests (Cwd = [module_root]/_test) - clean install avoids stale file: swaps
-rm -rf node_modules package-lock.json && npm install && npm test 2>&1 | tail -40
+# Cwd = [repo-root]
+test ! -e "[scratch-module]" && mkdir -p "[scratch-module]" && rsync -a --exclude node_modules --exclude package-lock.json --exclude .npmrc "[module_root]/" "[scratch-module]/"
+```
+```bash
+# Cwd = [scratch-module]/_test
+set -o pipefail; npm install && npm test 2>&1 | tail -40
 ```
 
 **Step-comment conformance (manual gate).** JavaScript has no step-comment checker in lint yet, and tests and greps cannot see comments (`code-formatting.md` - Mechanical Check). Read each function body in each source `.js` file. Check ALL of these items. The source is `code-formatting.md` - Inline Step Comments Inside Functions, Mandatory Step-Comment Set for I/O Functions.
@@ -205,7 +209,7 @@ git grep -nE "Object\.keys\([^)]+\)\.length (===|!==|>) 0" -- ':(glob)[module-pa
 // turbo
 ```bash
 # .indexOf(x) > -1 should use Lib.Utils.inArray or native .includes()
-git grep -nE "\.indexOf\([^)]+\) (>|<)=? -1" -- ':(glob)[module-path]/**/*.js' ':!*/node_modules/*' ':!*/_data/*' ':!*/_test/*'
+git grep -nE "\.indexOf\([^)]+\) (!==|[<>]=?) -1" -- ':(glob)[module-path]/**/*.js' ':!*/node_modules/*' ':!*/_data/*' ':!*/_test/*'
 ```
 // turbo
 ```bash
@@ -231,8 +235,8 @@ git grep -nE "from '\./" -- ':(glob)[module-path]/**/*.js' ':!*/node_modules/*' 
 ```
 // turbo
 ```bash
-# "main" present without "exports" in package.json (CJS signature); must return nothing when clean
-grep -q '"main"' [module-path]/package.json && ! grep -q '"exports"' [module-path]/package.json && echo 'FAIL: "main" present without "exports"'
+# A top-level "main" field is not permitted, even with "exports"
+python3 -c 'import json,sys; sys.exit("FAIL: main field present" if "main" in json.load(open(sys.argv[1])) else 0)' "[module-path]/package.json"
 ```
 // turbo
 ```bash
@@ -276,9 +280,12 @@ If a sweep returned hits and the report says "clean", the convergence failed. Pa
 
 Before you trust a sweep with zero hits, prove that the sweep can find a violation:
 
-1. Plant a violation in a scratch file.
-2. Make sure that the sweep finds it.
-3. Delete the scratch file, then run the sweep for real.
+1. Plant a violation in a fresh scratch repository. Use the same relative path as in the real sweep.
+2. For a `git grep` sweep, mark the scratch file with intent to add. Run this command from the scratch repository:
+   ```bash
+   git add -N -- "[scratch-file]"
+   ```
+3. Make sure that the sweep finds the planted violation. Then run the sweep in the target repository without any planting.
 
 A zero-hit sweep that never found anything is not evidence. A rule that depends on the enclosing context needs a sweep that reads that context. A grep that reads one line at a time cannot enforce a rule for a block.
 
@@ -369,7 +376,7 @@ The module diverges from the docs on purpose, for a documented and valid reason.
 
 **How to detect:** the module's `THOUGHTS.md`, a code comment or a doc section gives the reason for the deviation. The reason must be specific and current. A stale comment about a document that changed after it does not count.
 
-**Action:** verify that the reason is still valid against the current docs. If the reason is stale, because the docs now handle the case, put the deviation in Bucket 1. If the reason is still valid, document the deviation in the module's `THOUGHTS.md` if it is not there. Mark it as acknowledged in the audit report. No code change is necessary.
+**Action:** verify that the reason is still valid against the current docs. If the docs now handle the case, put the deviation in Bucket 1. Otherwise, mark it as acknowledged. If the rationale is not recorded, recommend a note in `THOUGHTS.md` in the report. Do not edit the module.
 
 ### Classification Table
 
