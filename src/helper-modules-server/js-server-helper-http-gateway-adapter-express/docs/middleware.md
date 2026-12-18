@@ -4,7 +4,6 @@ The Express adapter reads `req.body`, `req.cookies`, and `req.query` directly. I
 
 **Related docs:**
 - [`api.md`](api.md) for the 3-method adapter contract
-- [`../ROBOTS.md`](../ROBOTS.md) for compact signature reference
 
 ---
 

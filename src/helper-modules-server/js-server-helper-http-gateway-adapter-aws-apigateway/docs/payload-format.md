@@ -4,7 +4,6 @@ The adapter only consumes API Gateway **payload format v2.0**. This document is 
 
 **Related docs:**
 - [`api.md`](api.md) for the 3-method adapter contract
-- [`../ROBOTS.md`](../ROBOTS.md) for compact signature reference
 - AWS reference: <https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-develop-integrations-lambda.html>
 
 ---

@@ -4,7 +4,6 @@ Complete reference for `@superloomdev/js-server-helper-http-gateway-adapter-aws-
 
 **Related docs:**
 - [`payload-format.md`](payload-format.md) for the v2.0 event schema and unsupported v1.0 boundary
-- [`../ROBOTS.md`](../ROBOTS.md) for compact signature reference
 - [`../../js-server-helper-http-gateway/docs/api.md`](../../js-server-helper-http-gateway/docs/api.md) for the gateway methods you call from application code
 
 ---

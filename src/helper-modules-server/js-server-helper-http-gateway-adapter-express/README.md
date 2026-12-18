@@ -76,7 +76,6 @@ The adapter relies on the application providing standard Express middleware (`ex
 - [`docs/api.md`](docs/api.md). Full 3-method adapter contract with parameter, return, and behavior tables
 - [`docs/configuration.md`](docs/configuration.md). Loader pattern, the (zero) configuration keys, country-code customization
 - [`docs/middleware.md`](docs/middleware.md). Required and optional Express middleware setup, Express 5 migration notes
-- [`ROBOTS.md`](ROBOTS.md). Compact reference for AI assistants
 
 ## Testing Status
 

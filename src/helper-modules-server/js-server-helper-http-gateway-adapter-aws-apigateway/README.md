@@ -80,7 +80,6 @@ The adapter receives `Utils` and `Debug` from the shared `Lib` container (inject
 - [`docs/api.md`](docs/api.md). Full 3-method adapter contract with parameter, return, and behavior tables
 - [`docs/configuration.md`](docs/configuration.md). Loader pattern, Lambda handler pattern, supported runtimes
 - [`docs/payload-format.md`](docs/payload-format.md). v2.0 schema reference, body-parsing rules, authorizer context, v1.0 unsupported boundary
-- [`ROBOTS.md`](ROBOTS.md). Compact reference for AI assistants
 
 ## Testing Status
 

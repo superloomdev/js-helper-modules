@@ -4,7 +4,6 @@ Complete reference for `@superloomdev/js-server-helper-http-gateway-adapter-expr
 
 **Related docs:**
 - [`middleware.md`](middleware.md) for the Express middleware setup the adapter relies on
-- [`../ROBOTS.md`](../ROBOTS.md) for compact signature reference
 - [`../../js-server-helper-http-gateway/docs/api.md`](../../js-server-helper-http-gateway/docs/api.md) for the gateway methods you call from application code
 
 ---
