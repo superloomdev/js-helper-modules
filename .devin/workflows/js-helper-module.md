@@ -107,7 +107,7 @@ If the verb is not clear or the module path is missing, ask. Do not guess.
   - `engine-stub`: an in-process platform engine.
   - `emitter-stub`: a fake that you can subscribe to, with test-side emit and listener-count hooks.
   - A module can use more than one. Use `emitter-stub` for change subscriptions, so the tests exercise the listener lifecycle (`unit-test-authoring.md` - Test Double Patterns).
-- **Docs:** the docs set for each class comes from `module-docs-complex.md`. The README has no signatures, config tables or install commands. `ROBOTS.md` is compiled LAST, and its signatures are the same as in `docs/api.md` (`module-docs.md`).
+- **Docs:** the docs set for each class comes from `module-docs-complex.md`. The README has no signatures, config tables or install commands. The README and each page of `docs/` neither link to nor name `ROBOTS.md`. Compile `ROBOTS.md` last. Its signatures match `docs/api.md`, and it ships for AI agents (`docs/languages/js/module-docs.md` - Section 8 and The AI Surface).
 - **Root Markdown** is `README.md` and `ROBOTS.md` only, plus an unpublished `THOUGHTS.md` (`module-docs.md`).
 
 ---
@@ -230,7 +230,7 @@ Run all checks. A finding returns to Phase C. Then the ENTIRE phase runs again. 
    ```bash
    git grep -nE "js-(server-|client-)?helper-[a-z][a-z-]*" -- ':(glob)[module-path]/**/*.md' ':(glob)[module-path]/**/*.js' ':!*/node_modules/*'
    ```
-   The last two sweeps enforce the two-form rule. The only permitted bare-name hits are URLs to a real repository path. Judge each hit by hand.
+   The last two sweeps enforce the two-form rule. The only permitted bare-name hits are URLs to a real repository path. The only permitted `@superloomdev/` hits are real `import` calls in `eslint.config.js`. The bare-name sweep reports those `import` lines also, and they are permitted. Judge each hit by hand.
    **Sweep result reporting (hard gate):** for each sweep, state one of these lines:
    - `[sweep name]: clean` (zero hits)
    - `[sweep name]: N hits -> [file:line for each]` (with a judgment for each hit)
@@ -276,7 +276,7 @@ Run all checks. A finding returns to Phase C. Then the ENTIRE phase runs again. 
    // turbo
    ```bash
    # Must return NOTHING - Class F violations: self-built Lib, scope imports, LOG_LEVEL, underscore slots
-   git grep -nE "import .+ from 'helper-(utils|debug)'|import .+ from '@superloomdev/|LOG_LEVEL|createInterface = function \(.*_(CONFIG|ERRORS|Validators)" -- '[module-path]/*.js' ':!*/node_modules/*' ':!*/_test/*'
+   git grep -nE "import .+ from 'helper-(utils|debug)'|import .+ from '@superloomdev/|LOG_LEVEL|createInterface = function \(.*_(CONFIG|ERRORS|Validators)" -- '[module-path]/*.js' ':!*/node_modules/*' ':!*/_test/*' ':!*/eslint.config.js'
    ```
 7. Type-guard primitives. Judge each hit. Do not clear a hit automatically:
    // turbo
@@ -375,7 +375,7 @@ Run all checks. A finding returns to Phase C. Then the ENTIRE phase runs again. 
 
     The Mandatory Set is the audit floor, not the ceiling. JavaScript has no step-comment checker in lint yet, so this check is manual. The reply MUST contain `Step-comment conformance: [clean | N gaps -> fixed]`.
 14. **Skeleton conformance re-diff (hard gate).** Open the class skeleton again next to the entry file. Verify again element by element, including the function bodies against the worked body of the skeleton. For a data pack, use the Data Pack Modules contract. The reply MUST contain `Skeleton conformance: [clean | N mismatches -> fixed]`.
-15. **Manual checks** (a grep cannot do them): table cells have no period at the end. The README has no signatures, config tables or install commands. Compare three `ROBOTS.md` signatures with `docs/api.md`.
+15. **Manual checks** (a grep cannot do them): table cells have no period at the end. The README has no signatures, config tables or install commands. Verify that the README and each page of `docs/` neither link to nor name `ROBOTS.md`. Compare three `ROBOTS.md` signatures with `docs/api.md`.
 16. State the convergence explicitly: "Pass N found zero new findings. The previous pass was also clean. Converged." This statement is valid ONLY with the Phase B read-evidence table and the conformance verdicts in this conversation.
 
 ### Phase E - Present (approval gate, never skip)

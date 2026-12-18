@@ -251,7 +251,7 @@ git grep -nE "import .+ from '\./[a-z-]+\.errors(\.js)?'|import .+ from '\./data
 // turbo
 ```bash
 # Must return NOTHING - Class F violations: self-built Lib, scope imports, LOG_LEVEL, underscore slots
-git grep -nE "import .+ from 'helper-(utils|debug)'|import .+ from '@superloomdev/|LOG_LEVEL|createInterface = function \(.*_(CONFIG|ERRORS|Validators)" -- '[module-path]/*.js' ':!*/node_modules/*' ':!*/_test/*'
+git grep -nE "import .+ from 'helper-(utils|debug)'|import .+ from '@superloomdev/|LOG_LEVEL|createInterface = function \(.*_(CONFIG|ERRORS|Validators)" -- '[module-path]/*.js' ':!*/node_modules/*' ':!*/_test/*' ':!*/eslint.config.js'
 ```
 // turbo
 ```bash
@@ -267,7 +267,7 @@ git grep -n "performanceAuditLog" -- ':(glob)[module-path]/**/*.js' ':!*/node_mo
 Judge the sweep hits with these rules:
 
 - **Performance audit.** Drivers: each I/O method and the client init emit exactly one `'End'` call. Non-drivers: flag calls that time delegated helper calls. Only calls that time substantial in-process work of the module are correct. Store adapters and thin wrappers usually have zero calls.
-- **Two-form rule.** The only permitted bare-name hits are URLs to a real repository path. The only permitted `@superloomdev/` hits are real `import` calls in `eslint.config.js`. Judge each hit by hand.
+- **Two-form rule.** The only permitted bare-name hits are URLs to a real repository path. The only permitted `@superloomdev/` hits are real `import` calls in `eslint.config.js`. The bare-name sweep reports those `import` lines also, and they are permitted. Judge each hit by hand.
 - **Type guards.** A `typeof` hit is a violation to change to a `Lib.Utils` primitive, or one of two permitted forms: argument-shape dispatch, or capability duck-typing.
 - **Peer-dependency sweeps.** These find inline code that writes again a function of a peer dependency. Judge each hit by the type of the variable (string -> `isEmptyString`, array -> `isEmptyArray`). Also judge if the peer dependency has a wrapper for that operation.
 - **JSDoc indentation.** The awk finds the `/*` column of each block, then flags each content line or closer at a different column. The column is relative to `/*`. A block at column 0 has all its content at column 0. A block at column 4 has all its content at column 4. Continuation lines (more than the `/*` column plus 4) are excluded. A grep or awk with a fixed column misses nested blocks.
@@ -310,7 +310,7 @@ These are the *dimensions* to audit, each with the place where its rules live. F
 | Test layout, loader, and dependency wiring | `dev/testing-local-modules.md`, `languages/js/unit-test-authoring.md`, `languages/js/module-testing.md` |
 | Error handling and catalogs | `languages/js/error-handling.md` |
 | Validation | `languages/js/validation.md` |
-| Documentation files and their content | `principles/documentation-authoring.md`, `languages/js/module-docs.md` |
+| Documentation files and their content | `principles/documentation-authoring.md`, `languages/js/module-docs.md`. Verify that the README and each page of `docs/` neither link to nor name `ROBOTS.md`. Verify that `ROBOTS.md` ships |
 | Naming consistency (no stale or legacy tokens anywhere) | The cross-reference scrub above, and the reference modules |
 | Function naming doctrine (verb catalog, return shapes, banned verbs, config key casing) | `languages/js/function-naming.md`. List each exported function, name its doctrine verb and return shape, and compare with the real return. If there is no output line, the check did not run. Exception: a React component factory is PascalCase and noun-named by framework contract |
 
