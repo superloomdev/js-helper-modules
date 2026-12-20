@@ -21,7 +21,7 @@ Error handling, return-value reading, and exception expectations are the same in
 
 - **Library updates won't break your code.** When the underlying AWS SDK ships a breaking change, only this module needs updating. Your application code stays exactly as it is.
 
-- **Pre-tested at every release.** A full test suite runs against MinIO (an S3-compatible store) in CI on every push. Your project trusts the wrapper instead of re-verifying SDK plumbing on each release.
+- **Pre-tested at every release.** A full test suite runs in CI on every push. The suite signs each URL locally and needs no storage server. Your project trusts the wrapper instead of re-verifying SDK plumbing on each release.
 
 - **Designed for human review.** The code is laid out as clearly-marked visual sections (section banners, short functions, scoped comments) so a reviewer can read it top to bottom in order, use the section breaks as checkpoints to mark how far they have got, and finish without ever getting lost in dense logic. This matters most when an AI assistant is generating the change and a human still has to sign off on it. Open `s3-url-signer.js` to see the structure.
 
@@ -62,10 +62,10 @@ It expects two peer modules in the `Lib` container (Utils, Debug). For the full 
 
 | Tier | Runtime | Status |
 |---|---|---|
-| Emulated | MinIO in Docker (S3-compatible) | [![Test](https://github.com/superloomdev/js-helper-modules/actions/workflows/ci-publish-helper-modules.yml/badge.svg?branch=main)](https://github.com/superloomdev/js-helper-modules/actions/workflows/ci-publish-helper-modules.yml) |
+| Emulated | Local signing, no service needed | [![Test](https://github.com/superloomdev/js-helper-modules/actions/workflows/ci-publish-helper-modules.yml/badge.svg?branch=main)](https://github.com/superloomdev/js-helper-modules/actions/workflows/ci-publish-helper-modules.yml) |
 | Integration | Real AWS S3 (sandbox bucket) | ![Integration Tests](https://img.shields.io/badge/Integration_Tests-not_yet_tested-lightgrey) |
 
-Test runtime details (Docker lifecycle, environment variables, integration setup) live in [Configuration → Testing Tiers](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-storage-aws-s3-url-signer/docs/configuration.md#testing-tiers).
+Test runtime details (environment variables, integration setup) live in [Configuration → Testing Tiers](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-storage-aws-s3-url-signer/docs/configuration.md#testing-tiers).
 
 ## License
 

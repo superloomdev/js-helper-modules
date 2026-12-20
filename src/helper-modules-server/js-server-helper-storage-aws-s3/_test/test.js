@@ -1,5 +1,5 @@
 // Tests for js-server-helper-aws-s3
-// Works with both emulated (MinIO) and integration (real AWS) testing
+// Works with both emulated (Garage) and integration (real AWS) testing
 // Config comes from environment variables via loader.js
 import assert from 'node:assert/strict';
 import { describe, it, before, after } from 'node:test';
@@ -33,7 +33,7 @@ const admin_options = {
   }
 };
 
-// Endpoint and path-style are only set for emulated testing (MinIO)
+// Endpoint and path-style are only set for emulated testing (Garage)
 // For integration testing these are undefined/false - SDK uses real AWS
 if (Config.s3_endpoint) {
   admin_options.endpoint = Config.s3_endpoint;

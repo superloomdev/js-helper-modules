@@ -9,11 +9,11 @@ export default {
   KEY: undefined,
   SECRET: undefined,
 
-  // Custom endpoint for S3-compatible emulators such as MinIO or LocalStack
+  // Custom endpoint for S3-compatible emulators such as Garage or LocalStack
   // (e.g., 'http://localhost:9000'). Leave undefined for real AWS S3.
   ENDPOINT: undefined,
 
-  // Enable path-style addressing (http://host/bucket/key). Required for MinIO
+  // Enable path-style addressing (http://host/bucket/key). Required for Garage
   // and most self-hosted S3-compatible servers. AWS S3 uses virtual-hosted
   // style by default - leave false for real AWS.
   FORCE_PATH_STYLE: false,

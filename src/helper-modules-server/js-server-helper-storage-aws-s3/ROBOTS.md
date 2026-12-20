@@ -3,7 +3,7 @@
 AWS S3 file storage: list, upload, download, delete, copy, move. Lazy-loaded SDK v3. Explicit credentials.
 
 ## Type
-Server helper. Service-dependent (needs Docker/MinIO for emulated, AWS for integration).
+Server helper. Service-dependent (needs Docker/Garage for emulated, AWS for integration).
 
 ## Peer Dependencies
 - `@superloomdev/js-helper-utils` - injected as `Lib.Utils`
@@ -34,8 +34,8 @@ Each loader call returns an independent S3 interface with its own `Lib`, `CONFIG
 | REGION | String | 'us-east-1' | yes |
 | KEY | String | undefined | yes (AWS access key) |
 | SECRET | String | undefined | yes (AWS secret key) |
-| ENDPOINT | String | undefined | no (set for MinIO/LocalStack) |
-| FORCE_PATH_STYLE | Boolean | false | no (set true for MinIO) |
+| ENDPOINT | String | undefined | no (set for Garage/LocalStack) |
+| FORCE_PATH_STYLE | Boolean | false | no (set true for Garage) |
 | MAX_RETRIES | Number | 3 | no |
 
 ## Exported Functions (13 total)
@@ -108,6 +108,6 @@ moveFile(instance, source_bucket, source_key, dest_bucket, dest_key, is_public?)
 - Credentials: explicit KEY + SECRET via config, not implicit env chain
 - Stream reading: SDK v3 Body.transformToByteArray() / transformToString() (no manual chunking)
 - Batch limits: deleteFiles handles 1000-item AWS limit with recursion
-- MinIO compatibility: CONFIG.FORCE_PATH_STYLE=true enables path-style addressing
+- Garage compatibility: CONFIG.FORCE_PATH_STYLE=true enables path-style addressing
 - Error handling: returns { success: false, error: { type, message } } - never throws
 - NotFound discrimination: NoSuchKey maps to error.type 'NOT_FOUND' and suppresses log noise

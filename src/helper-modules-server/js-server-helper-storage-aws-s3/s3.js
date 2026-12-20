@@ -9,7 +9,7 @@
 // Lazy-loaded AWS SDK v3 adapter (stateless, shared across instances):
 //   - '@aws-sdk/client-s3' -> S3Client class and command constructors
 //
-// Local emulation: set CONFIG.ENDPOINT to a MinIO/S3-compatible server and
+// Local emulation: set CONFIG.ENDPOINT to an S3-compatible server (Garage or another) and
 // CONFIG.FORCE_PATH_STYLE to true. Real AWS leaves ENDPOINT undefined and
 // FORCE_PATH_STYLE false.
 import { createRequire } from 'node:module';
@@ -811,7 +811,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
     /********************************************************************
     Create this instance's S3 client on first use. Options are built from
-    the merged CONFIG; explicit credentials, custom endpoint (for MinIO or
+    the merged CONFIG; explicit credentials, custom endpoint (for Garage or
     other S3-compatible servers), and path-style addressing are injected
     when present.
 
@@ -843,7 +843,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         };
       }
 
-      // Set custom endpoint for S3-compatible emulators (MinIO, LocalStack, etc.)
+      // Set custom endpoint for S3-compatible emulators (Garage, LocalStack, etc.)
       if (!Lib.Utils.isNullOrUndefined(CONFIG.ENDPOINT)) {
         client_options.endpoint = CONFIG.ENDPOINT;
       }

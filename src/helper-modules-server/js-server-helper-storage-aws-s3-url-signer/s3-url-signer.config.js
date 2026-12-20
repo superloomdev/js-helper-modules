@@ -15,10 +15,10 @@ export default {
   KEY: undefined,
   SECRET: undefined,
 
-  // Custom endpoint (for MinIO/LocalStack)
+  // Custom endpoint (for Garage/LocalStack)
   ENDPOINT: undefined,
 
-  // Force path-style addressing (required for MinIO)
+  // Force path-style addressing (required for Garage)
   FORCE_PATH_STYLE: false
 
 };

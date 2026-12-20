@@ -3,7 +3,7 @@
 S3 presigned URL signer for direct browser uploads and downloads. Lazy-loaded SDK v3. Explicit credentials.
 
 ## Type
-Server helper. Service-dependent (needs Docker/MinIO for emulated, AWS for integration).
+Server helper. Service-dependent (the emulated tests sign URLs locally and need no Docker, integration needs AWS).
 
 ## Peer Dependencies
 - `@superloomdev/js-helper-utils` - injected as `Lib.Utils`
@@ -35,8 +35,8 @@ Returns an independent S3 URL signer interface with its own `Lib`, `CONFIG`, and
 | REGION | String | 'us-east-1' | yes |
 | KEY | String | undefined | yes (AWS access key) |
 | SECRET | String | undefined | yes (AWS secret key) |
-| ENDPOINT | String | undefined | no (set for MinIO/LocalStack) |
-| FORCE_PATH_STYLE | Boolean | false | no (set true for MinIO) |
+| ENDPOINT | String | undefined | no (set for Garage/LocalStack) |
+| FORCE_PATH_STYLE | Boolean | false | no (set true for Garage) |
 | UPLOAD_URL_EXPIRY | Number | 900 | no (15 minutes) |
 | DOWNLOAD_URL_EXPIRY | Number | 3600 | no (1 hour) |
 
@@ -55,7 +55,7 @@ generateDownloadUrlGet(bucket, key, options?) → { success, url, error } | asyn
 - Factory pattern: each loader call returns an independent interface with its own S3 client
 - Lazy loading: SDK loaded on first function call via initSDK
 - Explicit credentials: KEY + SECRET via config, not implicit env chain
-- MinIO compatibility: CONFIG.FORCE_PATH_STYLE=true enables path-style addressing
+- Garage compatibility: CONFIG.FORCE_PATH_STYLE=true enables path-style addressing
 - Error handling: returns { success: false, error: { type, message } } - never throws
 - URL expiry: configurable per call via options.expiresIn
 - Response headers: download URLs support Content-Disposition override

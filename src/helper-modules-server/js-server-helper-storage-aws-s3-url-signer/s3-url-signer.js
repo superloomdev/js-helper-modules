@@ -355,7 +355,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         };
       }
 
-      // Add custom endpoint if provided (for MinIO/LocalStack)
+      // Add custom endpoint if provided (for Garage/LocalStack)
       if (CONFIG.ENDPOINT) {
         clientConfig.endpoint = CONFIG.ENDPOINT;
         clientConfig.forcePathStyle = CONFIG.FORCE_PATH_STYLE || false;

@@ -2,7 +2,7 @@
 
 ## Overview
 
-Integration testing runs tests against a real AWS S3 service in the sandbox AWS account. This validates behavior with the actual service, including features not fully covered by MinIO (e.g., bucket policies, server-side encryption, lifecycle rules, signed URLs against real endpoints).
+Integration testing runs tests against a real AWS S3 service in the sandbox AWS account. This validates behavior with the actual service, including features not fully covered by the Garage emulator (e.g., bucket policies, server-side encryption, lifecycle rules, signed URLs against real endpoints).
 
 ## Prerequisites
 

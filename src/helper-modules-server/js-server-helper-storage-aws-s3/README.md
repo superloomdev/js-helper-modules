@@ -21,13 +21,13 @@ Error handling, result reading, and exception expectations are the same in every
 
 - **Library updates won't break your code.** When the underlying SDK ships a breaking change, only this module needs updating. Your application code stays exactly as it is.
 
-- **Pre-tested at every release.** A full test suite runs against [MinIO](https://min.io/) (an S3-compatible emulator) in CI on every push. Your project trusts the wrapper instead of re-verifying object-storage plumbing on each release.
+- **Pre-tested at every release.** A full test suite runs against [Garage](https://garagehq.deuxfleurs.fr/) (an S3-compatible store) in CI on every push. Your project trusts the wrapper instead of re-verifying object-storage plumbing on each release.
 
 - **Designed for human review.** The code is laid out as clearly-marked visual sections (section banners, short functions, scoped comments) so a reviewer can read it top to bottom in order, use the section breaks as checkpoints to mark how far they have got, and finish without ever getting lost in dense logic. This matters most when an AI assistant is generating the change and a human still has to sign off on it. Open `s3.js` to see the structure.
 
 - **Built-in observability.** Every operation can be timed against the active request and routed into your structured logs automatically. Slow-upload review, request profiling, and the toggle to enable it during local development or silence it in production are all built in. No instrumentation code to write.
 
-- **Explicit credentials, works against any S3-compatible store.** Credentials are passed through the loader, not picked up from an ambient SDK environment chain. Making it impossible to talk to the wrong account from a developer machine or CI runner. The same module works against real AWS S3 and against any S3-compatible service (MinIO, LocalStack, Cloudflare R2, Backblaze B2, etc.) by setting `ENDPOINT` and `FORCE_PATH_STYLE`.
+- **Explicit credentials, works against any S3-compatible store.** Credentials are passed through the loader, not picked up from an ambient SDK environment chain. Making it impossible to talk to the wrong account from a developer machine or CI runner. The same module works against real AWS S3 and against any S3-compatible service (Garage, LocalStack, Cloudflare R2, Backblaze B2, etc.) by setting `ENDPOINT` and `FORCE_PATH_STYLE`.
 
 ## Aligned with Superloom Philosophy
 
@@ -61,7 +61,7 @@ It expects two peer modules in the `Lib` container (Utils, Debug). For the full 
 
 | Tier | Runtime | Status |
 |---|---|---|
-| Emulated | MinIO in Docker (S3-compatible) | [![Test](https://github.com/superloomdev/js-helper-modules/actions/workflows/ci-publish-helper-modules.yml/badge.svg?branch=main)](https://github.com/superloomdev/js-helper-modules/actions/workflows/ci-publish-helper-modules.yml) |
+| Emulated | Garage in Docker (S3-compatible) | [![Test](https://github.com/superloomdev/js-helper-modules/actions/workflows/ci-publish-helper-modules.yml/badge.svg?branch=main)](https://github.com/superloomdev/js-helper-modules/actions/workflows/ci-publish-helper-modules.yml) |
 | Integration | Real AWS S3 (sandbox bucket) | ![Integration Tests](https://img.shields.io/badge/Integration_Tests-not_yet_tested-lightgrey) |
 
 Test runtime details (Docker lifecycle, environment variables, integration setup, IAM permissions) live in [Configuration → Testing Tiers](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-storage-aws-s3/docs/configuration.md#testing-tiers).

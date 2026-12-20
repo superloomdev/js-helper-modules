@@ -17,7 +17,7 @@ The page is split into two halves: a **reference** block (what you can set) at t
 **Patterns and Examples**
 
 - [Credentials and IAM Permissions](#credentials-and-iam-permissions)
-- [S3-Compatible Stores (MinIO, R2, LocalStack)](#s3-compatible-stores-minio-r2-localstack)
+- [S3-Compatible Stores (Garage, R2, LocalStack)](#s3-compatible-stores-garage-r2-localstack)
 - [Multi-Region / Multi-Account Setup](#multi-region--multi-account-setup)
 - [URL Expiry Tuning](#url-expiry-tuning)
 - [Testing Tiers](#testing-tiers)
@@ -53,8 +53,8 @@ Loader call semantics:
 | `REGION` | `String` | Yes (override) | `'us-east-1'` | AWS region. Override per deployment. `us-east-1` is rarely correct for production |
 | `KEY` | `String` | Yes (override) | `undefined` | AWS access key. **Explicit**, not picked up from an ambient SDK credential chain |
 | `SECRET` | `String` | Yes (override) | `undefined` | AWS secret key. **Explicit**, not picked up from an ambient SDK credential chain |
-| `ENDPOINT` | `String` | No | `undefined` | Custom endpoint URL (for S3-compatible services like MinIO, LocalStack, Cloudflare R2). Leave unset for real AWS S3 |
-| `FORCE_PATH_STYLE` | `Boolean` | No | `false` | Use path-style addressing (`http://host/bucket/key`). Required by MinIO and most self-hosted S3-compatible servers. AWS S3 uses virtual-hosted style. Leave `false` for real AWS |
+| `ENDPOINT` | `String` | No | `undefined` | Custom endpoint URL (for S3-compatible services like Garage, LocalStack, Cloudflare R2). Leave unset for real AWS S3 |
+| `FORCE_PATH_STYLE` | `Boolean` | No | `false` | Use path-style addressing (`http://host/bucket/key`). Required by Garage and most self-hosted S3-compatible servers. AWS S3 uses virtual-hosted style. Leave `false` for real AWS |
 | `UPLOAD_URL_EXPIRY` | `Number` | No | `900` | Default upload URL expiry, in seconds. Per-call override available via `options.expiresIn` |
 | `DOWNLOAD_URL_EXPIRY` | `Number` | No | `3600` | Default download URL expiry, in seconds. Per-call override available via `options.expiresIn` |
 
@@ -74,7 +74,7 @@ Environment variables are consumed only by `_test/loader.js`. The module itself 
 | `S3_ACCESS_KEY` | `dev_access_key` | Real access key | Credential |
 | `S3_SECRET_KEY` | `dev_secret_key` | Real secret key | Credential |
 | `S3_ENDPOINT` | `http://localhost:9000` | *(not set)* | Endpoint override for emulator. Leave unset for real AWS |
-| `S3_FORCE_PATH_STYLE` | `true` | `false` | Path-style addressing. Required for MinIO; disabled for real S3 |
+| `S3_FORCE_PATH_STYLE` | `true` | `false` | Path-style addressing. Required for Garage; disabled for real S3 |
 
 In your application code, set the variables you need and forward them to the loader explicitly. The module does not assume any specific variable names. `REGION`, `KEY`, etc. accept any source.
 
@@ -156,14 +156,14 @@ Because credentials are explicit per loader call, rotating credentials means res
 
 ---
 
-## S3-Compatible Stores (MinIO, R2, LocalStack)
+## S3-Compatible Stores (Garage, R2, LocalStack)
 
 The same module works against any S3-compatible service. The two config keys that matter are `ENDPOINT` (the alternate URL) and `FORCE_PATH_STYLE` (most non-AWS implementations require path-style addressing).
 
 | Service | `ENDPOINT` | `FORCE_PATH_STYLE` | Notes |
 |---|---|---|---|
 | **Real AWS S3** | unset | `false` | The default. Uses virtual-hosted style addressing |
-| **MinIO** (self-hosted, used by tests) | e.g. `http://localhost:9000` | `true` | Path-style required |
+| **Garage** (self-hosted, used by the tests of the companion `storage-aws-s3` module) | e.g. `http://localhost:9000` | `true` | Path-style required |
 | **Cloudflare R2** | `https://<account-id>.r2.cloudflarestorage.com` | `true` | Free egress; access keys via R2 dashboard |
 | **Backblaze B2** | `https://s3.<region>.backblazeb2.com` | `true` | S3-compatible since 2020 |
 | **LocalStack** | `http://localhost:4566` | `true` | Useful for whole-AWS local emulation |
@@ -221,18 +221,16 @@ The module ships two test tiers:
 
 | Tier | Runtime | When to run | CI Status |
 |---|---|---|---|
-| **Emulated** | MinIO in Docker (S3-compatible) | Every commit, every CI run | [![Test](https://github.com/superloomdev/js-helper-modules/actions/workflows/ci-publish-helper-modules.yml/badge.svg?branch=main)](https://github.com/superloomdev/js-helper-modules/actions/workflows/ci-publish-helper-modules.yml) |
+| **Emulated** | Local signing, no service needed | Every commit, every CI run | [![Test](https://github.com/superloomdev/js-helper-modules/actions/workflows/ci-publish-helper-modules.yml/badge.svg?branch=main)](https://github.com/superloomdev/js-helper-modules/actions/workflows/ci-publish-helper-modules.yml) |
 | **Integration** | Real AWS S3 (sandbox bucket) | Manually, against a sandbox bucket | ![Integration Tests](https://img.shields.io/badge/Integration_Tests-not_yet_tested-lightgrey) |
 
-### Emulated (Docker)
+### Emulated (No Service)
 
 ```bash
 cd _test && npm install && npm test
 ```
 
-`pretest` starts a MinIO container; `posttest` stops and removes the container and its volumes (the image is cached). No manual `docker compose up` is needed and starting it manually will conflict with `pretest`.
-
-Full setup guide: [MinIO Setup](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-storage-aws-s3-url-signer/_test/ops/00-local-testing/minio-setup.md) (lives alongside the test files; mirrors the setup of the companion `storage-aws-s3` module).
+The suite signs each URL locally with dummy credentials. It starts no container and makes no network call. The companion `storage-aws-s3` module tests real object operations against Garage in Docker.
 
 ### Integration (Real AWS S3)
 
