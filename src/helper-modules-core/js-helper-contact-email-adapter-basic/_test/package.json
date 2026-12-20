@@ -12,5 +12,5 @@
     "helper-contact-email": "npm:@superloomdev/js-helper-contact-email@^1.0.0",
     "helper-contact-email-adapter-basic": "file:../"
   },
-  "scripts": { "test": "node --test test.js" }
+  "scripts": { "test": "node ../../../../scripts/guard.js -- npm run test:raw --silent", "test:raw": "node --test test.js" }
 }
