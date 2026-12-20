@@ -5,7 +5,8 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "test": "node --test test.js"
+    "test": "node ../../../../scripts/guard.js -- npm run test:raw --silent",
+    "test:raw": "node --test test.js"
   },
   "dependencies": {
     "helper-themer-ext-react": "file:../",

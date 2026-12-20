@@ -5,7 +5,8 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "test": "node --test test.js"
+    "test": "node ../../../../scripts/guard.js -- npm run test:raw --silent",
+    "test:raw": "node --test test.js"
   },
   "dependencies": {
     "helper-utils": "npm:@superloomdev/js-helper-utils@^1.0.0",
