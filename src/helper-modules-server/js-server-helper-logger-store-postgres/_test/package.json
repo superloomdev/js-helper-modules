@@ -19,8 +19,7 @@
     "helper-logger-store-postgres": "file:../"
   },
   "scripts": {
-    "pretest": "docker compose down -v --remove-orphans 2>/dev/null; docker compose up -d --wait",
-    "test": "POSTGRES_HOST=127.0.0.1 POSTGRES_PORT=5434 POSTGRES_DATABASE=test_db POSTGRES_USER=test_user POSTGRES_PASSWORD=test_pw node --test --test-timeout 120000 test.js",
-    "posttest": "docker compose down -v --remove-orphans"
+    "test": "node ../../../../scripts/guard.js -- npm run test:raw --silent",
+    "test:raw": "node ../../../../scripts/docker-test.js 5434 -- POSTGRES_HOST=127.0.0.1 POSTGRES_PORT={PORT} POSTGRES_DATABASE=test_db POSTGRES_USER=test_user POSTGRES_PASSWORD=test_pw node --test --test-timeout 120000 test.js"
   }
 }

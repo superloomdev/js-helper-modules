@@ -5,16 +5,17 @@
 # Port 27018 (offset from the standard 27017) so parallel local runs with
 # the data-plane mongodb module never collide.
 
-name: superloom-test-mongodb-admin
 
 services:
 
   mongodb:
-    image: mongo:8
-    container_name: superloom-test-mongodb-admin
+    image: mongo:9.0.9
     command: ["--replSet", "rs0"]
+    tmpfs:
+      - /data/db
+      - /data/configdb
     ports:
-      - "127.0.0.1:27018:27017"
+      - "127.0.0.1:${TEST_PORT:-27018}:27017"
     healthcheck:
       # Healthy ONLY when the node has finished primary election.
       test: ["CMD", "mongosh", "--quiet", "--eval", "try { rs.status() } catch(e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'localhost:27017' }] }) }; if (!db.hello().isWritablePrimary) quit(1)"]

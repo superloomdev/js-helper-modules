@@ -3,15 +3,13 @@
 # Ephemeral - data lost on container stop
 # Port 8000
 
-name: superloom-test-distinct-queue-store-dynamodb
 
 services:
 
   dynamodb:
-    image: amazon/dynamodb-local:latest
-    container_name: superloom-test-distinct-queue-store-dynamodb
+    image: amazon/dynamodb-local:3.3.2
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:${TEST_PORT:-8000}:8000"
     command: ["-jar", "DynamoDBLocal.jar", "-sharedDb"]
     healthcheck:
       test: ["CMD-SHELL", "bash -c 'cat < /dev/null > /dev/tcp/localhost/8000' || exit 1"]

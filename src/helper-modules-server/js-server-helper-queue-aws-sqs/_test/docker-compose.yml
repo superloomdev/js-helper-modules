@@ -2,16 +2,15 @@
 # Lifecycle managed by npm scripts: npm test starts → tests → stops and removes
 # Ephemeral - data lost on container stop
 
-name: superloom-test-sqs
 
 services:
 
   elasticmq:
-    container_name: superloom-test-sqs
-    image: softwaremill/elasticmq:1.6.9
+    image: softwaremill/elasticmq:1.7.1
+    tmpfs:
+      - /data
     ports:
-      - "127.0.0.1:9324:9324"   # SQS API (localhost only)
-      - "127.0.0.1:9325:9325"   # Management UI (localhost only)
+      - "127.0.0.1:${TEST_PORT:-9324}:9324"
     healthcheck:
       test: ["CMD-SHELL", "curl -s -o /dev/null http://localhost:9324 2>/dev/null; [ $? -ne 7 ]"]
       interval: 2s

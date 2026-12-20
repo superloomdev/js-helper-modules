@@ -1,15 +1,13 @@
 # Valkey for module testing (same as kv-valkey tests)
 # IAM auth is tested with mocked credentials - no real AWS calls
 
-name: superloom-test-valkey-elasticache
 
 services:
 
   valkey:
-    container_name: superloom-test-valkey-elasticache
-    image: valkey/valkey:latest
+    image: valkey/valkey:9.2.2
     ports:
-      - "127.0.0.1:6379:6379"
+      - "127.0.0.1:${TEST_PORT:-6379}:6379"
     healthcheck:
       test: ["CMD", "valkey-cli", "ping"]
       interval: 2s

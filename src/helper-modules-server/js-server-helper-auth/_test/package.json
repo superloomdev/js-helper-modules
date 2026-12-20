@@ -11,6 +11,7 @@
     "helper-auth": "file:../"
   },
   "scripts": {
-    "test": "node --test test.js test-jwt.js"
+    "test": "node ../../../../scripts/guard.js -- npm run test:raw --silent",
+    "test:raw": "node --test test.js test-jwt.js"
   }
 }

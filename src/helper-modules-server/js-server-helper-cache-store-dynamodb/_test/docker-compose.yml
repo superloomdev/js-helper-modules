@@ -4,15 +4,13 @@
 # Port 8002 to avoid conflict with nosql-aws-dynamodb test on 8000
 # and auth-store-dynamodb test on 8001
 
-name: superloom-test-cache-store-dynamodb
 
 services:
 
   dynamodb:
-    image: amazon/dynamodb-local:latest
-    container_name: superloom-test-cache-store-dynamodb
+    image: amazon/dynamodb-local:3.3.2
     ports:
-      - "127.0.0.1:8002:8000"
+      - "127.0.0.1:${TEST_PORT:-8002}:8000"
     command: ["-jar", "DynamoDBLocal.jar", "-sharedDb"]
     healthcheck:
       test: ["CMD-SHELL", "curl -s -o /dev/null http://localhost:8000 2>/dev/null; [ $? -ne 7 ]"]

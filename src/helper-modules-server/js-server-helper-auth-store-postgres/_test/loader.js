@@ -5,7 +5,7 @@
 // factory can pick the driver by its generic key.
 //
 // Requires a running Postgres instance. In CI and local testing this
-// is provided by docker-compose.yml managed by the pretest/posttest
+// is provided by docker-compose.yml managed by scripts/docker-test.js
 // npm scripts.
 
 

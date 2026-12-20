@@ -3,15 +3,12 @@
 # Lifecycle managed by npm scripts: npm test starts → tests → stops and removes
 # Ephemeral - data lost on container stop
 
-name: superloom-test-mysql
 
 services:
 
   mysql:
-    container_name: superloom-test-mysql
-    image: mysql:8.0.44
+    image: mysql:26.10.0
     command:
-      - --default-authentication-plugin=caching_sha2_password
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_unicode_ci
     environment:
@@ -19,8 +16,10 @@ services:
       MYSQL_DATABASE: test_db
       MYSQL_USER: test_user
       MYSQL_PASSWORD: test_pw
+    tmpfs:
+      - /var/lib/mysql
     ports:
-      - "127.0.0.1:3306:3306"
+      - "127.0.0.1:${TEST_PORT:-3306}:3306"
     healthcheck:
       # Using test_user (not root) ensures the MySQL init phase has completed.
       # During init, MySQL starts in temp mode (root works), creates users, then

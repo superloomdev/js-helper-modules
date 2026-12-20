@@ -4,7 +4,7 @@
 // via the store contract suite) can share the same runtime objects.
 //
 // Requires a running Postgres instance. In CI and local testing this
-// is provided by docker-compose.yml managed by the pretest/posttest
+// is provided by docker-compose.yml managed by scripts/docker-test.js
 // npm scripts.
 
 import helperUtils from 'helper-utils';

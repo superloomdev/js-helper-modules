@@ -16,8 +16,7 @@
     "helper-queue-aws-sqs": "file:../"
   },
   "scripts": {
-    "pretest": "docker compose down -v --remove-orphans 2>/dev/null; docker compose up -d --wait",
-    "test": "AWS_ACCESS_KEY_ID=local AWS_SECRET_ACCESS_KEY=local AWS_REGION=us-east-1 SQS_ENDPOINT=http://localhost:9324 node --test --test-timeout 120000 test.js",
-    "posttest": "docker compose down -v --remove-orphans"
+    "test": "node ../../../../scripts/guard.js -- npm run test:raw --silent",
+    "test:raw": "node ../../../../scripts/docker-test.js 9324 -- AWS_ACCESS_KEY_ID=local AWS_SECRET_ACCESS_KEY=local AWS_REGION=us-east-1 SQS_ENDPOINT=http://localhost:{PORT} node --test --test-timeout 120000 test.js"
   }
 }

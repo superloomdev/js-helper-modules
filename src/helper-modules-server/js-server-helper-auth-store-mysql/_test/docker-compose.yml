@@ -3,15 +3,12 @@
 # Ephemeral - data lost on container stop
 # Port 3307 to avoid conflict with js-server-helper-sql-mysql test on 3306
 
-name: superloom-test-auth-store-mysql
 
 services:
 
   mysql:
-    container_name: superloom-test-auth-store-mysql
-    image: mysql:8.0.44
+    image: mysql:26.10.0
     command:
-      - --default-authentication-plugin=caching_sha2_password
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_unicode_ci
     environment:
@@ -19,8 +16,10 @@ services:
       MYSQL_DATABASE: test_db
       MYSQL_USER: test_user
       MYSQL_PASSWORD: test_pw
+    tmpfs:
+      - /var/lib/mysql
     ports:
-      - "127.0.0.1:3307:3306"
+      - "127.0.0.1:${TEST_PORT:-3307}:3306"
     healthcheck:
       test:
         - CMD

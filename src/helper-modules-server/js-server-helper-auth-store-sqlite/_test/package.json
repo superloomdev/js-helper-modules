@@ -19,6 +19,7 @@
     "helper-auth-store-sqlite": "file:../"
   },
   "scripts": {
-    "test": "node --test test.js"
+    "test": "node ../../../../scripts/guard.js -- npm run test:raw --silent",
+    "test:raw": "node --test test.js"
   }
 }

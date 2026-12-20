@@ -6,16 +6,17 @@
 # replica set - one container, no distributed sync, no extra complexity.
 # MongoDB Atlas has replica set enabled by default.
 
-name: superloom-test-mongodb
 
 services:
 
   mongodb:
-    image: mongo:8
-    container_name: superloom-test-mongodb
+    image: mongo:9.0.9
     command: ["--replSet", "rs0"]
+    tmpfs:
+      - /data/db
+      - /data/configdb
     ports:
-      - "127.0.0.1:27017:27017"
+      - "127.0.0.1:${TEST_PORT:-27017}:27017"
     healthcheck:
       # Healthy ONLY when the node has finished primary election. The original
       # check returned ok as soon as `rs.initiate()` returned, but on a single-

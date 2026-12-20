@@ -16,8 +16,7 @@
     "helper-sql-mysql": "file:../"
   },
   "scripts": {
-    "pretest": "docker compose down -v --remove-orphans 2>/dev/null; docker compose up -d --wait",
-    "test": "MYSQL_HOST=localhost MYSQL_PORT=3306 MYSQL_DATABASE=test_db MYSQL_USER=test_user MYSQL_PASSWORD=test_pw MYSQL_ROOT_PASSWORD=test_root_pw node --test --test-timeout 120000 test.js",
-    "posttest": "docker compose down -v --remove-orphans"
+    "test": "node ../../../../scripts/guard.js -- npm run test:raw --silent",
+    "test:raw": "node ../../../../scripts/docker-test.js 3306 -- MYSQL_HOST=localhost MYSQL_PORT={PORT} MYSQL_DATABASE=test_db MYSQL_USER=test_user MYSQL_PASSWORD=test_pw MYSQL_ROOT_PASSWORD=test_root_pw node --test --test-timeout 120000 test.js"
   }
 }

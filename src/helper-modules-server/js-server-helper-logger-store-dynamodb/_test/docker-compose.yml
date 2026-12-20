@@ -3,15 +3,13 @@
 # Ephemeral - data lost on container stop
 # Port 8002 to avoid conflict with auth-store-dynamodb (8001) and nosql-aws-dynamodb (8000)
 
-name: superloom-test-logger-store-dynamodb
 
 services:
 
   dynamodb:
-    image: amazon/dynamodb-local:latest
-    container_name: superloom-test-logger-store-dynamodb
+    image: amazon/dynamodb-local:3.3.2
     ports:
-      - "127.0.0.1:8002:8000"
+      - "127.0.0.1:${TEST_PORT:-8002}:8000"
     command: ["-jar", "DynamoDBLocal.jar", "-sharedDb"]
     healthcheck:
       test: ["CMD-SHELL", "curl -s -o /dev/null http://localhost:8000 2>/dev/null; [ $? -ne 7 ]"]

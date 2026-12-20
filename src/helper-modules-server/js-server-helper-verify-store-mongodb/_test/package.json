@@ -19,8 +19,7 @@
     "helper-verify-store-mongodb": "file:../"
   },
   "scripts": {
-    "pretest": "docker compose down -v --remove-orphans 2>/dev/null; docker compose up -d --wait",
-    "test": "MONGO_URL='mongodb://127.0.0.1:27019/?directConnection=true' MONGO_DATABASE=test_db node --test --test-timeout 120000 test.js",
-    "posttest": "docker compose down -v --remove-orphans"
+    "test": "node ../../../../scripts/guard.js -- npm run test:raw --silent",
+    "test:raw": "node ../../../../scripts/docker-test.js 27019 -- MONGO_URL='mongodb://127.0.0.1:{PORT}/?directConnection=true' MONGO_DATABASE=test_db node --test --test-timeout 120000 test.js"
   }
 }
