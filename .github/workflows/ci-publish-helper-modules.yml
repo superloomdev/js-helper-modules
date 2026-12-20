@@ -156,6 +156,61 @@ jobs:
           node-version: '24'
           registry-url: 'https://npm.pkg.github.com'
 
+      # The test script of each module starts scripts/guard.js, which runs test:raw
+      - name: Check that each test script starts the memory guard
+        run: |
+          GUARD_LINE='node ../../../../scripts/guard.js -- npm run test:raw --silent'
+          BAD=""
+          for MANIFEST in src/helper-modules-*/js-*/_test/package.json; do
+            if [ -f "${MANIFEST%/_test/package.json}/ARCHIVED.md" ]; then
+              continue
+            fi
+            if [ "$(jq -r '.scripts.test // ""' "$MANIFEST")" != "$GUARD_LINE" ]; then
+              BAD="${BAD}${MANIFEST}"$'\n'
+            fi
+          done
+          if [ -n "$BAD" ]; then
+            echo "The test script of these modules does not start the memory guard:"
+            printf '%s' "$BAD"
+            exit 1
+          fi
+          test -f scripts/guard.js
+          test -f scripts/guard-memory.js
+
+          COMPOSE_BAD=""
+          for COMPOSE in src/helper-modules-*/js-*/_test/docker-compose.yml; do
+            # Each image has an exact version tag: digits, a dot, digits
+            while IFS= read -r IMG_LINE; do
+              if ! printf '%s' "$IMG_LINE" | grep -qE ':[A-Za-z0-9_-]*[0-9]+\.[0-9]+[A-Za-z0-9._-]* *$'; then
+                COMPOSE_BAD="${COMPOSE_BAD}${COMPOSE} (image tag)"$'\n'
+              fi
+            done < <(grep -E '^[[:space:]]+image:' "$COMPOSE")
+            if grep -qE '^name: ' "$COMPOSE" || grep -qE 'container_name:' "$COMPOSE"; then
+              COMPOSE_BAD="${COMPOSE_BAD}${COMPOSE} (fixed name)"$'\n'
+            fi
+            if grep -qE '^volumes:' "$COMPOSE"; then
+              COMPOSE_BAD="${COMPOSE_BAD}${COMPOSE} (named volume)"$'\n'
+            fi
+            if grep -E '^\s+- "?[0-9.]+:' "$COMPOSE" | grep -vE '\$\{TEST_PORT:-[0-9]+\}'; then
+              COMPOSE_BAD="${COMPOSE_BAD}${COMPOSE} (fixed port)"$'\n'
+            fi
+            MANIFEST="${COMPOSE%/*}/package.json"
+            TEST_RAW="$(jq -r '.scripts["test:raw"] // ""' "$MANIFEST")"
+            case "$TEST_RAW" in
+              'node ../../../../scripts/docker-test.js '*) ;;
+              *) COMPOSE_BAD="${COMPOSE_BAD}${MANIFEST} (test:raw)"$'\n' ;;
+            esac
+            if jq -e '.scripts.pretest // .scripts.posttest' "$MANIFEST" >/dev/null 2>&1; then
+              COMPOSE_BAD="${COMPOSE_BAD}${MANIFEST} (pretest/posttest)"$'\n'
+            fi
+          done
+          if [ -n "$COMPOSE_BAD" ]; then
+            echo "These Docker test setups break the rules:"
+            printf '%s' "$COMPOSE_BAD"
+            exit 1
+          fi
+          test -f scripts/docker-test.js
+
       - name: Scan for changed modules and unpublished versions
         id: scan
         run: |
@@ -183,6 +238,11 @@ jobs:
           ALL_MODULES=$(for DIR in src/helper-modules-*/js-*; do
             [ -f "$DIR/ARCHIVED.md" ] || echo "$DIR"
           done | sort -u)
+
+          # A change of the memory guard changes the test command of every module
+          if echo "$FILE_LIST" | grep -q '^scripts/'; then
+            CHANGED_MODULES="$ALL_MODULES"
+          fi
 
           # Step 3: Build PUBLISH_MODULES via shasum comparison.
           # A module needs publishing if its packed content differs from the registry
