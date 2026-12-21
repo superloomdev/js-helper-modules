@@ -240,7 +240,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         return typeof item.expires_at === 'number' && item.expires_at > 0 && item.expires_at <= now;
       });
 
-      if (expired.length === 0) {
+      if (Lib.Utils.isEmptyArray(expired)) {
         return { success: true, deleted_count: 0, error: null };
       }
 
@@ -338,7 +338,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // Apply client-side filters (action list, time range) then paginate
       let items = result.items || [];
 
-      if (query.actions && query.actions.length > 0) {
+      if (query.actions && query.actions.length > 0) { // eslint-disable-line superloom/utils-primitives -- a direct store caller can supply an array-like actions value
         const actionSet = {};
         for (let i = 0; i < query.actions.length; i++) {
           actionSet[query.actions[i]] = true;
