@@ -185,6 +185,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     getLogsByEntity: async function (instance, query) {
 
+      // Return the log page from the entity index.
       return await _Store.listByIndex(instance, query, 'entity');
 
     },
@@ -201,6 +202,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     getLogsByActor: async function (instance, query) {
 
+      // Return the log page from the actor index.
       return await _Store.listByIndex(instance, query, 'actor');
 
     },
@@ -228,6 +230,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // Full scan - DynamoDB has no server-side filter on scan without
       // FilterExpression support in this helper, so filter client-side.
       const scan = await Lib.DynamoDB.scan(instance, CONFIG.TABLE_NAME);
+
+      // Return a service error if the scan could not read the log table.
       if (scan.success === false) {
         Lib.Debug.debug('Logger dynamodb cleanupExpiredLogs scan failed', {
           type: ERRORS.SERVICE_UNAVAILABLE.type,
@@ -236,20 +240,28 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         return { success: false, deleted_count: 0, error: ERRORS.SERVICE_UNAVAILABLE };
       }
 
+      // Select records whose retention deadline has passed.
       const expired = (scan.items || []).filter(function (item) {
+        // Keep only timestamps that represent an expired, non-persistent row.
         return typeof item.expires_at === 'number' && item.expires_at > 0 && item.expires_at <= now;
       });
 
+      // Skip the delete call when there are no expired records.
       if (Lib.Utils.isEmptyArray(expired)) {
         return { success: true, deleted_count: 0, error: null };
       }
 
+      // Build a batch of primary keys for the expired rows.
       const keysByTable = {};
       keysByTable[CONFIG.TABLE_NAME] = expired.map(function (item) {
+        // Return both parts of the key required to delete this row.
         return { pk: item.pk, sort_key: item.sort_key };
       });
 
+      // Remove the expired rows in one batch request.
       const del = await Lib.DynamoDB.batchDeleteRecords(instance, keysByTable);
+
+      // Return a service error when the batch delete fails.
       if (del.success === false) {
         Lib.Debug.debug('Logger dynamodb cleanupExpiredLogs delete failed', {
           type: ERRORS.SERVICE_UNAVAILABLE.type,
@@ -258,6 +270,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         return { success: false, deleted_count: 0, error: ERRORS.SERVICE_UNAVAILABLE };
       }
 
+      // Report the number of expired records that were removed.
       return { success: true, deleted_count: expired.length, error: null };
 
     }
@@ -302,6 +315,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       const page_size = query.limit || 50;
       const fetch_limit = Math.min(page_size * 4 + 1, 200);
 
+      // Assemble the index query with its partition key, cursor, and limits.
       const queryParams = {
         pk: prefix,
         pkName: type === 'entity' ? 'pk' : 'actor_pk',
@@ -338,24 +352,34 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // Apply client-side filters (action list, time range) then paginate
       let items = result.items || [];
 
+      // Restrict the result to requested actions when a filter is present.
       if (query.actions && query.actions.length > 0) { // eslint-disable-line superloom/utils-primitives -- a direct store caller can supply an array-like actions value
+        // Collect the requested actions for membership checks.
         const actionSet = {};
+
+        // Add each requested action to the lookup.
         for (let i = 0; i < query.actions.length; i++) {
           actionSet[query.actions[i]] = true;
         }
+        // Keep only records whose action is in the lookup.
         items = items.filter(function (item) {
+          // Report whether this record matches the action filter.
           return actionSet[item.action];
         });
       }
 
+      // Apply the inclusive lower bound when supplied.
       if (query.start_time_ms !== null && query.start_time_ms !== undefined) {
         items = items.filter(function (item) {
+          // Keep records at or after the start time.
           return item.created_at_ms >= query.start_time_ms;
         });
       }
 
+      // Apply the inclusive upper bound when supplied.
       if (query.end_time_ms !== null && query.end_time_ms !== undefined) {
         items = items.filter(function (item) {
+          // Keep records at or before the end time.
           return item.created_at_ms <= query.end_time_ms;
         });
       }
@@ -378,6 +402,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
   };///////////////////////////// Private Functions END //////////////////////////
 
 
+  // Return the log store bound to the configured table.
   return Store;
 
 };/////////////////////////// createInterface END //////////////////////////////
