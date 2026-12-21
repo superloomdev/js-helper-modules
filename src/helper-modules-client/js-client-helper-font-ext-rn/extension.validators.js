@@ -3,6 +3,7 @@
 // Receives Lib and ERRORS by injection from the loader.
 export default function (Lib, ERRORS) {
 
+  // Define the public validators
   const Validators = {
 
     /********************************************************************
@@ -71,6 +72,7 @@ export default function (Lib, ERRORS) {
 
   };
 
+  // Return the validators
   return Validators;
 
 };

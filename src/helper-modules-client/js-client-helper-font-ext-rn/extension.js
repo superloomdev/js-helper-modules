@@ -74,6 +74,7 @@ export default function loader (shared_libs, config) {
     pendingLoads: 0
   };
 
+  // Return the built adapter
   return createInterface(Lib, CONFIG, ERRORS, Validators, state);
 
 };///////////////////////////// Module-Loader END ///////////////////////////////
@@ -113,6 +114,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       // Validate manifest
       const manifestError = Validators.validateManifest(manifest);
+
+      // Reject on a bad manifest
       if (manifestError) {
 
         return {
@@ -126,23 +129,37 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       const previousLoad = state.loadQueue;
       let releaseLoad;
       const currentLoad = new Promise(function (resolve) {
+        // Capture the release for this cycle
         releaseLoad = resolve;
       });
       state.pendingLoads++;
       state.loaded = false;
       state.loadQueue = currentLoad;
+
+      // Wait for the previous cycle
       if (previousLoad) {
         await previousLoad;
       }
+
+      // Build the completion callback
       const completeLoad = function (result) {
+
+        // Mark this load as no longer pending
         state.pendingLoads--;
+
+        // Keep loading state while cycles remain
         if (state.pendingLoads > 0) {
           state.loaded = false;
         }
+
+        // Release the next queued load
         releaseLoad();
+
+        // Clear the queue only if no newer load replaced this slot
         if (state.loadQueue === currentLoad) {
           state.loadQueue = null;
         }
+        // Return the result
         return result;
       };
 
@@ -151,18 +168,23 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       state.failedCount = 0;
       state.loaded = false;
 
+      // Prepare the style walk
       const SEPARATOR = '\u001F';
       const familyNames = Object.keys(manifest);
       const loadEntries = [];
 
+      // Walk each family
       for (let i = 0; i < familyNames.length; i++) {
 
+        // Read the family and its styles
         const familyName = familyNames[i];
         const family = manifest[familyName];
         const styleKeys = Object.keys(family.styles);
 
+        // Walk each style
         for (let j = 0; j < styleKeys.length; j++) {
 
+          // Read the style entry
           const styleKey = styleKeys[j];
           const entry = family.styles[styleKey];
 
@@ -170,6 +192,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           // The composite key uses \u001F (ASCII Unit Separator) so it cannot
           // collide with any human-readable identifier.
           const compositeKey = familyName + SEPARATOR + styleKey;
+
+          // Skip an already-loaded style
           if (state.loadedStyles.has(compositeKey)) {
             continue;
           }
@@ -180,6 +204,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
             familyName, entry
           );
 
+          // Queue the load
           loadEntries.push({ familyName: familyName, styleKey: styleKey, promise: loadPromise });
 
         }
@@ -188,6 +213,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       // Wait for all font loads to settle
       const results = await Promise.allSettled(loadEntries.map(function (item) {
+        // Return the load promise
         return item.promise;
       }));
 
@@ -196,14 +222,21 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       const successfulStyleKeys = new Set();
       const failedStyleKeys = new Set();
       const resolvedNames = {};
+
+      // Sort each result into success or failure
       for (let k = 0; k < results.length; k++) {
         const compositeKey = loadEntries[k].familyName + SEPARATOR + loadEntries[k].styleKey;
+
+        // Record the outcome
         if (results[k].status === 'fulfilled') {
+          // Count the successful style
           state.loadedCount++;
           successfulStyleKeys.add(compositeKey);
           // Capture resolved name if the load returned one (FN1)
           if (Lib.Utils.isString(results[k].value) && !Lib.Utils.isEmptyString(results[k].value)) {
             const fn = loadEntries[k].familyName;
+
+            // Record the resolved name
             if (!(fn in resolvedNames)) {
               resolvedNames[fn] = results[k].value;
             } else if (resolvedNames[fn] !== results[k].value) {
@@ -227,6 +260,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Remove it from failedStyles in case a prior call had marked it failed.
       for (let i = 0; i < loadEntries.length; i++) {
         const compositeKey = loadEntries[i].familyName + SEPARATOR + loadEntries[i].styleKey;
+
+        // Mark successful styles so later manifests can skip them
         if (successfulStyleKeys.has(compositeKey)) {
           state.loadedStyles.add(compositeKey);
           state.failedStyles.delete(compositeKey);
@@ -238,30 +273,49 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Determine family-level loaded status. A family is loaded only when
       // every style in this call succeeded and no prior failure remains.
       const familyOutcomes = {};
+      // Compute each family outcome
       for (let i = 0; i < loadEntries.length; i++) {
+        // Read the family name
         const fn = loadEntries[i].familyName;
+
+        // Start the family record
         if (!(fn in familyOutcomes)) {
           familyOutcomes[fn] = { allSuccess: true };
         }
+
+        // Check the style outcome
         const key = fn + SEPARATOR + loadEntries[i].styleKey;
+
+        // Mark the family failed
         if (failedStyleKeys.has(key)) {
           familyOutcomes[fn].allSuccess = false;
         }
       }
 
+
+      // List the outcome families
       const outcomeFamilyNames = Object.keys(familyOutcomes);
+
+      // Record each family status
       for (let i = 0; i < outcomeFamilyNames.length; i++) {
         const fn = outcomeFamilyNames[i];
+
+        // Mark a family ready only when every requested style loaded
         if (familyOutcomes[fn].allSuccess) {
+          // Mark the family loaded
           state.loadedFamilies.add(fn);
           // FN1: register the platform-resolved name before markLoaded
           if (fn in resolvedNames) {
             const resolvedName = resolvedNames[fn];
+
+            // Register the platform name
             if (Lib.Utils.isFunction(Lib.Font.registerPlatformName) &&
                 resolvedName !== fn) {
               Lib.Font.registerPlatformName(fn, resolvedName);
             }
           }
+
+          // Tell the core the family loaded
           if (Lib.Utils.isFunction(Lib.Font.markLoaded) && Lib.Font.isRegistered(fn)) {
             Lib.Font.markLoaded(fn);
           }
@@ -283,6 +337,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       }
 
+      // Return the success result
       return completeLoad({
         success: true,
         error: null
@@ -298,6 +353,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     isReady: function () {
 
+      // Return the loaded flag
       return state.loaded;
 
     },
@@ -312,6 +368,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     isFamilyLoaded: function (familyName) {
 
+      // Report whether the family has finished loading
       return state.loadedFamilies.has(familyName);
 
     },
@@ -326,6 +383,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     getLoadedCount: function () {
 
+      // Return the loaded count
       return {
         success: true,
         count: state.loadedCount,
@@ -342,6 +400,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     getFailedCount: function () {
 
+      // Return the failed count
       return {
         success: true,
         count: state.failedCount,
@@ -362,6 +421,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     clearManifest: function () {
 
+      // Reset the counters and sets
       state.loaded = false;
       state.loadedCount = 0;
       state.failedCount = 0;
@@ -373,6 +433,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
   };///////////////////////////Public Functions END//////////////////////////////
 
+  // Return the adapter interface
   return RNFontAdapter;
 
 };/////////////////////////// createInterface END //////////////////////////////
@@ -401,6 +462,8 @@ const _RN = {
 
     // Validate that the entry has a path (native extensions require local files)
     const pathError = Validators.validateStyleEntry(entry);
+
+    // Reject a style without a usable native font path
     if (pathError) {
       throw new Error(pathError.message);
     }
@@ -409,6 +472,7 @@ const _RN = {
     // @vitrion/react-native-load-fonts exposes loadFontFromFile(name, filePath)
     // and returns the platform-resolved font name (FN1).
     const resolvedName = await NativeFonts.loadFontFromFile(familyName, entry.path);
+    // Return the resolved name
     return resolvedName;
 
   }
