@@ -360,7 +360,7 @@ const _Styler = { // Private helpers accessible within this module only
   isEmpty: function (value) {
 
     // Empty means absent or a blank string
-    return value === undefined || value === null || value === '';
+    return value === undefined || value === null || value === ''; // eslint-disable-line superloom/utils-primitives -- The value can be a non-string, and Styler does not require Lib.Utils.
 
   },
 
