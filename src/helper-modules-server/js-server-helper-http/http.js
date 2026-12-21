@@ -451,7 +451,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // Empty body (e.g., 204 No Content)
       const text = await response.text();
 
-      if (text.length === 0) {
+      if (Lib.Utils.isEmptyString(text)) {
         return null;
       }
 
