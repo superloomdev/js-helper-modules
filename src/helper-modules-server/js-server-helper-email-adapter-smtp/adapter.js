@@ -253,7 +253,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       }
 
       // Add attachments if provided
-      if (Array.isArray(message.attachments) && message.attachments.length > 0) {
+      if (Array.isArray(message.attachments) && !Lib.Utils.isEmptyArray(message.attachments)) {
         mail_options.attachments = message.attachments;
       }
 
@@ -275,7 +275,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     validateAttachmentSizes: function (message) {
 
       // Skip if no attachments
-      if (!Array.isArray(message.attachments) || message.attachments.length === 0) {
+      if (!Array.isArray(message.attachments) || Lib.Utils.isEmptyArray(message.attachments)) {
         return null;
       }
 
