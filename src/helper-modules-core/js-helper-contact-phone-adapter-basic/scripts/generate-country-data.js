@@ -118,6 +118,7 @@ supportedCodes.forEach(function (countryCode) {
   // The metadata has a 'countries' object where each country is an array
   // We can find possibleLengths in the format objects
 
+  // Start the bounds empty
   let minLength = null;
   let maxLength = null;
 
@@ -132,6 +133,8 @@ supportedCodes.forEach(function (countryCode) {
 
   // Get the national number pattern and extract length bounds
   const nationalNumberPattern = meta.nationalNumberPattern();
+
+  // Extract the length bounds when the pattern exists
   if (nationalNumberPattern) {
     // Extract digits from the pattern to estimate length bounds
     // This is not perfect, but for the basic adapter we just need
@@ -139,12 +142,18 @@ supportedCodes.forEach(function (countryCode) {
 
     // Use possibleLengths if available
     const possibleLengths = meta.possibleLengths();
+
+    // Read the declared lengths when the metadata has them
     if (possibleLengths && possibleLengths.length > 0) {
       // possibleLengths is an array like [10] or [4, 5, 6, 7, 8, 9, 10]
       // or with ranges like [[4, 8], 10]
       const lengths = [];
       possibleLengths.forEach(function (item) {
+
+        // Expand a range entry into each length
         if (Array.isArray(item)) {
+
+          // Push each length in the range
           for (let i = item[0]; i <= item[1]; i++) {
             lengths.push(i);
           }
@@ -152,6 +161,8 @@ supportedCodes.forEach(function (countryCode) {
           lengths.push(item);
         }
       });
+
+      // Take the smallest and largest declared length
       if (lengths.length > 0) {
         minLength = Math.min.apply(null, lengths);
         maxLength = Math.max.apply(null, lengths);
@@ -163,6 +174,8 @@ supportedCodes.forEach(function (countryCode) {
   if (minLength === null) {
     minLength = 4;
   }
+
+  // Fall back to the default upper bound
   if (maxLength === null) {
     maxLength = 14;
   }
@@ -171,10 +184,13 @@ supportedCodes.forEach(function (countryCode) {
   // The metadata possibleLengths includes special service numbers that can
   // exceed E.164. We cap to keep the basic adapter's bounds realistic.
   const e164Max = 15 - callingCode.length;
+
+  // Cap the upper bound at the E.164 maximum
   if (maxLength > e164Max) {
     maxLength = e164Max;
   }
 
+  // Store the bounds of the country
   countries[countryCode] = {
     calling_code: callingCode,
     min_length: minLength,
