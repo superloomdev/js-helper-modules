@@ -41,6 +41,7 @@ export default function loader (shared_libs, config) {
   // Validate config immediately so misconfiguration fails at startup
   Validators.validateConfig(CONFIG);
 
+  // Return the built module interface
   return createInterface(Lib, CONFIG, ERRORS, Validators);
 
 };///////////////////////////// Module-Loader END ///////////////////////////////
@@ -236,10 +237,12 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     webCrypto: function () {
 
+      // Return the Web Crypto object when the environment has one
       if (typeof globalThis !== 'undefined' && globalThis.crypto) {
         return globalThis.crypto;
       }
 
+      // Return null when no Web Crypto exists
       return null;
 
     },
@@ -254,24 +257,31 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     getRandomValues: function (length) {
 
+      // Allocate the result array and find a random source
       const values = new Array(length);
       const web_crypto = _Crypto.webCrypto();
 
+      // Use the Web Crypto source when available
       if (web_crypto && Lib.Utils.isFunction(web_crypto.getRandomValues)) {
+        // Draw the bytes with Web Crypto
         const random = new Uint8Array(length);
         web_crypto.getRandomValues(random);
 
+        // Copy the drawn bytes into the result
         for (let i = 0; i < length; i++) {
           values[i] = random[i];
         }
 
+        // Return the drawn values
         return values;
       }
 
+      // Fall back when the runtime cannot draw bytes with Web Crypto
       for (let j = 0; j < length; j++) {
         values[j] = Math.floor(Math.random() * 256);
       }
 
+      // Return the fallback bytes
       return values;
 
     },
@@ -284,16 +294,22 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     uuidV4Polyfill: function () {
 
+      // Draw sixteen random bytes
       const bytes = _Crypto.getRandomValues(16);
 
+      // Set the version and variant bits
       bytes[6] = (bytes[6] & 0x0f) | 0x40;
       bytes[8] = (bytes[8] & 0x3f) | 0x80;
 
+      // Build the hex form of the bytes
       let hex = '';
+
+      // Append each byte as two hex digits
       for (let i = 0; i < 16; i++) {
         hex += (bytes[i] + 0x100).toString(16).slice(1);
       }
 
+      // Return the hex in UUID form
       return (
         hex.slice(0, 8) + '-' +
       hex.slice(8, 12) + '-' +
@@ -314,17 +330,21 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     hexToBase36: function (hex) {
 
+      // Read the hex as a big integer
       let bigint_val = BigInt('0x' + hex);
 
+      // Collect the base36 digits
       let result = '';
       const base = BigInt(36);
       const chars = CONFIG.BASE36_CHARSET;
 
+      // Peel off one base36 digit at a time
       while (bigint_val > 0n) {
         result = chars[Number(bigint_val % base)] + result;
         bigint_val = bigint_val / base;
       }
 
+      // Return the base36 text, or zero
       return result || '0';
 
     },
@@ -339,21 +359,27 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     utf8ToBase64: function (str) {
 
+      // Encode with Buffer when it exists
       if (typeof Buffer !== 'undefined') {
         return Buffer.from(str, 'utf8').toString('base64');
       }
 
+      // Encode with btoa when it exists
       if (typeof btoa === 'function') {
+        // Turn the string into a binary string
         const bytes = new TextEncoder().encode(str);
         let binary = '';
 
+        // Append each byte as a character
         for (let i = 0; i < bytes.length; i++) {
           binary += String.fromCharCode(bytes[i]);
         }
 
+        // Return the base64 of the binary string
         return btoa(binary);
       }
 
+      // Fail when no encoder exists in this environment
       throw new Error('Base64 encode is not supported in this environment');
 
     },
@@ -368,21 +394,27 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     base64ToUtf8: function (str) {
 
+      // Decode with Buffer when it exists
       if (typeof Buffer !== 'undefined') {
         return Buffer.from(str, 'base64').toString('utf8');
       }
 
+      // Decode with atob when it exists
       if (typeof atob === 'function') {
+        // Decode the base64 and allocate space for the output bytes
         const binary = atob(str);
         const bytes = new Uint8Array(binary.length);
 
+        // Copy each character as a byte
         for (let i = 0; i < binary.length; i++) {
           bytes[i] = binary.charCodeAt(i);
         }
 
+        // Return the decoded string
         return new TextDecoder().decode(bytes);
       }
 
+      // Fail when no decoder exists in this environment
       throw new Error('Base64 decode is not supported in this environment');
 
     }
