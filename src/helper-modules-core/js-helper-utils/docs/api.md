@@ -1,6 +1,6 @@
 # API Reference. `helper-utils`
 
-Every exported function on the public interface, with parameters, return shape, and notes. For loader and dependency notes see [Configuration](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-core/js-helper-utils/docs/configuration.md).
+Every exported function on the public interface, with parameters, return shape, and notes. For loader and dependency notes see [Configuration](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-core/js-helper-utils/docs/configuration.md).
 
 ## On This Page
 
@@ -253,4 +253,4 @@ Returns a pseudo-random alphanumeric string of the requested length. **Not crypt
 
 There is nothing to clean up. The module exposes only pure synchronous functions. The loader initializes Validators and returns the module-scope Utils singleton; after that, no module-level state changes for the lifetime of the process.
 
-For module-level setup details (loader signature, why `Lib` and config arguments are accepted but not read) see [Configuration → Loader Pattern](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-core/js-helper-utils/docs/configuration.md#loader-pattern).
+For module-level setup details (loader signature, why `Lib` and config arguments are accepted but not read) see [Configuration → Loader Pattern](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-core/js-helper-utils/docs/configuration.md#loader-pattern).

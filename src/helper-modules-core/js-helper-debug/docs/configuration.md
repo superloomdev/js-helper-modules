@@ -1,6 +1,6 @@
 # Configuration. `helper-debug`
 
-Loader pattern, configuration keys, output formats, dependency notes, and testing tier. For the function reference see [API Reference](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-core/js-helper-debug/docs/api.md).
+Loader pattern, configuration keys, output formats, dependency notes, and testing tier. For the function reference see [API Reference](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-core/js-helper-debug/docs/api.md).
 
 ## On This Page
 

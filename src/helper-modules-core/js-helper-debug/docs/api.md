@@ -1,6 +1,6 @@
 # API Reference. `helper-debug`
 
-Every exported function on the public interface, with parameters, return shape, and notes. For configuration keys and output formats see [Configuration](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-core/js-helper-debug/docs/configuration.md).
+Every exported function on the public interface, with parameters, return shape, and notes. For configuration keys and output formats see [Configuration](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-core/js-helper-debug/docs/configuration.md).
 
 ## On This Page
 
@@ -139,4 +139,4 @@ Never pass `instance.time_ms` - it is the request-start timestamp, constant for 
 
 There is nothing to clean up. The module exposes only synchronous functions that write to standard streams. Each loader call captures its `CONFIG` in a closure; after that, no module-level state changes for the lifetime of the process.
 
-For module-level setup details (loader signature, config-merge semantics, peer-dep notes) see [Configuration → Loader Pattern](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-core/js-helper-debug/docs/configuration.md#loader-pattern).
+For module-level setup details (loader signature, config-merge semantics, peer-dep notes) see [Configuration → Loader Pattern](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-core/js-helper-debug/docs/configuration.md#loader-pattern).

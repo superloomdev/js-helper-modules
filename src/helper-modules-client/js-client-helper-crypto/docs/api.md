@@ -1,6 +1,6 @@
 # API Reference. `helper-crypto`
 
-Every exported function on the public interface, with parameters, return shape, and notes. For loader and dependency notes see [Configuration](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-client/js-client-helper-crypto/docs/configuration.md).
+Every exported function on the public interface, with parameters, return shape, and notes. For loader and dependency notes see [Configuration](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-client/js-client-helper-crypto/docs/configuration.md).
 
 ## On This Page
 
@@ -133,4 +133,4 @@ const round_trip = Lib.Crypto.base64ToString(Lib.Crypto.urlDecodeBase64(token));
 
 There is nothing to clean up. The module exposes only synchronous functions that operate on their arguments and return a value. Each loader call captures `Lib` and `CONFIG` in a closure; after that, no module-level state changes for the lifetime of the process.
 
-For module-level setup details (loader signature, peer-dep notes, the single configuration key) see [Configuration → Loader Pattern](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-client/js-client-helper-crypto/docs/configuration.md#loader-pattern).
+For module-level setup details (loader signature, peer-dep notes, the single configuration key) see [Configuration → Loader Pattern](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-client/js-client-helper-crypto/docs/configuration.md#loader-pattern).
