@@ -472,7 +472,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     deleteSessions: async function (instance, tenant_id, keys) {
 
       // Skip the round-trip when the caller provides no keys
-      if (Lib.Utils.isEmptyArray(keys)) {
+      if (keys.length === 0) { // eslint-disable-line superloom/utils-primitives -- a direct caller's keys are not type-checked before the no-op
         return {
           success: true,
           error: null
