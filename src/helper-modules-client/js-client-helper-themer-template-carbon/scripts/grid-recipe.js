@@ -51,6 +51,7 @@ An alias to a color leaf, or the transparent color for none.
 *********************************************************************/
 function colorOf (leaf) {
 
+  // Return the color reference or none
   return leaf === null ? NONE : '{color.' + leaf + '}';
 
 }
@@ -65,12 +66,18 @@ The cells of one button kind.
 *********************************************************************/
 function buttonCells (kind) {
 
+  // Build the token map and the put helper
   const out = {};
   const entry = FILLED[kind] || ON_PAGE[kind];
   const put = function (part, state, value) {
+
+    // Write the cell entry
     out['color.button_' + kind + '_' + part + (state === 'enabled' ? '' : '_' + state)] = value;
   };
+
+  // Write the filled cells
   if (FILLED[kind]) {
+    // Read the filled palette
     const k = FILLED[kind];
     put('container', 'enabled', colorOf(k.fill));
     put('container', 'hover', colorOf(k.hover));
@@ -82,11 +89,16 @@ function buttonCells (kind) {
     put('label', 'active', colorOf(k.engaged || k.label));
     put('label', 'focus', colorOf(k.label));
     put('label', 'disabled', colorOf('text_on_color_disabled'));
+
+    // Clear the border in each live state
     for (const state of ['enabled', 'hover', 'active']) {
       put('border', state, NONE);
     }
+
+    // Write the disabled border
     put('border', 'disabled', colorOf('button_disabled'));
   } else {
+    // Read the on-page palette
     const k = ON_PAGE[kind];
     put('container', 'enabled', NONE);
     put('container', 'hover', colorOf(k.hover));
@@ -103,6 +115,8 @@ function buttonCells (kind) {
     put('border', 'active', colorOf(k.borderActive !== undefined ? k.borderActive : (kind === 'tertiary' ? null : k.border)));
     put('border', 'disabled', k.border === null ? NONE : colorOf('button_disabled'));
   }
+
+  // Write the selected and shadow cells
   put('container', 'selected', colorOf('background_selected'));
   put('label', 'selected', colorOf(entry.selectedLabel || 'text_primary'));
   const lifted = kind === 'elevated' ? '{shadow.level_01}' : '{shadow.level_00}';
@@ -111,6 +125,7 @@ function buttonCells (kind) {
   out['shadow.button_' + kind + '_active'] = lifted;
   out['shadow.button_' + kind + '_disabled'] = '{shadow.level_00}';
 
+  // Return the token map
   return out;
 
 }
@@ -125,6 +140,7 @@ Every grid cell's entry.
 *********************************************************************/
 export default function buildGridRecipe (grid) {
 
+  // Build the recipe map
   const recipe = {
     // Field family: a filled frame on an underline, the label above in secondary text
     'color.field_container': colorOf('field_01'),
@@ -1757,26 +1773,35 @@ export default function buildGridRecipe (grid) {
     // No elevation
     'shadow.level_00': { shadow: true, layers: [{ x: 0, y: 0, blur: 0, spread: 0, color: NONE }] }
   };
+
+  // Add the button cells of each kind
   for (const kind of Object.keys(FILLED).concat(Object.keys(ON_PAGE))) {
     Object.assign(recipe, buttonCells(kind));
   }
 
   // Every cell answered, nothing beyond the grid
   const cells = Object.keys(grid).flatMap(function (group) {
+    // Return the group's cell names
     return grid[group].map(function (cell) {
+      // Return the cell name
       return group + '.' + cell;
     });
   });
   const missing = cells.filter(function (name) {
+    // Return whether the cell is missing
     return recipe[name] === undefined;
   });
   const extra = Object.keys(recipe).filter(function (name) {
+    // Return whether the recipe key is extra
     return !cells.includes(name);
   });
+
+  // Require an exact match between recipe keys and contract cells
   if (missing.length > 0 || extra.length > 0) {
     throw new Error('grid recipe: missing ' + JSON.stringify(missing) + ', not in the grid ' + JSON.stringify(extra));
   }
 
+  // Return the built recipe
   return recipe;
 
 }

@@ -200,6 +200,8 @@ const GRID_RECIPE = buildGridRecipe(contract.grid);
 
 // --- Name conversion: Carbon camelCase -> Superloom snake_case -----------
 function toSnake (carbonName) {
+
+  // Return the snake_case name
   return carbonName
     .replace(/([A-Z])/g, '_$1')
     .replace(/(\d+)/g, '_$1')
@@ -216,10 +218,15 @@ const SNAKE_OVERRIDES = {
 };
 
 function superloomName (carbonName) {
+
+  // Convert the name
   let snake = toSnake(carbonName);
+
+  // Apply the override
   if (SNAKE_OVERRIDES[snake]) {
     snake = SNAKE_OVERRIDES[snake];
   }
+  // Return the resolved name
   return snake;
 }
 
@@ -227,9 +234,12 @@ function superloomName (carbonName) {
 // single-word names keep the digit pair attached (body01, not body_01),
 // multi-word names get underscores (body_compact_01).
 function typeSuperloomName (carbonName) {
+
+  // Convert multi-word names
   if (/[A-Z]/.test(carbonName)) {
     return toSnake(carbonName);
   }
+  // Return the lowered name
   return carbonName.toLowerCase();
 }
 
@@ -270,12 +280,16 @@ for (const k of contractKeys) {
 const COLOR_MAP = {};
 for (const carbonKey of Object.keys(CARBON_SCHEMES.white)) {
   const sKey = 'color.' + superloomName(carbonKey);
+
+  // Keep the contract color keys
   if (contractKeySet[sKey]) {
     COLOR_MAP[sKey] = carbonKey;
   }
 }
 for (const carbonKey of Object.keys(COMPONENT_TOKENS)) {
   const sKey = 'color.' + superloomName(carbonKey);
+
+  // Keep the contract component keys
   if (contractKeySet[sKey]) {
     COLOR_MAP[sKey] = carbonKey;
   }
@@ -423,34 +437,50 @@ const FONT_TOKENS = {
 
 // --- Value conversion ----------------------------------------------------
 function remToPx (value) {
+
+  // Compute the pixel value
   const num = parseFloat(value);
   const px = num * 16;
   const rounded = Math.round(px * 100) / 100;
+  // Return the rounded value
   return rounded % 1 === 0 ? Math.round(rounded) : rounded;
 }
 
 function stripPx (value) {
+
+  // Pass a number through
   if (Number.isFinite(value)) {
     return value;
   }
+  // Return the numeric part
   return parseFloat(value);
 }
 
 function stripMs (value) {
+
+  // Pass a finite number through
   if (Number.isFinite(value)) {
     return value;
   }
+  // Return the integer part
   return parseInt(value, 10);
 }
 
 function parseVw (value) {
+
+  // Wrap a numeric vw
   if (Number.isFinite(value)) {
     return { viewport: true, vw: value };
   }
+
+  // Parse the vw literal
   const match = value.match(/^([\d.]+)vw$/);
+
+  // Use the parsed width
   if (match) {
     return { viewport: true, vw: parseFloat(match[1]) };
   }
+  // Fall back to zero
   return { viewport: true, vw: 0 };
 }
 
@@ -460,19 +490,31 @@ function parseVw (value) {
 // 19.99998 draws a 19.984375 box and seats the glyph one pixel higher than
 // a rounded 20), so the emitted value must preserve the product
 function convertTypeSet (carbonName, carbonDef) {
+
+  // Compute the type metrics
   const fontSize = remToPx(carbonDef.fontSize);
   const lineHeightPx = fontSize * carbonDef.lineHeight;
   let letterSpacing = 0;
+
+  // Read the letter spacing
   if (carbonDef.letterSpacing !== undefined && carbonDef.letterSpacing !== 0) {
     letterSpacing = stripPx(carbonDef.letterSpacing);
   }
+
+  // Default the family to sans
   let fontFamily = 'sans';
+
+  // Use mono for code sets
   if (carbonName === 'code01' || carbonName === 'code02') {
     fontFamily = 'mono';
   } else if (carbonDef.fontFamily && carbonDef.fontFamily.includes('Serif')) {
+    // Use serif when declared
     fontFamily = 'serif';
   }
+
+  // Read the weight
   const weight = carbonDef.fontWeight !== undefined ? carbonDef.fontWeight : 400;
+  // Return the type set
   return {
     type_set: true,
     font_size: fontSize,
@@ -485,19 +527,28 @@ function convertTypeSet (carbonName, carbonDef) {
 
 // --- Build tokens for one scheme -----------------------------------------
 function buildTokens (schemeName) {
+
+  // Build the token map
   const tokens = {};
   const carbonScheme = CARBON_SCHEMES[schemeName];
 
   // Color tokens from Carbon themes
   for (const [sKey, carbonKey] of Object.entries(COLOR_MAP)) {
+    // Read the scheme value
     let value = carbonScheme[carbonKey];
+
+    // Look up a component token
     if (value === undefined) {
       // Component tokens (tag, button, notification) are per-scheme objects
       const componentToken = COMPONENT_TOKENS[carbonKey];
+
+      // Prefer the scheme's component value and fall back to white
       if (componentToken && componentToken.whiteTheme !== undefined) {
         value = componentToken[schemeName] || componentToken.whiteTheme;
       }
     }
+
+    // Emit the resolved value
     if (value !== undefined) {
       tokens[sKey] = value;
     }
@@ -516,6 +567,8 @@ function buildTokens (schemeName) {
   // Size tokens from @carbon/layout
   for (const [sKey, carbonKey] of Object.entries(SIZE_MAP)) {
     const val = carbonLayout[carbonKey];
+
+    // Emit the size
     if (val !== undefined) {
       tokens[sKey] = remToPx(val);
     }
@@ -524,7 +577,11 @@ function buildTokens (schemeName) {
   // Shape tokens from @carbon/layout
   for (const [sKey, carbonKey] of Object.entries(SHAPE_MAP)) {
     const val = carbonLayout[carbonKey];
+
+    // Emit the radius
     if (val !== undefined) {
+
+      // Emit the max radius
       if (carbonKey === 'borderRadiusMax') {
         tokens[sKey] = 9999;
       } else {
@@ -537,6 +594,8 @@ function buildTokens (schemeName) {
   for (const [sKey, carbonKey] of Object.entries(CONTROL_MAP)) {
     tokens[sKey] = remToPx(carbonLayout[carbonKey]);
   }
+
+  // Emit the control literals
   for (const [sKey, value] of Object.entries(CONTROL_LITERALS)) {
     tokens[sKey] = value;
   }
@@ -573,8 +632,11 @@ function buildTokens (schemeName) {
     'quotation01', 'quotation02'
   ];
 
+  // Emit each type set
   for (const typeName of TYPE_NAMES) {
     const carbonDef = cType[typeName];
+
+    // Emit the type set when defined
     if (carbonDef && carbonDef.fontSize !== undefined) {
       tokens['type.' + typeSuperloomName(typeName)] = convertTypeSet(typeName, carbonDef);
     }
@@ -631,36 +693,49 @@ function buildTokens (schemeName) {
   tokens['color.content_switcher_low_contrast_container_selected'] =
     carbonContentSwitcher.contentSwitcherSelected[schemeName] || carbonContentSwitcher.contentSwitcherSelected.whiteTheme;
 
+  // Return the token map
   return tokens;
 }
 
 // --- Complete from default template -------------------------------------
 function completeFromDefault (tokens) {
+
+  // Collect the names filled from the default
   const fromDefault = [];
   const defaultLight = defaultProfile.schemes.light;
 
+  // Fill each missing key
   for (const key of contractKeys) {
+
+    // Take the default's value
     if (!(key in tokens)) {
       tokens[key] = defaultLight.tokens[key];
       fromDefault.push(key);
     }
   }
 
+  // Sort the filled names
   fromDefault.sort();
+  // Return the filled names
   return fromDefault;
 }
 
 // --- Serialize with single quotes ----------------------------------------
 function serialize (obj, indent) {
+
+  // Return a single-quoted literal for the generated JavaScript
   return JSON.stringify(obj, null, indent).replace(/"/g, '\'');
 }
 
 // --- Build and write schemes ---------------------------------------------
 function buildScheme (schemeName) {
+
+  // Build the scheme pieces
   const polarity = SCHEME_POLARITY[schemeName];
   const tokens = buildTokens(schemeName);
   const fromDefault = completeFromDefault(tokens);
 
+  // Return the scheme object
   return {
     polarity: polarity,
     scales: { base_font_size: 16 },
@@ -673,6 +748,8 @@ function buildScheme (schemeName) {
 }
 
 function writeScheme (schemeName, fileName) {
+
+  // Build and write the scheme
   const scheme = buildScheme(schemeName);
   const content = '// Info: Auto-generated by scripts/generate.js. Do not edit by hand.\n' +
     '// Carbon ' + schemeName + ' scheme - from @carbon/themes@11.85.0.\n' +
@@ -684,8 +761,11 @@ function writeScheme (schemeName, fileName) {
 const SCHEME_NAMES = ['white', 'g10', 'g90', 'g100'];
 
 for (const schemeName of SCHEME_NAMES) {
+  // Build the scheme and count its tokens
   const scheme = buildScheme(schemeName);
   const keyCount = Object.keys(scheme.tokens).length;
+
+  // Refuse a wrong token count
   if (keyCount !== contractKeys.length) {
     throw new Error(schemeName + ' has ' + keyCount + ' tokens, expected ' + contractKeys.length);
   }
@@ -693,6 +773,8 @@ for (const schemeName of SCHEME_NAMES) {
   // Verify easings
   for (const [easingKey, expected] of Object.entries(EASING_VALUES)) {
     const actual = scheme.tokens[easingKey];
+
+    // Refuse a mismatched easing
     if (!Array.isArray(actual) || actual.length !== 4 ||
         actual[0] !== expected[0] || actual[1] !== expected[1] ||
         actual[2] !== expected[2] || actual[3] !== expected[3]) {
@@ -702,19 +784,25 @@ for (const schemeName of SCHEME_NAMES) {
 
   // Verify tag count
   const tagKeys = Object.keys(scheme.tokens).filter(function (k) {
+    // Return whether the key is a tag
     return /^color\.tag_(background|color|border|hover)_/.test(k);
   });
+
+  // Refuse a wrong tag count
   if (tagKeys.length !== 40) {
     throw new Error(schemeName + ' has ' + tagKeys.length + ' tag tokens, expected 40');
   }
 
   // Every anatomy, icon and control token is Carbon's own, never completed from the default template
   for (const key of scheme.from_default) {
+
+    // Require anatomy, icon and control tokens to come from Carbon
     if (key.indexOf('anatomy.') === 0 || key.indexOf('icon.') === 0 || key.indexOf('control.') === 0) {
       throw new Error(schemeName + ' completed ' + key + ' from the default template');
     }
   }
 
+  // Report the scheme's counts
   console.log(schemeName + ': ' + keyCount + ' tokens, ' + scheme.from_default.length + ' from default template, ' + tagKeys.length + ' tags, ' + Object.keys(ICONS).length + ' icons');
 }
 

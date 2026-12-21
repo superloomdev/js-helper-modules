@@ -31,10 +31,15 @@ const sha256 = createHash('sha256').update(raw).digest('hex');
 // One glyph name per semantic name, in the source's (alphabetical) order
 const icons = {};
 for (const name of Object.keys(source.icons)) {
+  // Read the glyph for the set
   const glyph = source.icons[name][ICON_SET];
+
+  // Refuse a missing glyph
   if (typeof glyph !== 'string' || glyph.length === 0) {
     throw new Error('icons.json: ' + name + ' has no ' + ICON_SET + ' glyph');
   }
+
+  // Record the glyph
   icons[name] = glyph;
 }
 
