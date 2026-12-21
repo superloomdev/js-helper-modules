@@ -189,6 +189,7 @@ const DURATION_SLOTS = [
   'motion.duration_extra_slow_03', 'motion.duration_extra_slow_04'
 ];
 const DURATIONS = DURATION_SLOTS.map(function (slot, i) {
+  // Return the duration for the slot
   return Math.round(70 * Math.pow(10, i / 15));
 });
 
@@ -285,20 +286,28 @@ const TYPE_METRICS = {
 
 // Heading-like names get weight 600; body/caption/code/legal/helper/label get 400.
 function weightFor (name) {
+
+  // Give the button label body weight
   if (name === 'button_label') {
     return 400;
   }
+
+  // Give heading-like names semibold
   if (/heading|display|label|productive_heading|expressive_heading|fluid_heading|fluid_display/.test(name)) {
     return 600;
   }
+  // Return regular weight
   return 400;
 }
 
 // code01/code02 use mono; everything else uses sans.
 function familyFor (name) {
+
+  // Give the code sets mono
   if (name === 'code01' || name === 'code02') {
     return 'mono';
   }
+  // Return the sans family
   return 'sans';
 }
 
@@ -388,10 +397,13 @@ const HUE_ROLES = {
 };
 
 function colorStep (name) {
+
   // Inverse background: the far end of the ramp, its hover one step back
   if (name === 'color.background_inverse') {
     return 10;
   }
+
+  // The inverse hover is one step back
   if (name === 'color.background_inverse_hover') {
     return 9;
   }
@@ -400,9 +412,13 @@ function colorStep (name) {
   if (name === 'color.background_hover') {
     return 1;
   }
+
+  // Selection steps further
   if (name === 'color.background_selected') {
     return 2;
   }
+
+  // Active and selected hover step further
   if (name === 'color.background_active' || name === 'color.background_selected_hover') {
     return 3;
   }
@@ -414,6 +430,8 @@ function colorStep (name) {
   if (/^color\.text_on_color/.test(name)) {
     return 0;
   }
+
+  // Inverse text sits on the inverse fill
   if (/^color\.text_inverse/.test(name)) {
     return 0;
   }
@@ -433,6 +451,8 @@ function colorStep (name) {
   if (name === 'color.icon_primary') {
     return 10;
   }
+
+  // Inverse and on-color icons sit on their fill
   if (/^color\.icon_(inverse|on_color)/.test(name)) {
     return 0;
   }
@@ -495,13 +515,19 @@ function colorStep (name) {
     const m = name.match(/(\d+)$/);
     return parseInt(m[1], 10) + 1;
   }
+
+  // Selected disabled stays shallow
   if (name === 'color.layer_selected_disabled') {
     return 4;
   }
+
+  // Selected hover goes two deeper
   if (/^color\.layer_selected_hover_\d+$/.test(name)) {
     const m = name.match(/(\d+)$/);
     return parseInt(m[1], 10) + 2;
   }
+
+  // Selected inverse takes the far step
   if (name === 'color.layer_selected_inverse') {
     return 10;
   }
@@ -510,6 +536,8 @@ function colorStep (name) {
     const m = name.match(/(\d+)$/);
     return parseInt(m[1], 10);
   }
+
+  // Field hover is one deeper
   if (/^color\.field_hover_\d+$/.test(name)) {
     const m = name.match(/(\d+)$/);
     return parseInt(m[1], 10) + 1;
@@ -518,18 +546,28 @@ function colorStep (name) {
   if (/^color\.border_subtle/.test(name)) {
     return 2;
   }
+
+  // Strong borders read at step 5
   if (/^color\.border_strong/.test(name)) {
     return 5;
   }
+
+  // Disabled borders read at step 3
   if (/^color\.border_disabled/.test(name)) {
     return 3;
   }
+
+  // The interactive border takes the far step
   if (name === 'color.border_interactive') {
     return 10;
   }
+
+  // The inverse border takes the far step
   if (name === 'color.border_inverse') {
     return 10;
   }
+
+  // Tile borders stay subtle
   if (/^color\.border_tile/.test(name)) {
     return 2;
   }
@@ -541,9 +579,13 @@ function colorStep (name) {
   if (name === 'color.button_tonal' || name === 'color.button_elevated' || name === 'color.button_elevated_hover') {
     return 1;
   }
+
+  // Deepen tonal hover and both active fills to step 2
   if (/^color\.button_(tonal_hover|tonal_active|elevated_active)$/.test(name)) {
     return 2;
   }
+
+  // Ink on tonal and the checked control take the far step
   if (name === 'color.text_on_button_tonal' || name === 'color.control_checked') {
     return 10;
   }
@@ -557,6 +599,8 @@ function colorStep (name) {
   if (/^color\.notification_background/.test(name)) {
     return 1;
   }
+
+  // Notification actions sit at step 4
   if (/^color\.notification_action/.test(name)) {
     return 4;
   }
@@ -565,12 +609,18 @@ function colorStep (name) {
   if (/^color\.tag_color_/.test(name)) {
     return 10;
   }
+
+  // Tag borders read at step 4
   if (/^color\.tag_border_/.test(name)) {
     return 4;
   }
+
+  // Tag hovers read at step 3
   if (/^color\.tag_hover_/.test(name)) {
     return 3;
   }
+
+  // Tag fills read at step 2
   if (/^color\.tag_/.test(name)) {
     return 2;
   }
@@ -584,9 +634,13 @@ function colorStep (name) {
 
 // --- Build tokens object --------------------------------------------------
 function buildTokens (polarity) {
+
+  // Build the token map
   const tokens = {};
 
+  // Derive each token
   for (const name of tokenNames) {
+    // Read the contract entry
     const def = contract.tokens[name];
     const group = def.group;
 
@@ -598,13 +652,18 @@ function buildTokens (polarity) {
 
     // --- Color tokens ---
     if (group === 'color') {
+
+      // Use a literal when named
       if (name in COLOR_LITERALS) {
         tokens[name] = COLOR_LITERALS[name];
       } else if (name in HUE_ROLES[polarity]) {
+        // Use the polarity's hue
         tokens[name] = HUE_ROLES[polarity][name];
       } else if (name in COLOR_ALIASES) {
+        // Use the alias
         tokens[name] = COLOR_ALIASES[name];
       } else if (name in COLOR_MIXES) {
+        // Use the mix
         tokens[name] = COLOR_MIXES[name];
       } else {
         tokens[name] = { op: 'rampStep', args: [colorStep(name)] };
@@ -614,6 +673,8 @@ function buildTokens (polarity) {
 
     // --- Spacing tokens ---
     if (group === 'spacing') {
+
+      // Emit a viewport spacing
       if (/^spacing\.fluid_/.test(name)) {
         // C3 viewport tokens: Carbon's values
         const fluidMap = { 'spacing.fluid_01': 0, 'spacing.fluid_02': 2, 'spacing.fluid_03': 5, 'spacing.fluid_04': 10 };
@@ -634,6 +695,7 @@ function buildTokens (polarity) {
 
     // --- Size tokens ---
     if (group === 'size') {
+      // Map each size name
       const sizeMap = {
         'size.container_01': 24, 'size.container_02': 32, 'size.container_03': 40,
         'size.container_04': 48, 'size.container_05': 64,
@@ -649,6 +711,7 @@ function buildTokens (polarity) {
 
     // --- Type tokens ---
     if (group === 'type') {
+      // Read the type metrics
       const shortName = name.replace('type.', '');
       const metrics = TYPE_METRICS[shortName];
       tokens[name] = {
@@ -664,6 +727,8 @@ function buildTokens (polarity) {
 
     // --- Font tokens ---
     if (group === 'font') {
+
+      // Emit a family name
       if (/^font\.family\./.test(name)) {
         const famMap = {
           'font.family.sans': 'IBM Plex Sans',
@@ -672,6 +737,7 @@ function buildTokens (polarity) {
         };
         tokens[name] = famMap[name];
       } else if (/^font\.weight\./.test(name)) {
+        // Emit a weight number
         const wMap = {
           'font.weight.thin': 100, 'font.weight.extralight': 200,
           'font.weight.light': 300, 'font.weight.regular': 400,
@@ -686,11 +752,15 @@ function buildTokens (polarity) {
 
     // --- Motion tokens ---
     if (group === 'motion') {
+
+      // Emit a duration
       if (DURATION_SLOTS.includes(name)) {
         tokens[name] = DURATIONS[DURATION_SLOTS.indexOf(name)];
       } else if (name in EASINGS) {
+        // Emit an easing
         tokens[name] = EASINGS[name];
       } else if (name in SPRINGS) {
+        // Emit a spring
         tokens[name] = SPRINGS[name];
       }
       continue;
@@ -698,6 +768,7 @@ function buildTokens (polarity) {
 
     // --- Shape tokens ---
     if (group === 'shape') {
+      // Map each radius
       const shapeMap = {
         'shape.radius_00': 0, 'shape.radius_02': 2, 'shape.radius_04': 4,
         'shape.radius_08': 8, 'shape.radius_12': 12, 'shape.radius_16': 16,
@@ -709,6 +780,7 @@ function buildTokens (polarity) {
 
     // --- Border tokens ---
     if (group === 'border') {
+      // Map each width
       const borderMap = {
         'border.width_01': 1, 'border.width_02': 2,
         'border.width_03': 3, 'border.width_04': 4
@@ -719,12 +791,18 @@ function buildTokens (polarity) {
 
     // --- Focus tokens ---
     if (group === 'focus') {
+
+      // Emit the focus width
       if (name === 'focus.width') {
         tokens[name] = 2;
       }
+
+      // Emit the focus offset
       if (name === 'focus.offset') {
         tokens[name] = 0;
       }
+
+      // Keep focus defaults limited to width and offset
       continue;
     }
 
@@ -742,6 +820,7 @@ function buildTokens (polarity) {
 
     // --- Control tokens (v5): the neutral template states the primary reference's control geometry ---
     if (group === 'control') {
+      // Map each control size
       const controlMap = {
         'control.button_height': 48, 'control.button_radius': 0,
         'control.button_padding_start': 16, 'control.button_padding_end': 64, 'control.button_icon_size': 16,
@@ -755,20 +834,29 @@ function buildTokens (polarity) {
 
     // --- Feedback tokens ---
     if (group === 'feedback') {
+
+      // Emit the press feedback
       if (name === 'feedback.press') {
         tokens[name] = 'highlight';
       }
+
+      // Emit the field feedback
       if (name === 'feedback.field') {
         tokens[name] = 'underline';
       }
+
+      // Emit the focus trigger
       if (name === 'feedback.focus_trigger') {
         tokens[name] = 'any';
       }
+
+      // Keep feedback defaults limited to press, field and focus
       continue;
     }
 
     // --- Shadow tokens ---
     if (group === 'shadow') {
+      // Map each shadow level
       const shadowMap = {
         'shadow.level_01': { shadow: true, layers: [{ x: 0, y: 2, blur: 4, spread: 0, color: '{color.shadow}' }] },
         'shadow.level_02': { shadow: true, layers: [{ x: 0, y: 4, blur: 8, spread: 0, color: '{color.shadow}' }] },
@@ -782,6 +870,7 @@ function buildTokens (polarity) {
 
     // --- Breakpoint tokens ---
     if (group === 'breakpoint') {
+      // Map each breakpoint
       const bpMap = {
         'breakpoint.sm': 320, 'breakpoint.md': 672, 'breakpoint.lg': 1056,
         'breakpoint.xlg': 1312, 'breakpoint.max': 1584
@@ -792,6 +881,7 @@ function buildTokens (polarity) {
 
     // --- Grid tokens (C2) ---
     if (group === 'grid') {
+      // Map each grid value
       const gridMap = {
         'grid.columns_sm': 4, 'grid.columns_md': 8, 'grid.columns_lg': 16,
         'grid.columns_xlg': 16, 'grid.columns_max': 16,
@@ -805,6 +895,7 @@ function buildTokens (polarity) {
 
     // --- State tokens (M3) ---
     if (group === 'state') {
+      // Map each state opacity
       const stateMap = {
         'state.hover_opacity': 0, 'state.focus_opacity': 0,
         'state.pressed_opacity': 0, 'state.dragged_opacity': 0,
@@ -825,6 +916,7 @@ function buildTokens (polarity) {
     // utility map; the same order is the default template's value so templates whose
     // design system does not publish one inherit a defined answer.
     if (group === 'stacking') {
+      // Map each stacking order
       const stackingMap = {
         'stacking.dropdown': 9100, 'stacking.modal': 9000,
         'stacking.header': 8000, 'stacking.overlay': 6000,
@@ -841,6 +933,7 @@ function buildTokens (polarity) {
   // dark text_primary label read 1:1 (plan 0160 m5-amend-5)
   tokens['color.content_switcher_low_contrast_container_selected'] = polarity === 'dark' ? 'rgba(141, 141, 141, 0.24)' : '#ffffff';
 
+  // Return the token map
   return tokens;
 }
 
@@ -853,12 +946,15 @@ const scales = {
 
 // --- Write data files -----------------------------------------------------
 function serialize (obj, indent) {
+
   // JSON.stringify uses double quotes; the repo's ESLint config requires single.
   // No string value in the data contains a single quote, so a global replace is safe.
   return JSON.stringify(obj, null, indent).replace(/"/g, '\'');
 }
 
 function buildScheme (polarity) {
+
+  // Return the scheme object
   return {
     polarity: polarity,
     scales: scales,
@@ -872,6 +968,8 @@ function buildScheme (polarity) {
 }
 
 function writeScheme (polarity, fileName) {
+
+  // Build and write the scheme
   const scheme = buildScheme(polarity);
   const content = '// Info: Auto-generated by scripts/generate.js. Do not edit by hand.\n' +
     '// D19 default template - ' + polarity + ' scheme.\n' +
@@ -884,6 +982,8 @@ const tokens = buildTokens('light');
 
 // Assert every contract key is present
 for (const name of tokenNames) {
+
+  // Refuse a missing token
   if (!(name in tokens)) {
     throw new Error('Missing token: ' + name);
   }
@@ -892,6 +992,8 @@ for (const name of tokenNames) {
 // Assert duration sequence
 for (let i = 0; i < DURATION_SLOTS.length; i++) {
   const expected = Math.round(70 * Math.pow(10, i / 15));
+
+  // Refuse a wrong duration
   if (tokens[DURATION_SLOTS[i]] !== expected) {
     throw new Error('Duration mismatch at ' + DURATION_SLOTS[i] + ': expected ' + expected + ', got ' + tokens[DURATION_SLOTS[i]]);
   }
@@ -905,6 +1007,8 @@ if (tokens['motion.duration_extra_slow_04'] !== 700) {
 
 // Assert strictly increasing durations
 for (let i = 1; i < DURATION_SLOTS.length; i++) {
+
+  // Refuse a non-increasing duration
   if (tokens[DURATION_SLOTS[i]] <= tokens[DURATION_SLOTS[i - 1]]) {
     throw new Error('Durations not strictly increasing at index ' + i);
   }
@@ -918,6 +1022,8 @@ if (tokens['feedback.field'] !== 'underline') {
 // Assert every anatomy, icon and control token has a value the contract accepts
 for (const name of tokenNames) {
   const group = contract.tokens[name].group;
+
+  // Refuse a missing value
   if ((group === 'anatomy' || group === 'icon' || group === 'control') && tokens[name] === undefined) {
     throw new Error('No value for ' + name);
   }
@@ -925,16 +1031,23 @@ for (const name of tokenNames) {
 const v4Tokens = {};
 for (const name of tokenNames) {
   const group = contract.tokens[name].group;
+
+  // Collect a v4 token
   if (group === 'anatomy' || group === 'icon') {
     v4Tokens[name] = tokens[name];
   }
 }
 const v4Check = Themer.validateContract({ tokens: v4Tokens }, {});
 if (!v4Check.success) {
+  // Collect the failing names
   const failing = [];
+
+  // Collect each failing token
   for (const entry of v4Check.errors) {
     failing.push(entry.token);
   }
+
+  // Name the invalid tokens in the generation failure
   throw new Error('Invalid v4 values: ' + failing.join(', '));
 }
 
