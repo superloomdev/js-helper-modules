@@ -163,7 +163,7 @@ const Validators = {
 
     Validators.validateNamespace(namespace);
 
-    if (!Lib.Utils.isString(cache_code) || cache_code === '') {
+    if (!Lib.Utils.isString(cache_code) || Lib.Utils.isEmptyString(cache_code)) {
       throw new TypeError('[helper-cache] cache_code is required (non-empty string)');
     }
 
@@ -181,7 +181,7 @@ const Validators = {
   *********************************************************************/
   validateNamespace: function (namespace) {
 
-    if (!Lib.Utils.isString(namespace) || namespace === '') {
+    if (!Lib.Utils.isString(namespace) || Lib.Utils.isEmptyString(namespace)) {
       throw new TypeError('[helper-cache] namespace is required (non-empty string)');
     }
 
@@ -199,7 +199,7 @@ const Validators = {
   *********************************************************************/
   validateRequiredPrefix: function (cache_code_prefix) {
 
-    if (!Lib.Utils.isString(cache_code_prefix) || cache_code_prefix === '') {
+    if (!Lib.Utils.isString(cache_code_prefix) || Lib.Utils.isEmptyString(cache_code_prefix)) {
       throw new TypeError('[helper-cache] cache_code_prefix is required (non-empty string)');
     }
 
