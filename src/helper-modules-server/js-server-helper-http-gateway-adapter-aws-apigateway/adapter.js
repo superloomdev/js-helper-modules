@@ -102,8 +102,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     extractRequest: function (raw_request, rawContext, response_callback) {
 
+      // Use an empty event when the runtime does not supply one.
       const event = raw_request || {};
 
+      // Normalize header names for consistent lookups downstream.
       const headers = _Adapter.lowercaseHeaders(event.headers);
 
       // Cookies: API Gateway payload format v2.0 delivers them as event.cookies array
@@ -124,6 +126,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         ? event.requestContext.http.method.toUpperCase()
         : null;
 
+      // Read body parameters according to the request's content type.
       const post_params = _Adapter.parseBody(event, headers);
 
       // URL: rawPath + rawQueryString (API Gateway v2.0 payload)
@@ -133,11 +136,14 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       // Build the response handler that wraps the Lambda callback
       const response_handler = function (err, response) {
+
+        // Forward the response only when the runtime supplies a callback.
         if (Lib.Utils.isFunction(response_callback)) {
           response_callback(err, response);
         }
       };
 
+      // Return the normalized request fields and response handler.
       return {
         headers: headers,
         cookies: cookies,
@@ -213,6 +219,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     getCountryCode: function (headers) {
 
+      // Return the forwarded viewer country when the request includes it.
       if (
         !Lib.Utils.isNullOrUndefined(headers) &&
         !Lib.Utils.isNullOrUndefined(headers['cloudfront-viewer-country'])
@@ -220,6 +227,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         return headers['cloudfront-viewer-country'];
       }
 
+      // Return null when the viewer country is unavailable.
       return null;
 
     }
@@ -255,6 +263,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // Parse each pair
       for (let i = 0; i < pairs.length; i++) {
 
+        // Find the separator between the cookie name and value.
         const pair = pairs[i].trim();
         const eq_idx = pair.indexOf('=');
 
@@ -274,6 +283,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       }
 
+      // Return the decoded cookies keyed by name.
       return result;
 
     },
@@ -302,9 +312,11 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       // Transfer parsed values to result object
       params.forEach(function (value, key) {
+        // Store each decoded form field under its name.
         result[key] = value;
       });
 
+      // Return the collected form fields.
       return result;
 
     },
@@ -336,6 +348,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         result[keys[i].toLowerCase()] = raw_headers[keys[i]];
       }
 
+      // Return the header values under their lowercase names.
       return result;
 
     },
@@ -371,6 +384,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // Parse JSON content type
       if (content_type.includes('application/json')) {
 
+        // Decode the JSON body and handle malformed input locally.
         try {
           const parsed = JSON.parse(decoded_body);
           // Return parsed object only if it's a valid plain object (not array/null)
@@ -396,6 +410,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
   };///////////////////////////// Private Functions END ////////////////////////
 
+  // Return the adapter interface with its request and response helpers.
   return Adapter;
 
 };///////////////////////////// createInterface END /////////////////////////////
