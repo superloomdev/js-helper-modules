@@ -329,7 +329,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       }
 
       // Short-circuit if nothing to delete
-      if (keys_to_delete.length === 0) {
+      if (Lib.Utils.isEmptyArray(keys_to_delete)) {
         return {
           success: true,
           error: null
