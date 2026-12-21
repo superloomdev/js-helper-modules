@@ -1,2 +1,2 @@
-import { esm } from '@superloomdev/js-helper-eslint-config';
-export default esm;
+import { base } from '@superloomdev/js-helper-eslint-config';
+export default base;
