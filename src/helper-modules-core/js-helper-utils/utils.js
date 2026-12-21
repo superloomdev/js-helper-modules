@@ -58,6 +58,7 @@ export default function loader (shared_libs, config) {
   // Validate config immediately so misconfiguration fails at startup
   Validators.validateConfig(CONFIG);
 
+  // Return the Utils API
   return Utils;
 
 };///////////////////////////// Module-Loader END ///////////////////////////////
@@ -79,6 +80,8 @@ const Utils = {
   @return {Boolean} - true if null, false otherwise
   *********************************************************************/
   isNull: function (arg) {
+
+    // Return whether the value is null
     return arg === null;
   },
 
@@ -91,6 +94,8 @@ const Utils = {
   @return {Boolean} - true if null or undefined, false otherwise
   *********************************************************************/
   isNullOrUndefined: function (arg) {
+
+    // Return whether the value is null or undefined
     return arg == null;
   },
 
@@ -103,6 +108,8 @@ const Utils = {
   @return {Boolean} - true if undefined, false otherwise
   *********************************************************************/
   isUndefined: function (arg) {
+
+    // Return whether the value is undefined
     return arg === void 0;
   },
 
@@ -115,6 +122,8 @@ const Utils = {
   @return {Boolean} - true if boolean, false otherwise
   *********************************************************************/
   isBoolean: function (arg) {
+
+    // Return whether the value is a boolean
     return typeof arg === 'boolean';
   },
 
@@ -127,6 +136,8 @@ const Utils = {
   @return {Boolean} - true if a valid number, false otherwise
   *********************************************************************/
   isNumber: function (arg) {
+
+    // Return whether the value is a number and not NaN
     return (
       (typeof arg === 'number') && // Is Number Type
         !isNaN(arg) // Should not be NaN. NaN is considered as Number Type
@@ -142,6 +153,8 @@ const Utils = {
   @return {Boolean} - true if string, false otherwise
   *********************************************************************/
   isString: function (arg) {
+
+    // Return whether the value is a string
     return typeof arg === 'string';
   },
 
@@ -175,6 +188,8 @@ const Utils = {
   @return {Boolean} - true if Object, false otherwise
   *********************************************************************/
   isObject: function (arg) {
+
+    // Return whether the value is a non-null object
     return typeof arg === 'object' && !Utils.isNull(arg); // (null is also an object)
   },
 
@@ -187,6 +202,8 @@ const Utils = {
   @return {Boolean} - true if Array, false otherwise
   *********************************************************************/
   isArray: function (arg) {
+
+    // Return whether the value is an array
     return Array.isArray(arg);
   },
 
@@ -199,6 +216,8 @@ const Utils = {
   @return {Boolean} - true if Function, false otherwise
   *********************************************************************/
   isFunction: function (arg) {
+
+    // Return whether the value is a function
     return typeof arg === 'function';
   },
 
@@ -211,6 +230,8 @@ const Utils = {
   @return {Boolean} - true if Error, false otherwise
   *********************************************************************/
   isError: function (arg) {
+
+    // Return whether the value is an Error instance
     return typeof arg === 'object' && (arg instanceof Error); // This won't work if the error was thrown in a different window/frame/iframe than where the check is happening
   },
 
@@ -223,6 +244,8 @@ const Utils = {
   @return {Boolean} - true if empty, false otherwise
   *********************************************************************/
   isEmptyString: function (str) {
+
+    // Return whether the string has no characters
     return str.length === 0;
   },
 
@@ -235,6 +258,8 @@ const Utils = {
   @return {Boolean} - true if empty, false otherwise
   *********************************************************************/
   isEmptyObject: function (obj) {
+
+    // Return whether the object has no keys
     return Object.keys(obj).length === 0;
   },
 
@@ -247,6 +272,8 @@ const Utils = {
   @return {Boolean} - true if empty array, false otherwise
   *********************************************************************/
   isEmptyArray: function (arr) {
+
+    // Return whether the value is an empty array
     return Array.isArray(arr) && arr.length === 0;
   },
 
@@ -259,6 +286,8 @@ const Utils = {
   @return {Boolean} - true if empty, false otherwise
   *********************************************************************/
   isEmpty: function (arg) {
+
+    // Treat nullish values, empty strings and empty objects or arrays as empty
     return (
       Utils.isNullOrUndefined(arg) || // Check for Null or Undefined
         Utils.isEmptyString(arg) || // Check for empty String (Bonus check for empty Array)
@@ -276,6 +305,8 @@ const Utils = {
   @return {Boolean} - true if found, false otherwise
   *********************************************************************/
   inArray: function (arr, element) {
+
+    // Return whether the array contains the element
     return arr.includes(element);
   },
 
@@ -293,6 +324,7 @@ const Utils = {
   *********************************************************************/
   error: function (err_obj, context) {
 
+    // Build an Error that carries the error code and context
     const err = Error(err_obj['message']);
     err.code = err_obj['code'];
     err.name = err_obj['code'].toString(); // Instead of showing 'Error' as title in stack trace, show 'Error Code'.
@@ -326,13 +358,17 @@ const Utils = {
 
     // Convert flattened-json string into JSON
     if ( !Utils.isNull(str) ) { // Only if not null
+
+      // Parse the provided JSON value
       try {
         str = JSON.parse(str); // Convert string -> JSON
       } catch {
+        // Fall back to null when the string is not valid JSON
         str = null; // Set as null if invalid json
       }
     }
 
+    // Return the parsed JSON or null
     return str;
 
   },
@@ -348,6 +384,7 @@ const Utils = {
   *********************************************************************/
   stringReverse: function (str) {
 
+    // Return the string with its characters reversed
     return Array.from(str).reverse().join('');
 
   },
@@ -363,6 +400,7 @@ const Utils = {
   *********************************************************************/
   safeJoin: function (list, separator) {
 
+    // Join the list only when it is an array
     if ( Array.isArray(list) ) {
       return list.join(separator); // Join and Return
     } else {
@@ -382,6 +420,7 @@ const Utils = {
   *********************************************************************/
   arrayDistinct: function (arr) {
 
+    // Keep only the distinct values when the input is an array
     if ( Array.isArray(arr) ) {
       return [...new Set(arr)];
     } else {
@@ -401,7 +440,9 @@ const Utils = {
   *********************************************************************/
   splitWithTrim: function (str, delimiter) {
 
+    // Split on the delimiter and trim each piece
     return str.split(delimiter).map(function (item) {
+      // Return the piece without surrounding whitespace
       return item.trim();
     });
 
@@ -440,6 +481,7 @@ const Utils = {
     if (blacklist) {
 
       blacklist.forEach( function (key) {
+        // Drop the key from the copied object
         delete new_obj[key]; // By Reference
       });
 
@@ -484,6 +526,7 @@ const Utils = {
 
     // Sanitize each item of array
     return list.map(function (item) {
+      // Return the sanitized item
       return sanitize_func(item);
     });
 
@@ -653,6 +696,7 @@ const Utils = {
   *********************************************************************/
   stringToNumber: function (str) {
 
+    // Return null when the input is empty
     if ( Utils.isEmpty(str) ) { // If Empty String, return Null instead of 0
       return null;
     } else {
@@ -674,12 +718,15 @@ const Utils = {
   *********************************************************************/
   stringToArray: function (delimiter, str) {
 
+    // Return false when the string is empty
     if (str.length === 0) {
       return false; // Empty string
     }
 
+    // Split the string and normalize the pieces
     let arr = str.split(delimiter);        // Split into Array
     arr = arr.map( function (item) {
+      // Return the piece trimmed and lowercased
       return item.trim().toLowerCase();
     } );    // Convert to lowercase and Trim white spaces including \n \t \r
     arr = arr.filter( Boolean);            // Remove Empty element from array in case string is null/''/0/false/undefined. (If you split an empty string, you get back a one-element array with 0 as the key and an empty string for the value.)
@@ -705,16 +752,20 @@ const Utils = {
   *********************************************************************/
   keyValueToObject: function (keys, values) {
 
+    // Start the result object
     const obj = {};
 
+    // Store the single pair when keys is not an array
     if ( !Array.isArray(keys) ) { // If single item string
       obj[keys] = values;
     } else {
       keys.map( function (key, index) {
+        // Copy the value at the matching index
         obj[key] = values[index];
       } ); // Create a Set from fields-array with corresponding values-array
     }
 
+    // Return the assembled object
     return obj;
 
   },
@@ -741,6 +792,7 @@ const Utils = {
       // Copy exclusive/Non-Null keys in New-Object
       for ( const key in new_obj ) {
 
+        // Copy the key when it is new or the new value is not null
         if (
           !(key in obj) || // Exclusive keys in New-Object (Keys which were not present in output-object)
             !Utils.isNull(new_obj[key]) // Non-Null key of New-Object
@@ -949,6 +1001,8 @@ const Utils = {
 
     // Check if modern structuredClone() is available in this environment
     if (typeof structuredClone === 'function') {
+
+      // Return the native structured clone
       try {
         // Use native structuredClone() for optimal performance
         return structuredClone(obj);
@@ -1032,6 +1086,8 @@ const Utils = {
 
       // Recursively compare each item in the arrays
       for (let i = 0; i < a.length; i++) {
+
+        // Fail on the first item that differs
         if ( !Utils.compareObjects(a[i], b[i]) ) {
           return false;
         }
@@ -1060,9 +1116,13 @@ const Utils = {
 
     // Check that all keys in the first object exist in the second, and that their associated values are deeply equal
     for (const key of keys_a) {
+
+      // Fail when the key is missing in the second object
       if ( !Object.prototype.hasOwnProperty.call(b, key) ) {
         return false;
       }
+
+      // Fail when the values for the key differ
       if ( !Utils.compareObjects(a[key], b[key]) ) {
         return false;
       }
@@ -1187,11 +1247,13 @@ const Utils = {
         // Only validate if param(s) are not null
         if (
           validation_rule['params'].every(function (param) { // Only validate if every param is not-null
+            // Require a field value before applying the validation rule
             return !Utils.isNullOrUndefined(obj[param]);
           }) &&
             !Utils.isNullOrUndefined( validation_rule['func'] ) && // Only if function is not-null
             !validation_rule['func']( // Execute validation function with params
               ...validation_rule['params'].map(function (key) { // Iterate params - substitute 'key' with its value
+                // Pass the configured field value to the validator
                 return obj[key];
               })
             )
@@ -1215,6 +1277,7 @@ const Utils = {
         // Only validate if param(s) are not null
         if (
           invalidation_rule['params'].every(function (param) { // Only validate if every param is not-null
+            // Require a field value before applying the invalidation rule
             return !Utils.isNullOrUndefined(obj[param]);
           }) &&
             !Utils.isNullOrUndefined( invalidation_rule['func'] ) // Only if function is not-null
@@ -1222,6 +1285,7 @@ const Utils = {
 
           const obj_errs = invalidation_rule['func']( // Execute invalidation function with params
             ...invalidation_rule['params'].map(function (key) { // Iterate params - substitute 'key' with its value
+              // Pass the configured field value to the invalidation check
               return obj[key];
             })
           );
@@ -1290,6 +1354,7 @@ const Utils = {
     max_length, max_length_error
   ) {
 
+    // Collect each validation error
     let errs = [];
 
 
@@ -1345,6 +1410,7 @@ const Utils = {
     new_obj_check_func, edit_obj_check_func
   ) {
 
+    // Collect validation errors across the objects
     let errs = [];
 
     // Iterate each obj in objs_list
@@ -1352,6 +1418,8 @@ const Utils = {
 
       // Check error
       let obj_errs;
+
+      // Pick the check by the command of the object
       if ( objs_list[key]['command'] === 'new' ) {
         obj_errs = new_obj_check_func( objs_list[key] );
       } else { // Edit/No-Change
@@ -1417,6 +1485,7 @@ const Utils = {
   *********************************************************************/
   disjoinUrl: function (url) {
 
+    // Parse the URL and return its parts
     try {
 
       // Extract URL data
@@ -1437,6 +1506,7 @@ const Utils = {
       };
 
     } catch {
+      // Fall back to false when the URL is malformed
       return false; // Return false if Invalid/Malformed URL
     }
 
@@ -1463,6 +1533,7 @@ const Utils = {
 
     // Clean Path Values by removing empty strings
     path_data = path_data.filter(function (value) {
+      // Keep the segment when it is not empty
       return !Utils.isEmptyString(value);
     });
 
@@ -1513,9 +1584,11 @@ const Utils = {
 
       // Convert empty strings to undefined
       data = data.map(function (item) {
+        // Return undefined for an empty field
         return ( Utils.isEmptyString(item) ? void 0 : item );
       });
 
+      // Return the record assembled from the header fields
       return Utils.keyValueToObject(header, data);
 
     });
@@ -1551,9 +1624,11 @@ const Utils = {
 
       // Get array contain values of record
       const row = fields.map(function (field) {
+        // Return the field value or an empty string
         return Utils.fallback(record[field], ''); // if not found, replace with empty string
       });
 
+      // Add the row joined by commas
       values.push( // Push string of row (array contain record values) values separated by comma
         row.join(',') // join row (array contain record values) separated by comma
       );
@@ -1599,9 +1674,11 @@ const Utils = {
 
       // Get array contain values of record
       const row = fields.map(function (field) {
+        // Return the field value or an empty string
         return Utils.fallback(record[field], ''); // if not found, replace with empty string
       });
 
+      // Add the row joined by commas
       values.push( // Push string of row (array contain record values) values separated by comma
         row.join(',') // join row (array contain record values) separated by comma
       );
@@ -1647,6 +1724,7 @@ const Utils = {
 
     // LCG function to generate pseudo-random numbers
     function lcg () {
+
       // Updating the seed value using the LCG formula
       seed = (a * seed + c) % m;
       // Normalizing the result to produce a number between 0 and 1
@@ -1695,28 +1773,40 @@ const _Utils = {
 
     // Handle Date
     if (obj instanceof Date) {
+      // Copy the timestamp into a new Date
       copy = new Date();
       copy.setTime(obj.getTime());
+      // Return the copied Date
       return copy;
     }
 
     // Handle Array
     if (obj instanceof Array) {
+      // Copy each item into a new array
       copy = [];
+
+      // Clone each item deeply
       for (let i = 0, len = obj.length; i < len; i++) {
         copy[i] = Utils.deepCopyObject(obj[i]);
       }
+      // Return the copied array
       return copy;
     }
 
     // Handle Object
     if (obj instanceof Object) {
+      // Copy each own property into a new object
       copy = {};
+
+      // Clone each own property deeply
       for (const attr in obj) {
+
+        // Skip the inherited properties
         if (Object.prototype.hasOwnProperty.call(obj, attr)) {
           copy[attr] = Utils.deepCopyObject(obj[attr]);
         }
       }
+      // Return the copied object
       return copy;
     }
 
