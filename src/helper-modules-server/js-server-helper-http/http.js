@@ -95,8 +95,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     fetchJSON: async function (url, method, params, content_type, options) {
 
+      // Supply default options when the caller omits them.
       options = options || {};
 
+      // Return the normalized result from the shared request path.
       return await _Http.fetch(
         url,
         method,
@@ -124,6 +126,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     get: async function (url, params, options) {
 
+      // Return the result of retrieving the URL with the supplied query parameters.
       return await Http.fetchJSON(url, 'GET', params, 'urlencoded', options);
 
     },
@@ -140,6 +143,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     post: async function (url, params, options) {
 
+      // Return the result of submitting the JSON payload.
       return await Http.fetchJSON(url, 'POST', params, 'json', options);
 
     },
@@ -156,6 +160,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     postForm: async function (url, params, options) {
 
+      // Return the result of submitting the URL-encoded form.
       return await Http.fetchJSON(url, 'POST', params, 'urlencoded', options);
 
     },
@@ -172,6 +177,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     put: async function (url, params, options) {
 
+      // Return the result of replacing the resource with the JSON payload.
       return await Http.fetchJSON(url, 'PUT', params, 'json', options);
 
     },
@@ -188,6 +194,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     delete: async function (url, params, options) {
 
+      // Return the result of deleting the resource with any query parameters.
       return await Http.fetchJSON(url, 'DELETE', params, 'urlencoded', options);
 
     },
@@ -204,6 +211,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     patch: async function (url, params, options) {
 
+      // Return the result of applying the partial JSON update.
       return await Http.fetchJSON(url, 'PATCH', params, 'json', options);
 
     }
@@ -246,6 +254,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       if (auth && !Lib.Utils.isEmpty(auth.bearer_token)) {
         request_headers['Authorization'] = 'Bearer ' + auth.bearer_token;
       } else if (auth && auth.basic && !Lib.Utils.isEmpty(auth.basic.username)) {
+        // Use basic credentials when no bearer token is supplied.
         const credentials = auth.basic.username + ':' + (auth.basic.password || '');
         request_headers['Authorization'] = 'Basic ' + Buffer.from(credentials).toString('base64');
       }
@@ -254,12 +263,14 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       let final_url = url;
       let body;
 
+      // Put parameters in the body only for methods that send a payload.
       if (method === 'POST' || method === 'PUT' || method === 'PATCH') {
 
         // Body-bearing methods: encode payload per content type
         const encoded = _Http.encodeBody(params, content_type);
         body = encoded.body;
 
+        // Set the content type only when the encoder supplies it.
         if (encoded.content_type_header) {
           request_headers['Content-Type'] = encoded.content_type_header;
         }
@@ -284,6 +295,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         redirect: 'follow'
       };
 
+      // Omit the body option when there is no payload.
       if (body !== undefined) {
         init.body = body;
       }
@@ -294,6 +306,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // Execute request and normalize result
       try {
 
+        // Send the request with the resolved URL and options.
         const response = await fetch(final_url, init);
 
         // Read body and attempt JSON parse (falls back to raw text)
@@ -315,6 +328,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
         }
 
+        // Return the server's response alongside the HTTP failure.
         return {
           success: false,
           status: response.status,
@@ -357,6 +371,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         // Unknown request setup error
         Lib.Debug.debug('HTTP Setup Error', error.message);
 
+        // Return a setup failure when no response is available.
         return {
           success: false,
           status: 0,
@@ -403,6 +418,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // Default: urlencoded body
       const encoded = params ? new URLSearchParams(params).toString() : undefined;
 
+      // Return the form body and its matching content type.
       return {
         body: encoded,
         content_type_header: 'application/x-www-form-urlencoded'
@@ -421,6 +437,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     appendQueryParams: function (url, params) {
 
+      // Leave the URL unchanged when there is no parameter object.
       if (!params || typeof params !== 'object') {
         return url;
       }
@@ -428,12 +445,15 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // Append params, preserving any existing query string on the URL
       const url_obj = new URL(url);
 
+      // Visit the supplied query keys without discarding existing values.
       Object.keys(params).forEach(function (key) {
+        // Skip only parameters whose value is null or undefined.
         if (!Lib.Utils.isNullOrUndefined(params[key])) {
           url_obj.searchParams.append(key, params[key]);
         }
       });
 
+      // Return the URL with its combined query string.
       return url_obj.toString();
 
     },
@@ -451,15 +471,20 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // Empty body (e.g., 204 No Content)
       const text = await response.text();
 
+      // Represent an empty body as null.
       if (Lib.Utils.isEmptyString(text)) {
         return null;
       }
 
       // Try JSON parse; fall back to raw text on parse failure
       const parsed = Lib.Utils.stringToJSON(text);
+
+      // Prefer the parsed value when the parser returns one.
       if (parsed !== null) {
         return parsed;
       }
+
+      // Preserve the original response text when no parsed value is available.
       return text;
 
     },
@@ -474,14 +499,18 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     headersToObject: function (headers) {
 
+      // Start with an empty response header map.
       const normalized = {};
 
+      // Read headers only when the input supports iteration.
       if (headers && typeof headers.forEach === 'function') {
         headers.forEach(function (value, key) {
+          // Store each header under its lowercase name.
           normalized[key.toLowerCase()] = value;
         });
       }
 
+      // Return the normalized map, empty if no headers were available.
       return normalized;
 
     }

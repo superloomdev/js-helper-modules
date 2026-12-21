@@ -56,6 +56,7 @@ const Validators = {
       throw new Error('[js-server-helper-http] TIMEOUT must be a number');
     }
 
+    // Reject a timeout that is zero or negative.
     if (config.TIMEOUT !== undefined && config.TIMEOUT <= 0) {
       throw new Error('[js-server-helper-http] TIMEOUT must be greater than 0');
     }
