@@ -7,6 +7,9 @@
 // objects are declared at module scope - ESM module records guarantee
 // the same Utils object is returned on every subsequent import.
 // No factory needed.
+
+/* eslint-disable superloom/utils-primitives -- This module implements the primitives and has no Lib.Utils in scope. */
+
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
