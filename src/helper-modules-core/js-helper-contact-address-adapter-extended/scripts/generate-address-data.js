@@ -8,6 +8,9 @@
 //
 // Re-run: npm run generate
 // Output: data/extended.address-data.json
+
+/* eslint-disable superloom/utils-primitives -- The standalone data generator has no Lib.Utils in scope. */
+
 import fs from 'node:fs';
 import path from 'node:path';
 

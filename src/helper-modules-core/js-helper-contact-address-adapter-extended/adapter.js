@@ -185,12 +185,12 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       }
 
       // Extract length bounds from patterns
-      const bounds = data.patterns.length > 0
+      const bounds = !Lib.Utils.isEmptyArray(data.patterns)
         ? extractLengthBounds(data.patterns)
         : { min_length: 0, max_length: 0 };
 
       // Compile the first pattern for the rule
-      const pattern = data.patterns.length > 0
+      const pattern = !Lib.Utils.isEmptyArray(data.patterns)
         ? compilePattern(data.patterns[0])
         : null;
 
