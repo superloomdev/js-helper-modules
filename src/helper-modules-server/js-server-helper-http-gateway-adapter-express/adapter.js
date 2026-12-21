@@ -107,6 +107,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     extractRequest: function (raw_request, rawContext, response_callback) {
 
+      // Use an empty request when the runtime supplies none.
       const req = raw_request || {};
 
       // Express already lowercases header keys
@@ -117,6 +118,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // Prefer pre-parsed req.cookies (cookie-parser); fall back to raw header
       let cookies;
 
+      // Read the parsed cookie map when available or parse the header here.
       if (req.cookies && Lib.Utils.isObject(req.cookies)) {
         cookies = req.cookies;
       } else {
@@ -131,6 +133,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
           return;
         }
 
+        // Read the response fields and supply defaults before writing them.
         const res = response_callback;
         const status_code = response.statusCode || 200;
         const headers_map = response.headers || {};
@@ -142,6 +145,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         // Apply response headers
         const header_keys = Object.keys(headers_map);
 
+        // Set every supplied header before sending the response body.
         for (let i = 0; i < header_keys.length; i++) {
           res.set(header_keys[i], headers_map[header_keys[i]]);
         }
@@ -225,6 +229,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     @return {null}
     *********************************************************************/
     getCountryCode: function (headers) { // eslint-disable-line no-unused-vars
+
+      // Return null because this adapter does not supply a viewer country.
       return null;
     }
 
@@ -259,6 +265,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // Parse each pair
       for (let i = 0; i < pairs.length; i++) {
 
+        // Find the separator between the cookie name and value.
         const pair = pairs[i].trim();
         const eq_idx = pair.indexOf('=');
 
@@ -278,12 +285,14 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       }
 
+      // Return the decoded cookies keyed by name.
       return result;
 
     }
 
   };///////////////////////////// Private Functions END ////////////////////////
 
+  // Return the adapter that reads requests and sends responses through Express.
   return Adapter;
 
 };///////////////////////////// createInterface END /////////////////////////////
