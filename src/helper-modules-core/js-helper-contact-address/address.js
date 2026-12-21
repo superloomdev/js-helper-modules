@@ -117,7 +117,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, adapter) {
       if (policy === 'required') {
 
         // Reject empty required fields
-        if (value === null || value === undefined || value === '') {
+        if (value === null || value === undefined || value === '') { // eslint-disable-line superloom/utils-primitives -- A field value can be a non-string, such as a coordinates object.
           return {
             success: false,
             error: ERRORS.CONTACT_ADDRESS_EMPTY
@@ -126,7 +126,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, adapter) {
       }
 
       // Optional fields: skip if empty
-      if (policy === 'optional' && (value === null || value === undefined || value === '')) {
+      if (policy === 'optional' && (value === null || value === undefined || value === '')) { // eslint-disable-line superloom/utils-primitives -- A field value can be a non-string, such as a coordinates object.
 
         // Return success for empty optional field
         return {
@@ -350,7 +350,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, adapter) {
       });
 
       // Report errors if any were found
-      if (errors.length > 0) {
+      if (!Lib.Utils.isEmptyArray(errors)) {
         return {
           success: false,
           errors: errors,
