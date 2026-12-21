@@ -358,7 +358,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     waitForBackgroundRoutines: async function (instance) {
 
-      while (instance['background_routines'].length > 0) {
+      while (instance['background_routines'].length > 0) { // eslint-disable-line superloom/utils-primitives -- the caller supplies the instance and its routine list is not type-checked here
 
         // slice() takes a stable snapshot to await while the live array
         // shrinks as each routine signals completion. allSettled rather
