@@ -66,6 +66,7 @@ export default function loader (shared_libs, config) {
     timers: {}
   };
 
+  // Return the built interface
   return createInterface(Lib, CONFIG, ERRORS, Validators, state);
 
 };/////////////////////////// Module-Loader END /////////////////////////////////
@@ -116,6 +117,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         options = key;
         key = 'default';
       }
+
+      // Default the key and options
       key = key || 'default';
       options = options || {};
 
@@ -131,6 +134,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       const tick_ms = options.tick_ms || 1000;
       const duration_ms = options.duration_ms;
 
+      // Build the timer record
       const timerRecord = {
         key: key,
         direction: direction,
@@ -178,6 +182,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     pause: function (key) {
 
+      // Default the key
       key = key || 'default';
 
       // Guard: timer does not exist
@@ -230,6 +235,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     resume: function (key) {
 
+      // Default the key
       key = key || 'default';
 
       // Guard: timer does not exist
@@ -265,6 +271,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       // Reschedule ticks and done
       _Timer.scheduleTicks(key);
+
+      // Schedule done for a countdown
       if (state.timers[key].direction === 'down') {
         _Timer.scheduleDone(key);
       }
@@ -288,6 +296,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     stop: function (key) {
 
+      // Default the key
       key = key || 'default';
 
       // Guard: timer does not exist
@@ -325,6 +334,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     reset: function (key) {
 
+      // Default the key
       key = key || 'default';
 
       // Guard: timer does not exist
@@ -350,6 +360,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       // Reschedule ticks and done
       _Timer.scheduleTicks(key);
+
+      // Schedule done for a countdown
       if (state.timers[key].direction === 'down') {
         _Timer.scheduleDone(key);
       }
@@ -374,6 +386,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Count and remove all timers
       let count = 0;
       const keys = Object.keys(state.timers);
+
+      // Stop each timer
       for (let i = 0; i < keys.length; i++) {
         _Timer.stopByKey(keys[i]);
         count += 1;
@@ -402,6 +416,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     getRemaining: function (key) {
 
+      // Default the key
       key = key || 'default';
 
       // Guard: timer does not exist
@@ -439,6 +454,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     getElapsed: function (key) {
 
+      // Default the key
       key = key || 'default';
 
       // Guard: timer does not exist
@@ -475,6 +491,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     getState: function (key) {
 
+      // Default the key
       key = key || 'default';
 
       // Guard: timer does not exist
@@ -523,6 +540,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         options = key;
         key = 'default';
       }
+
+      // Default the options
       options = options || {};
 
       // Initialize React state for the displayed value
@@ -536,7 +555,11 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         // Wrap onTick to update React state
         const userOnTick = options.onTick;
         options.onTick = function (v) {
+
+          // Update the displayed value
           setValue(v);
+
+          // Notify the caller after updating the displayed value
           if (userOnTick) {
             userOnTick(v);
           }
@@ -545,6 +568,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         // Wrap onDone to fire user callback
         const userOnDone = options.onDone;
         options.onDone = function () {
+
+          // Notify the caller when the countdown finishes
           if (userOnDone) {
             userOnDone();
           }
@@ -555,6 +580,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
         // Cleanup on unmount: stop the timer
         return function () {
+          // Stop the timer
           Timer.stop(key);
         };
 
@@ -564,24 +590,38 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       return {
         value: value,
         start: function (opts) {
+
+          // Start the bound timer using overrides or the hook options
           return Timer.start(key, opts || options);
         },
         pause: function () {
+
+          // Pause the bound timer and return its status
           return Timer.pause(key);
         },
         resume: function () {
+
+          // Resume the bound timer and return its status
           return Timer.resume(key);
         },
         stop: function () {
+
+          // Stop the bound timer and return its status
           return Timer.stop(key);
         },
         reset: function () {
+
+          // Reset the bound timer and return its status
           return Timer.reset(key);
         },
         getRemaining: function () {
+
+          // Return the bound timer's remaining time
           return Timer.getRemaining(key);
         },
         getElapsed: function () {
+
+          // Return the bound timer's elapsed time
           return Timer.getElapsed(key);
         }
       };
@@ -621,6 +661,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
   //////////////////////////Private Functions START//////////////////////////////
 
+  // Define the private internals
   const _Timer = {
 
     // ~~~~~~~~~~~~~~~~~~~~ Timer Math ~~~~~~~~~~~~~~~~~~~~
@@ -635,6 +676,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     computeElapsed: function (key) {
 
+      // Read the record and the clock
       const t = state.timers[key];
       const now = Lib.Utils.getUnixTimeInMilliSeconds();
 
@@ -658,6 +700,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     computeRemaining: function (key) {
 
+      // Read the record
       const t = state.timers[key];
 
       // Count-up timers have no remaining concept
@@ -683,6 +726,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     scheduleTicks: function (key) {
 
+      // Read the record
       const t = state.timers[key];
 
       // Guard: no onTick callback or no tick_ms
@@ -697,8 +741,12 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         const elapsed = _Timer.computeElapsed(key);
         let value;
 
+
+        // Compute the countdown value
         if (t.direction === 'down') {
           value = t.duration_ms - elapsed;
+
+          // Clamp at zero
           if (value < 0) {
             value = 0;
           }
@@ -720,6 +768,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     scheduleDone: function (key) {
 
+      // Read the record
       const t = state.timers[key];
 
       // Guard: no onDone callback
@@ -732,8 +781,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       // If already expired, fire immediately
       if (remaining <= 0) {
+        // Mark done and fire
         t.state = 'done';
         t.onDone();
+        // Return after the early fire
         return;
       }
 
@@ -756,8 +807,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     clearTickInterval: function (key) {
 
+      // Read the record
       const t = state.timers[key];
 
+      // Clear the tick interval
       if (t.tick_interval_id) {
         clearInterval(t.tick_interval_id);
         t.tick_interval_id = null;
@@ -771,10 +824,14 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     clearTimers: function (key) {
 
+      // Read the record
       const t = state.timers[key];
 
+      // Clear the tick interval
       _Timer.clearTickInterval(key);
 
+
+      // Clear the done timeout
       if (t.done_timeout_id) {
         clearTimeout(t.done_timeout_id);
         t.done_timeout_id = null;
@@ -788,6 +845,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     stopByKey: function (key) {
 
+      // Clear and remove a live timer
       if (state.timers[key]) {
         _Timer.clearTimers(key);
         delete state.timers[key];
@@ -798,6 +856,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
   };//////////////////////////Private Functions END//////////////////////////////
 
 
+  // Return the public interface
   return Timer;
 
 };/////////////////////////// createInterface END //////////////////////////////

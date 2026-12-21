@@ -13,6 +13,7 @@ loader (single-require rule).
 *********************************************************************/
 export default function loader (Lib, ERRORS) { // eslint-disable-line no-unused-vars
 
+  // Define the public validators
   const Validators = {
 
     /********************************************************************
@@ -47,6 +48,8 @@ export default function loader (Lib, ERRORS) { // eslint-disable-line no-unused-
 
       // tick_ms must be a positive number if provided
       if (options.tick_ms !== undefined) {
+
+        // Refuse a non-positive tick_ms
         if (!Lib.Utils.isNumber(options.tick_ms) || options.tick_ms <= 0) {
           throw new TypeError('helper-timer: tick_ms must be a positive number');
         }
