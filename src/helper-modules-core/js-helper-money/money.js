@@ -48,6 +48,7 @@ export default function loader (shared_libs, config) {
   // Validate config immediately so misconfiguration fails at startup
   Validators.validateConfig(CONFIG);
 
+  // Return the built module interface
   return createInterface(Lib, CONFIG, ERRORS, Validators);
 
 };///////////////////////////// Module-Loader END ///////////////////////////////
@@ -91,6 +92,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) {
         return false;
       }
 
+      // Normalize the code to lowercase
       const normalized = code.toLowerCase();
 
       // Length check
@@ -103,6 +105,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) {
         return false;
       }
 
+      // Return whether the code is a known currency
       return (normalized in CURRENCIES);
 
     },
@@ -152,10 +155,12 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) {
       // Normalize and verify the currency code is known
       const code = Validators.normalizeCurrencyCode(currency_code, CONFIG);
 
+      // Return null when the code is unknown
       if (Lib.Utils.isNull(code)) {
         return null;
       }
 
+      // Return the native symbol
       return CURRENCIES[code]['symbol']['native'];
 
     },
@@ -177,6 +182,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) {
       // Normalize and verify the currency code is known
       const code = Validators.normalizeCurrencyCode(currency_code, CONFIG);
 
+      // Return null when the code is unknown
       if (Lib.Utils.isNull(code)) {
         return null;
       }
@@ -191,6 +197,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) {
         return CURRENCIES[code]['symbol']['native'];
       }
 
+      // Return the standard symbol
       return CURRENCIES[code]['symbol']['standard'];
 
     },
@@ -208,10 +215,12 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) {
       // Normalize and verify the currency code is known
       const code = Validators.normalizeCurrencyCode(currency_code, CONFIG);
 
+      // Return null when the code is unknown
       if (Lib.Utils.isNull(code)) {
         return null;
       }
 
+      // Return the ISO alpha code
       return CURRENCIES[code]['iso_alpha'];
 
     },
@@ -229,10 +238,12 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) {
       // Normalize and verify the currency code is known
       const code = Validators.normalizeCurrencyCode(currency_code, CONFIG);
 
+      // Return null when the code is unknown
       if (Lib.Utils.isNull(code)) {
         return null;
       }
 
+      // Return the ISO numeric code
       return CURRENCIES[code]['iso_numeric'];
 
     },
@@ -250,10 +261,12 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) {
       // Normalize and verify the currency code is known
       const code = Validators.normalizeCurrencyCode(currency_code, CONFIG);
 
+      // Return null when the code is unknown
       if (Lib.Utils.isNull(code)) {
         return null;
       }
 
+      // Return the English name of the currency
       return CURRENCIES[code]['name_en'];
 
     },
@@ -272,10 +285,12 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) {
       // Normalize and verify the currency code is known
       const code = Validators.normalizeCurrencyCode(currency_code, CONFIG);
 
+      // Return null when the code is unknown
       if (Lib.Utils.isNull(code)) {
         return null;
       }
 
+      // Return the native minor symbol
       return CURRENCIES[code]['symbol_minor']['native'];
 
     },
@@ -299,6 +314,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) {
       // Normalize and verify the currency code is known
       const code = Validators.normalizeCurrencyCode(currency_code, CONFIG);
 
+      // Return null when the code is unknown
       if (Lib.Utils.isNull(code)) {
         return null;
       }
@@ -321,6 +337,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) {
         return native_minor;
       }
 
+      // Return the standard minor symbol
       return CURRENCIES[code]['symbol_minor']['standard'];
 
     },
@@ -338,10 +355,12 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) {
       // Normalize and verify the currency code is known
       const code = Validators.normalizeCurrencyCode(currency_code, CONFIG);
 
+      // Return null when the code is unknown
       if (Lib.Utils.isNull(code)) {
         return null;
       }
 
+      // Return the decimal places of the currency
       return CURRENCIES[code]['decimals'];
 
     },
@@ -361,10 +380,12 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) {
       // Normalize and verify the currency code is known
       const code = Validators.normalizeCurrencyCode(currency_code, CONFIG);
 
+      // Return null when the code is unknown
       if (Lib.Utils.isNull(code)) {
         return null;
       }
 
+      // Return the minimum transactional unit
       return CURRENCIES[code]['min_transactional_unit'];
 
     },
@@ -383,6 +404,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) {
       // Normalize and verify the currency code is known
       const code = Validators.normalizeCurrencyCode(currency_code, CONFIG);
 
+      // Return null when the code is unknown
       if (Lib.Utils.isNull(code)) {
         return null;
       }
@@ -390,10 +412,12 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) {
       // Check if this currency defines denominations
       const currency = CURRENCIES[code];
 
+      // Return null when the currency defines no denominations
       if (!('denominations' in currency)) {
         return null;
       }
 
+      // Return the denominations
       return currency['denominations'];
 
     },
@@ -422,6 +446,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) {
       const currency_decimals = CURRENCIES[code]['decimals'];
       const resolved = Lib.Utils.fallback(decimals, currency_decimals);
 
+      // Check the resolved decimals override
       Validators.assertOptionalInteger(resolved, 'decimals', 'roundAmount');
 
       // Round and return
@@ -452,6 +477,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) {
       const currency_decimals = CURRENCIES[code]['decimals'];
       const resolved = Lib.Utils.fallback(decimals, currency_decimals);
 
+      // Check the resolved decimals override
       Validators.assertOptionalInteger(resolved, 'decimals', 'formatAmount');
 
       // Pad with trailing zeros unless no_pad is true and result is whole
@@ -459,6 +485,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) {
         return rounded.toFixed(resolved);
       }
 
+      // Return the amount without padding
       return rounded.toString();
 
     },
@@ -488,6 +515,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) {
       const currency_decimals = CURRENCIES[code]['decimals'];
       const resolved_decimals = Lib.Utils.fallback(decimals, currency_decimals);
 
+      // Check the resolved decimals override
       Validators.assertOptionalInteger(resolved_decimals, 'decimals', 'getTransactionalAmount');
 
       // Convert to integer representation for float-safe arithmetic
@@ -502,8 +530,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) {
       const min_unit = CURRENCIES[code]['min_transactional_unit'];
       const integer_min_unit = _Money.toIntegerAmount(min_unit, code, resolved_decimals);
 
+      // Round the integer amount to the nearest unit
       const rounded = Math.round(integer_amount / integer_min_unit) * integer_min_unit;
 
+      // Return the rounded amount in large currency
       return _Money.fromIntegerAmount(rounded, code, resolved_decimals);
 
     },
@@ -529,11 +559,13 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) {
       const currency_decimals = CURRENCIES[code]['decimals'];
       const resolved = Lib.Utils.fallback(decimals, currency_decimals);
 
+      // Check the resolved decimals override
       Validators.assertOptionalInteger(resolved, 'decimals', 'toFractionalUnits');
 
       // Round to min transactional unit first, then convert to integer
       const rounded = Money.getTransactionalAmount(amount, currency_code, resolved, true);
 
+      // Return the amount in fractional units
       return _Money.toIntegerAmount(rounded, code, resolved);
 
     },
@@ -558,6 +590,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) {
       const currency_decimals = CURRENCIES[code]['decimals'];
       const resolved = Lib.Utils.fallback(decimals, currency_decimals);
 
+      // Check the resolved decimals override
       Validators.assertOptionalInteger(resolved, 'decimals', 'fromFractionalUnits');
 
       // Convert integer units back to large currency
@@ -584,6 +617,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) {
       // Validate currency code and optional decimals override
       const code = Validators.assertCurrencyCode(currency_code, 'sum', CONFIG);
 
+      // Check the decimals override
       Validators.assertOptionalInteger(decimals, 'decimals', 'sum');
 
       // Resolve decimal places (caller override or currency default)
@@ -592,7 +626,9 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) {
 
       // Sum in integer space to avoid floating-point errors
       const total = amounts.reduce(function (sum, current) {
+        // Check the item is a number
         Validators.assertNumber(current, 'amount item', 'sum');
+        // Return the running total in integer units
         return sum + _Money.toIntegerAmount(current, code, resolved);
       }, 0);
 
@@ -618,17 +654,20 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) {
       // Validate currency code and optional decimals override
       const code = Validators.assertCurrencyCode(currency_code, 'calculateTotalFromDenominations', CONFIG);
 
+      // Check the decimals override
       Validators.assertOptionalInteger(decimals, 'decimals', 'calculateTotalFromDenominations');
 
       // Resolve decimal places (caller override or currency default)
       const currency_decimals = CURRENCIES[code]['decimals'];
       const resolved = Lib.Utils.fallback(decimals, currency_decimals);
 
+      // Start the running total at zero
       let total = 0;
 
       // Calculate majors (in large currency units)
       if (!Lib.Utils.isNullOrUndefined(majors)) {
         majors.forEach(function (major) {
+          // Check the major denomination entry
           Validators.assertNumber(major['value'], 'major.value', 'calculateTotalFromDenominations');
           Validators.assertNumber(major['count'], 'major.count', 'calculateTotalFromDenominations');
           total = Money.sum([
@@ -641,6 +680,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) {
       // Calculate minors (values are in fractional units, e.g., paise/cents)
       if (!Lib.Utils.isNullOrUndefined(minors)) {
         minors.forEach(function (minor) {
+          // Check the minor denomination entry
           Validators.assertNumber(minor['value'], 'minor.value', 'calculateTotalFromDenominations');
           Validators.assertNumber(minor['count'], 'minor.count', 'calculateTotalFromDenominations');
           // Convert fractional units to large currency: divide by 10^decimals
@@ -657,6 +697,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) {
         return Money.getTransactionalAmount(total, currency_code, resolved, true);
       }
 
+      // Return the accumulated total
       return total;
 
     }
@@ -703,6 +744,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) {
       // Divide by 10^decimals and round to avoid floating-point drift
       const float_amount = integer_amount / Number(`1e${decimals}`);
 
+      // Return the amount in large currency
       return Lib.Utils.round(float_amount, decimals);
 
     }

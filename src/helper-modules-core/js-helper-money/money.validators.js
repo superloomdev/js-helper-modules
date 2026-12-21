@@ -141,6 +141,7 @@ const Validators = {
       );
     }
 
+    // Return the normalized code
     return normalized;
 
   },
@@ -157,12 +158,14 @@ const Validators = {
   *********************************************************************/
   assertNumber: function (value, field, fn_name) {
 
+    // Require the value to be present
     if (Lib.Utils.isNullOrUndefined(value)) {
       throw new TypeError(
         '[helper-money] ' + fn_name + ': ' + field + ' is required'
       );
     }
 
+    // Require the value to be a finite number
     if (!Lib.Utils.isNumber(value) || !Number.isFinite(value)) {
       throw new TypeError(
         '[helper-money] ' + fn_name + ': ' + field + ' must be a finite number'
@@ -224,6 +227,7 @@ const Validators = {
       return [ERRORS.CURRENCY_CODE_TYPE];
     }
 
+    // Collect the format errors
     const errors = [];
 
     // Length check
@@ -241,6 +245,7 @@ const Validators = {
       errors.push(ERRORS.CURRENCY_CODE_UNKNOWN);
     }
 
+    // Return the errors, or false when there are none
     return !Lib.Utils.isEmptyArray(errors) ? errors : false;
 
   },
@@ -275,10 +280,12 @@ const Validators = {
     // Normalize and check membership
     const normalized = code.toLowerCase();
 
+    // Return null when the code is unknown
     if (!(normalized in CURRENCIES)) {
       return null;
     }
 
+    // Return the normalized code
     return normalized;
 
   },
@@ -311,6 +318,7 @@ const Validators = {
       return null;
     }
 
+    // Return the cleaned code
     return cleaned;
 
   }
