@@ -67,6 +67,8 @@ export default function loader (shared_libs, config) {
     throw new TypeError('helper-device: shared_libs.Platform is required (the react-native Platform module)');
   }
 
+
+  // Require the Dimensions injection
   if (Lib.Utils.isNullOrUndefined(Lib.Dimensions)) {
     throw new TypeError('helper-device: shared_libs.Dimensions is required (the react-native Dimensions module)');
   }
@@ -82,6 +84,7 @@ export default function loader (shared_libs, config) {
   _wireDimensions(Lib, CONFIG, state);
   _wireAppState(Lib, state);
 
+  // Return the built interface
   return createInterface(Lib, CONFIG, ERRORS, Validators, state);
 
 };///////////////////////////// Module-Loader END ///////////////////////////////
@@ -150,12 +153,14 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (dimError) {
 
+        // Log the dimensions failure
         if (Lib.Debug) {
           Lib.Debug.debug('helper-device getViewport failed', {
             message: dimError.message
           });
         }
 
+        // Return the unavailable result
         return {
           success: false,
           width: null,
@@ -180,6 +185,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       // Validate callback
       const callbackError = Validators.validateCallback(callback);
+
+      // Reject on a bad callback
       if (callbackError) {
 
         return {
@@ -198,6 +205,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         success: true,
         unsubscribe: function () {
 
+          // Remove this callback
           _removeSubscription(state.viewportSubscriptions, callback);
 
         },
@@ -228,6 +236,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       }
 
+      // Fetch the network state
       try {
 
         const netState = await Lib.NetInfo.fetch();
@@ -241,12 +250,14 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (netError) {
 
+        // Log the fetch failure
         if (Lib.Debug) {
           Lib.Debug.debug('helper-device getNetworkState failed', {
             message: netError.message
           });
         }
 
+        // Return the unavailable result
         return {
           success: false,
           isConnected: null,
@@ -274,6 +285,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       // Validate callback
       const callbackError = Validators.validateCallback(callback);
+
+      // Reject on a bad callback
       if (callbackError) {
 
         return {
@@ -303,6 +316,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         success: true,
         unsubscribe: function () {
 
+          // Remove this callback
           _removeSubscription(state.appStateSubscriptions, callback);
 
         },
@@ -335,6 +349,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       }
 
+      // Read the insets
       try {
 
         const insets = Lib.SafeArea.getSafeAreaInsetsForView();
@@ -350,12 +365,14 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (safeAreaError) {
 
+        // Log the insets failure
         if (Lib.Debug) {
           Lib.Debug.debug('helper-device getSafeAreaInsets failed', {
             message: safeAreaError.message
           });
         }
 
+        // Return the unavailable result
         return {
           success: false,
           top: null,
@@ -371,6 +388,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
   };///////////////////////////Public Functions END//////////////////////////////
 
+  // Return the public interface
   return Device;
 
 };/////////////////////////// createInterface END //////////////////////////////
@@ -388,8 +406,10 @@ Remove a callback from a subscription array.
 *********************************************************************/
 const _removeSubscription = function (list, callback) {
 
+  // Find the callback index
   const index = list.indexOf(callback);
 
+  // Remove it when present
   if (index !== -1) {
     list.splice(index, 1);
   }
@@ -417,12 +437,14 @@ const _wireDimensions = function (Lib, CONFIG, state) {
       // Debounce if configured
       if (CONFIG.VIEWPORT_DEBOUNCE_MS > 0) {
 
+        // Cancel a pending notification
         if (state.viewportDebounceTimer !== null) {
           clearTimeout(state.viewportDebounceTimer);
         }
 
         state.viewportDebounceTimer = setTimeout(function () {
 
+          // Publish the latest viewport after the debounce settles
           _notifyViewportSubscribers(state, Lib, dims);
           state.viewportDebounceTimer = null;
 
@@ -457,6 +479,7 @@ const _wireAppState = function (Lib, state) {
 
     Lib.AppState.addEventListener('change', function (nextAppState) {
 
+      // Notify the app-state subscribers
       _notifyAppStateSubscribers(state, Lib, nextAppState);
 
     });
@@ -483,6 +506,7 @@ const _notifyViewportSubscribers = function (state, Lib, dims) {
   // Notify each subscriber
   for (let i = 0; i < state.viewportSubscriptions.length; i++) {
 
+    // Isolate a viewport subscriber failure from the remaining subscribers
     try {
 
       state.viewportSubscriptions[i]({
@@ -492,6 +516,7 @@ const _notifyViewportSubscribers = function (state, Lib, dims) {
 
     } catch (cbError) {
 
+      // Log the callback failure
       if (Lib.Debug) {
         Lib.Debug.debug('helper-device viewport callback threw', {
           message: cbError.message
@@ -519,12 +544,14 @@ const _notifyAppStateSubscribers = function (state, Lib, nextAppState) {
   // Notify each subscriber
   for (let i = 0; i < state.appStateSubscriptions.length; i++) {
 
+    // Isolate an app-state subscriber failure from the remaining subscribers
     try {
 
       state.appStateSubscriptions[i](nextAppState);
 
     } catch (cbError) {
 
+      // Log the callback failure
       if (Lib.Debug) {
         Lib.Debug.debug('helper-device appState callback threw', {
           message: cbError.message

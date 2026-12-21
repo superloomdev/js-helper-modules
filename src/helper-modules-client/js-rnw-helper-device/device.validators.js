@@ -4,6 +4,7 @@
 // Never self-requires the error catalog or data files.
 export default function (Lib, ERRORS) {
 
+  // Define the public validators
   const Validators = {
 
     /********************************************************************
@@ -17,6 +18,7 @@ export default function (Lib, ERRORS) {
 
       // VIEWPORT_DEBOUNCE_MS must be a non-negative number if provided
       if (!Lib.Utils.isNullOrUndefined(CONFIG.VIEWPORT_DEBOUNCE_MS)) {
+        // Require a nonnegative numeric debounce in milliseconds
         if (!Lib.Utils.isNumber(CONFIG.VIEWPORT_DEBOUNCE_MS) || CONFIG.VIEWPORT_DEBOUNCE_MS < 0) {
           throw new TypeError('helper-device: VIEWPORT_DEBOUNCE_MS must be a non-negative number');
         }
@@ -35,16 +37,19 @@ export default function (Lib, ERRORS) {
     *********************************************************************/
     validateCallback: function (callback) {
 
+      // Reject a non-function
       if (!Lib.Utils.isFunction(callback)) {
         return ERRORS.INVALID_CALLBACK;
       }
 
+      // Accept a callable subscriber
       return null;
 
     }
 
   };
 
+  // Return the validators
   return Validators;
 
 };
