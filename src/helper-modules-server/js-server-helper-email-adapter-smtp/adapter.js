@@ -93,13 +93,16 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     send: async function (instance, message) {
 
+      // Start timing validation and the transport attempt.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Prepare and send the message, translating any transport failure.
       try {
 
         // Validate attachment sizes before sending (fail fast)
         const attachment_error = _Adapter.validateAttachmentSizes(message);
 
+        // Stop before opening the transport if attachments exceed a limit.
         if (attachment_error) {
           Lib.Debug.performanceAuditLog('End', 'EmailAdapterSmtp send', start_ms);
 
@@ -121,6 +124,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         // Send the email through Nodemailer
         const info = await transporter.sendMail(mail_options);
 
+        // Record elapsed time before returning the delivery result.
         Lib.Debug.performanceAuditLog('End', 'EmailAdapterSmtp send', start_ms);
 
         // Return success envelope with provider response
@@ -134,12 +138,14 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       } catch (error) {
 
+        // Log the transport failure and fall back to the adapter's send error.
         Lib.Debug.debug('EmailAdapterSmtp send failed', {
           type: ERRORS.EMAIL_ADAPTER_SMTP_SEND_FAILED.type,
           message: error.message,
           stack: error.stack
         });
 
+        // Record elapsed time for the failed attempt as well.
         Lib.Debug.performanceAuditLog('End', 'EmailAdapterSmtp send', start_ms);
 
         // Return error envelope
@@ -191,6 +197,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         secure: CONFIG.SMTP_SECURE
       };
 
+      // Supply SMTP credentials only when a user is configured.
       if (!Lib.Utils.isNullOrUndefined(CONFIG.SMTP_USER) && !Lib.Utils.isEmptyString(CONFIG.SMTP_USER)) {
         transport_config.auth = {
           user: CONFIG.SMTP_USER,
@@ -235,10 +242,12 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         mail_options.to = message.to.join(', ');
       }
 
+      // Include copy recipients only when the message supplies them.
       if (!Lib.Utils.isEmptyArray(message.cc)) {
         mail_options.cc = message.cc.join(', ');
       }
 
+      // Include blind-copy recipients only when the message supplies them.
       if (!Lib.Utils.isEmptyArray(message.bcc)) {
         mail_options.bcc = message.bcc.join(', ');
       }
@@ -248,6 +257,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         mail_options.text = message.text;
       }
 
+      // Include the HTML body when supplied, independently of plain text.
       if (!Lib.Utils.isNullOrUndefined(message.html)) {
         mail_options.html = message.html;
       }
@@ -279,12 +289,14 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         return null;
       }
 
+      // Set up byte-based comparisons with the configured size limits.
       const MB_IN_BYTES = 1024 * 1024;
       let total_size = 0;
 
       // Check each attachment against the per-file limit and accumulate total
       for (let i = 0; i < message.attachments.length; i++) {
 
+        // Measure this attachment before comparing it with the per-file limit.
         const size_bytes = _Adapter.calculateAttachmentSize(message.attachments[i]);
 
         // Return error if this attachment exceeds the per-file limit
@@ -292,12 +304,14 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
           return ERRORS.EMAIL_ADAPTER_SMTP_ATTACHMENT_TOO_LARGE;
         }
 
+        // Count the accepted attachment toward the message-wide limit.
         total_size += size_bytes;
 
       }
 
       // Check total attachment size against the total limit
       if (CONFIG.SMTP_MAX_TOTAL_ATTACHMENT_SIZE_MB > 0) {
+        // Reject attachments that fit individually but exceed the combined limit.
         if (total_size > CONFIG.SMTP_MAX_TOTAL_ATTACHMENT_SIZE_MB * MB_IN_BYTES) {
           return ERRORS.EMAIL_ADAPTER_SMTP_ATTACHMENT_TOO_LARGE;
         }
@@ -328,6 +342,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
   };///////////////////////////// Private Functions END ////////////////////////
 
+  // Return the transport adapter bound to its validated configuration.
   return Adapter;
 
 };/////////////////////////// createInterface END //////////////////////////////

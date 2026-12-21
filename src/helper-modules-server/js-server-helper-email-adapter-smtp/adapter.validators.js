@@ -28,6 +28,7 @@ export default function loader (Lib, errors) {
 
 function Validators (Lib, errors) { // eslint-disable-line no-unused-vars
 
+  // Return the validation methods bound to the shared utilities.
   return {
 
     /********************************************************************
@@ -55,12 +56,15 @@ function Validators (Lib, errors) { // eslint-disable-line no-unused-vars
 
       // SMTP_USER and SMTP_PASS are optional but must be strings if provided
       if (!Lib.Utils.isNullOrUndefined(config.SMTP_USER)) {
+        // Reject a supplied user name that is not a string.
         if (!Lib.Utils.isString(config.SMTP_USER)) {
           throw new TypeError('[helper-email-adapter-smtp] SMTP_USER must be a string if provided');
         }
       }
 
+      // Allow the SMTP password to be omitted.
       if (!Lib.Utils.isNullOrUndefined(config.SMTP_PASS)) {
+        // Require a string when an SMTP password is supplied.
         if (!Lib.Utils.isString(config.SMTP_PASS)) {
           throw new TypeError('[helper-email-adapter-smtp] SMTP_PASS must be a string if provided');
         }
@@ -71,6 +75,7 @@ function Validators (Lib, errors) { // eslint-disable-line no-unused-vars
       const has_dkim_selector = !Lib.Utils.isNullOrUndefined(config.SMTP_DKIM_SELECTOR);
       const has_dkim_key = !Lib.Utils.isNullOrUndefined(config.SMTP_DKIM_PRIVATE_KEY);
 
+      // Validate the full signing configuration if any of it is supplied.
       if (has_dkim_domain || has_dkim_selector || has_dkim_key) {
 
         // All three must be provided if any one is
@@ -83,10 +88,12 @@ function Validators (Lib, errors) { // eslint-disable-line no-unused-vars
           throw new TypeError('[helper-email-adapter-smtp] SMTP_DKIM_DOMAIN must be a non-empty string');
         }
 
+        // Require a nonempty selector for the signing key.
         if (!Lib.Utils.isString(config.SMTP_DKIM_SELECTOR) || Lib.Utils.isEmptyString(config.SMTP_DKIM_SELECTOR)) {
           throw new TypeError('[helper-email-adapter-smtp] SMTP_DKIM_SELECTOR must be a non-empty string');
         }
 
+        // Require the private key used to sign outgoing messages.
         if (!Lib.Utils.isString(config.SMTP_DKIM_PRIVATE_KEY) || Lib.Utils.isEmptyString(config.SMTP_DKIM_PRIVATE_KEY)) {
           throw new TypeError('[helper-email-adapter-smtp] SMTP_DKIM_PRIVATE_KEY must be a non-empty string');
         }
@@ -98,6 +105,7 @@ function Validators (Lib, errors) { // eslint-disable-line no-unused-vars
         throw new TypeError('[helper-email-adapter-smtp] SMTP_MAX_ATTACHMENT_SIZE_MB must be a non-negative number');
       }
 
+      // Allow zero to disable the combined attachment limit; reject negatives.
       if (!Lib.Utils.isNumber(config.SMTP_MAX_TOTAL_ATTACHMENT_SIZE_MB) || config.SMTP_MAX_TOTAL_ATTACHMENT_SIZE_MB < 0) {
         throw new TypeError('[helper-email-adapter-smtp] SMTP_MAX_TOTAL_ATTACHMENT_SIZE_MB must be a non-negative number');
       }
