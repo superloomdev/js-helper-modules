@@ -72,6 +72,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       // @ presence check
       const atIndex = email.indexOf('@');
+
+      // Reject the address when the at sign is missing
       if (atIndex === -1) {
         return {
           valid: false,
@@ -164,8 +166,11 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       // Gmail folding
       if (domain === 'gmail.com' || domain === 'googlemail.com') {
+        // Fold the local part
         let folded = local.replace(/\./g, '');
         const plusIdx = folded.indexOf('+');
+
+        // Remove the plus tag when one is present
         if (plusIdx !== -1) {
           folded = folded.slice(0, plusIdx);
         }
