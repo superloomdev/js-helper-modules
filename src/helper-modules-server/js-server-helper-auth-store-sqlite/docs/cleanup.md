@@ -53,7 +53,7 @@ exports.handler = async function () {
 };
 ```
 
-For the great majority of SQLite deployments (single-node servers, desktop apps, edge runtimes), the persistent-server pattern is the natural fit. Cross-link: the Auth parent's [`docs/runtime.md`](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-auth/docs/runtime.md) documents the per-runtime construction of `instance` in more detail. The cleanup call site itself does not differ between runtimes.
+For the great majority of SQLite deployments (single-node servers, desktop apps, edge runtimes), the persistent-server pattern is the natural fit. Cross-link: the Auth parent's [`docs/runtime.md`](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-auth/docs/runtime.md) documents the per-runtime construction of `instance` in more detail. The cleanup call site itself does not differ between runtimes.
 
 ## Recommended Cadence
 

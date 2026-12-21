@@ -50,7 +50,7 @@ exports.handler = async function () {
 };
 ```
 
-Cross-link: the Auth parent's [`docs/runtime.md`](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-auth/docs/runtime.md) documents the per-runtime construction of `instance` in more detail. The cleanup call site itself does not differ.
+Cross-link: the Auth parent's [`docs/runtime.md`](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-auth/docs/runtime.md) documents the per-runtime construction of `instance` in more detail. The cleanup call site itself does not differ.
 
 **`pg_cron` (database-side scheduling):** PostgreSQL offers the `pg_cron` extension on many managed Postgres services. It is a valid alternative when an operator prefers to keep cleanup inside the database. The DELETE statement that `pg_cron` runs must match the one the adapter issues, namely `DELETE FROM "<table_name>" WHERE "expires_at" < EXTRACT(EPOCH FROM NOW())`. Note that this bypasses the adapter's `instance.time_ms` timing instrumentation, so cleanup events do not show up in `Lib.Debug` logs.
 

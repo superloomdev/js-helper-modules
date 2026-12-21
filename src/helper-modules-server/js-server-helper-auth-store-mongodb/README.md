@@ -3,32 +3,32 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
 [![Node.js 24+](https://img.shields.io/badge/Node.js-24%2B-brightgreen.svg)](https://nodejs.org) 
 
-A MongoDB-backed implementation of the [helper-auth](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-auth) module's storage contract. Call it with a `Lib` container and config to get a ready-to-use store object, then pass that as `Store` to the Auth parent. Part of [Superloom](https://superloom.dev).
+A MongoDB-backed implementation of the [helper-auth](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-auth) module's storage contract. Call it with a `Lib` container and config to get a ready-to-use store object, then pass that as `Store` to the Auth parent. Part of [Superloom](https://superloom.dev).
 
 ## What This Is
 
 A thin layer between the Auth parent module and a MongoDB sessions collection. The adapter implements the store contract that the Auth parent calls at runtime, so the session-record shape coming out of the store matches every sibling adapter's regardless of which backend is active.
 
-The adapter cannot stand alone. It is always loaded together with the Auth parent and the underlying [`js-server-helper-nosql-mongodb`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-nosql-mongodb) driver helper, and inherits whatever the driver helper provides (connection pooling, request-level timing, error envelopes, safety nets against empty filters).
+The adapter cannot stand alone. It is always loaded together with the Auth parent and the underlying [`js-server-helper-nosql-mongodb`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-nosql-mongodb) driver helper, and inherits whatever the driver helper provides (connection pooling, request-level timing, error envelopes, safety nets against empty filters).
 
 ## Why Use This Module
 
-- **Library updates won't break your code.** When the underlying [`mongodb` (native driver)](https://www.mongodb.com/docs/drivers/node/current/) ships a breaking change, only this adapter and the [`nosql-mongodb`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-nosql-mongodb) driver helper need updating. Your application code and the Auth-module call sites stay exactly as they are.
+- **Library updates won't break your code.** When the underlying [`mongodb` (native driver)](https://www.mongodb.com/docs/drivers/node/current/) ships a breaking change, only this adapter and the [`nosql-mongodb`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-nosql-mongodb) driver helper need updating. Your application code and the Auth-module call sites stay exactly as they are.
 
 - **Pre-tested at every release.** A full store-contract suite plus a full Auth-lifecycle integration suite run against a real MongoDB instance in CI on every push. Your project trusts the adapter instead of re-verifying session plumbing on each release.
 
 - **Designed for human review.** The adapter is laid out as clearly-marked visual sections (section banners, short functions, scoped comments) so a reviewer can read it top to bottom and follow each store-contract method without ever getting lost in dense logic. Open `store.js` to see the structure.
 
-- **Single-read session lookups.** Every session is retrieved in one index lookup. There is no separate hash compare step and no timing variance between a correct and a wrong secret. The document shape, the operator-provisioned indexes, and the cleanup options live in [`docs/schema.md`](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-auth-store-mongodb/docs/schema.md) and [`docs/cleanup.md`](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-auth-store-mongodb/docs/cleanup.md).
+- **Single-read session lookups.** Every session is retrieved in one index lookup. There is no separate hash compare step and no timing variance between a correct and a wrong secret. The document shape, the operator-provisioned indexes, and the cleanup options live in [`docs/schema.md`](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-auth-store-mongodb/docs/schema.md) and [`docs/cleanup.md`](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-auth-store-mongodb/docs/cleanup.md).
 
 ## Hot-Swappable with Other Backends
 
 This adapter is part of the `auth-store-*` family. Every sibling implements the same store contract. Swap by changing one config value; the rest of your code keeps working.
 
-- [`helper-auth-store-sqlite`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-auth-store-sqlite) - SQLite (embedded, in-process)
-- [`helper-auth-store-postgres`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-auth-store-postgres) - PostgreSQL
-- [`helper-auth-store-mysql`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-auth-store-mysql) - MySQL or MariaDB
-- [`helper-auth-store-dynamodb`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-auth-store-dynamodb) - AWS DynamoDB
+- [`helper-auth-store-sqlite`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-auth-store-sqlite) - SQLite (embedded, in-process)
+- [`helper-auth-store-postgres`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-auth-store-postgres) - PostgreSQL
+- [`helper-auth-store-mysql`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-auth-store-mysql) - MySQL or MariaDB
+- [`helper-auth-store-dynamodb`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-auth-store-dynamodb) - AWS DynamoDB
 
 ## Aligned with Superloom Philosophy
 
@@ -38,16 +38,16 @@ If you are not yet using Superloom, the principles are documented at [superloom.
 
 ## Extended Documentation
 
-- [API reference](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-auth-store-mongodb/docs/api.md). The store contract this adapter implements and the adapter factory protocol
-- [Configuration](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-auth-store-mongodb/docs/configuration.md). Config keys, peer dependencies, environment variables, testing tier
-- [Schema](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-auth-store-mongodb/docs/schema.md). Document shape, `_id` composition, the `prefix` field, operator-provisioned indexes, BSON type mapping
-- [Cleanup](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-auth-store-mongodb/docs/cleanup.md). MongoDB does not run native TTL on integer timestamps; scheduled cleanup is the default path. A Date-field + TTL-index alternative is also documented
-- [Auth parent module](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-auth). The data model, error catalog, and Auth-side configuration this adapter plugs into
+- [API reference](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-auth-store-mongodb/docs/api.md). The store contract this adapter implements and the adapter factory protocol
+- [Configuration](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-auth-store-mongodb/docs/configuration.md). Config keys, peer dependencies, environment variables, testing tier
+- [Schema](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-auth-store-mongodb/docs/schema.md). Document shape, `_id` composition, the `prefix` field, operator-provisioned indexes, BSON type mapping
+- [Cleanup](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-auth-store-mongodb/docs/cleanup.md). MongoDB does not run native TTL on integer timestamps; scheduled cleanup is the default path. A Date-field + TTL-index alternative is also documented
+- [Auth parent module](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-auth). The data model, error catalog, and Auth-side configuration this adapter plugs into
 - [Superloom](https://superloom.dev). The framework
 
 ## Adding to Your Project
 
-This adapter is installed alongside the Auth parent module and the `nosql-mongodb` driver helper as peer dependencies through the standard Superloom loader. The canonical install command for the parent + adapter + driver triple lives in the Auth parent's [Adding to Your Project](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-auth#adding-to-your-project) section; substitute `auth-store-mongodb` for the adapter name and add `js-server-helper-nosql-mongodb` to the install list.
+This adapter is installed alongside the Auth parent module and the `nosql-mongodb` driver helper as peer dependencies through the standard Superloom loader. The canonical install command for the parent + adapter + driver triple lives in the Auth parent's [Adding to Your Project](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-auth#adding-to-your-project) section; substitute `auth-store-mongodb` for the adapter name and add `js-server-helper-nosql-mongodb` to the install list.
 
 Do not vendor the source or use it as a local file dependency. The published package is the supported integration path.
 
@@ -65,7 +65,7 @@ It receives Utils, Debug, and MongoDB through the `Lib` container injected by th
 |---|---|---|
 | Contract + Integration | MongoDB in Docker | [![Test](https://github.com/superloomdev/js-helper-modules/actions/workflows/ci-publish-helper-modules.yml/badge.svg?branch=main)](https://github.com/superloomdev/js-helper-modules/actions/workflows/ci-publish-helper-modules.yml) |
 
-Test runtime details (Docker lifecycle, environment variables, contract suite coverage) live in [Configuration - Testing Tier](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-auth-store-mongodb/docs/configuration.md#testing-tier).
+Test runtime details (Docker lifecycle, environment variables, contract suite coverage) live in [Configuration - Testing Tier](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-auth-store-mongodb/docs/configuration.md#testing-tier).
 
 ## License
 

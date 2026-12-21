@@ -9,26 +9,26 @@ Postgres store adapter for helper-auth. Implements the 8-method session store co
 
 A thin layer between the Auth parent module and a PostgreSQL session table. The adapter implements the store contract that the Auth parent calls at runtime, so the session-record shape coming out of the store matches every sibling adapter's regardless of which backend is active.
 
-The adapter cannot stand alone. It is always loaded together with the Auth parent and the underlying [`js-server-helper-sql-postgres`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-sql-postgres) driver helper, and inherits whatever the driver helper provides (connection pooling, request-level timing, error envelopes, SSL configuration).
+The adapter cannot stand alone. It is always loaded together with the Auth parent and the underlying [`js-server-helper-sql-postgres`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-sql-postgres) driver helper, and inherits whatever the driver helper provides (connection pooling, request-level timing, error envelopes, SSL configuration).
 
 ## Why Use This Module
 
-- **Library updates won't break your code.** When the underlying [`pg` (node-postgres)](https://node-postgres.com/) driver ships a breaking change, only this adapter and the [`sql-postgres`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-sql-postgres) driver helper need updating. Your application code and the Auth-module call sites stay exactly as they are.
+- **Library updates won't break your code.** When the underlying [`pg` (node-postgres)](https://node-postgres.com/) driver ships a breaking change, only this adapter and the [`sql-postgres`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-sql-postgres) driver helper need updating. Your application code and the Auth-module call sites stay exactly as they are.
 
 - **Pre-tested at every release.** A full store-contract suite plus a full Auth-lifecycle integration suite run against a real PostgreSQL 17 instance in CI on every push. Your project trusts the adapter instead of re-verifying session plumbing on each release.
 
 - **Designed for human review.** The adapter is laid out as clearly-marked visual sections (section banners, short functions, scoped comments) so a reviewer can read it top to bottom and follow each store-contract method without ever getting lost in dense logic. Open `store.js` to see the structure.
 
-- **Schema and cleanup built in.** A single `setupNewStore(instance)` call creates the sessions table and its `expires_at` index idempotently. A single `cleanupExpiredSessions(instance)` call sweeps expired rows on demand. Application code never writes DDL or maintenance SQL. The schema, the index strategy, and the recommended cleanup cadence live in [`docs/schema.md`](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-auth-store-postgres/docs/schema.md) and [`docs/cleanup.md`](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-auth-store-postgres/docs/cleanup.md).
+- **Schema and cleanup built in.** A single `setupNewStore(instance)` call creates the sessions table and its `expires_at` index idempotently. A single `cleanupExpiredSessions(instance)` call sweeps expired rows on demand. Application code never writes DDL or maintenance SQL. The schema, the index strategy, and the recommended cleanup cadence live in [`docs/schema.md`](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-auth-store-postgres/docs/schema.md) and [`docs/cleanup.md`](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-auth-store-postgres/docs/cleanup.md).
 
 ## Hot-Swappable with Other Backends
 
 This adapter is part of the `auth-store-*` family. Every sibling implements the same store contract. Swap by changing one config value; the rest of your code keeps working.
 
-- [`helper-auth-store-sqlite`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-auth-store-sqlite) - SQLite (embedded, in-process)
-- [`helper-auth-store-mysql`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-auth-store-mysql) - MySQL or MariaDB
-- [`helper-auth-store-mongodb`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-auth-store-mongodb) - MongoDB
-- [`helper-auth-store-dynamodb`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-auth-store-dynamodb) - AWS DynamoDB
+- [`helper-auth-store-sqlite`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-auth-store-sqlite) - SQLite (embedded, in-process)
+- [`helper-auth-store-mysql`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-auth-store-mysql) - MySQL or MariaDB
+- [`helper-auth-store-mongodb`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-auth-store-mongodb) - MongoDB
+- [`helper-auth-store-dynamodb`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-auth-store-dynamodb) - AWS DynamoDB
 
 ## Aligned with Superloom Philosophy
 
@@ -38,16 +38,16 @@ If you are not yet using Superloom, the principles are documented at [superloom.
 
 ## Extended Documentation
 
-- [API reference](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-auth-store-postgres/docs/api.md). The store contract this adapter implements and the adapter factory protocol
-- [Configuration](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-auth-store-postgres/docs/configuration.md). Config keys, peer dependencies, environment variables, testing tier
-- [Schema](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-auth-store-postgres/docs/schema.md). What `setupNewStore` creates, PostgreSQL-specific syntax notes (identifier quoting, BIGINT coercion, JSON encoding, UPSERT semantics, index strategy)
-- [Cleanup](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-auth-store-postgres/docs/cleanup.md). PostgreSQL has no native TTL; scheduled cleanup is required
-- [Auth parent module](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-auth). The data model, error catalog, and Auth-side configuration this adapter plugs into
+- [API reference](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-auth-store-postgres/docs/api.md). The store contract this adapter implements and the adapter factory protocol
+- [Configuration](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-auth-store-postgres/docs/configuration.md). Config keys, peer dependencies, environment variables, testing tier
+- [Schema](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-auth-store-postgres/docs/schema.md). What `setupNewStore` creates, PostgreSQL-specific syntax notes (identifier quoting, BIGINT coercion, JSON encoding, UPSERT semantics, index strategy)
+- [Cleanup](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-auth-store-postgres/docs/cleanup.md). PostgreSQL has no native TTL; scheduled cleanup is required
+- [Auth parent module](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-auth). The data model, error catalog, and Auth-side configuration this adapter plugs into
 - [Superloom](https://superloom.dev). The framework
 
 ## Adding to Your Project
 
-This adapter is installed alongside the Auth parent module and the `sql-postgres` driver helper as peer dependencies through the standard Superloom loader. The canonical install command for the parent + adapter + driver triple lives in the Auth parent's [Adding to Your Project](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-auth#adding-to-your-project) section; substitute `auth-store-postgres` for the adapter name and add `js-server-helper-sql-postgres` to the install list.
+This adapter is installed alongside the Auth parent module and the `sql-postgres` driver helper as peer dependencies through the standard Superloom loader. The canonical install command for the parent + adapter + driver triple lives in the Auth parent's [Adding to Your Project](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-auth#adding-to-your-project) section; substitute `auth-store-postgres` for the adapter name and add `js-server-helper-sql-postgres` to the install list.
 
 Do not vendor the source or use it as a local file dependency. The published package is the supported integration path.
 
@@ -65,7 +65,7 @@ It receives Utils, Debug, and Postgres through the `Lib` container injected by t
 |---|---|---|
 | Contract + Integration | PostgreSQL 17 in Docker | [![Test](https://github.com/superloomdev/js-helper-modules/actions/workflows/ci-publish-helper-modules.yml/badge.svg?branch=main)](https://github.com/superloomdev/js-helper-modules/actions/workflows/ci-publish-helper-modules.yml) |
 
-Test runtime details (Docker lifecycle, environment variables, contract suite coverage) live in [Configuration - Testing Tier](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-auth-store-postgres/docs/configuration.md#testing-tier).
+Test runtime details (Docker lifecycle, environment variables, contract suite coverage) live in [Configuration - Testing Tier](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-auth-store-postgres/docs/configuration.md#testing-tier).
 
 ## License
 

@@ -50,11 +50,11 @@ Five storage adapters are available, each a separate package. A project installs
 
 | Adapter | Backend |
 |---|---|
-| [`helper-auth-store-sqlite`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-auth-store-sqlite) | SQLite (embedded, in-process) |
-| [`helper-auth-store-postgres`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-auth-store-postgres) | PostgreSQL |
-| [`helper-auth-store-mysql`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-auth-store-mysql) | MySQL or MariaDB |
-| [`helper-auth-store-mongodb`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-auth-store-mongodb) | MongoDB |
-| [`helper-auth-store-dynamodb`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-auth-store-dynamodb) | AWS DynamoDB |
+| [`helper-auth-store-sqlite`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-auth-store-sqlite) | SQLite (embedded, in-process) |
+| [`helper-auth-store-postgres`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-auth-store-postgres) | PostgreSQL |
+| [`helper-auth-store-mysql`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-auth-store-mysql) | MySQL or MariaDB |
+| [`helper-auth-store-mongodb`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-auth-store-mongodb) | MongoDB |
+| [`helper-auth-store-dynamodb`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-auth-store-dynamodb) | AWS DynamoDB |
 
 **Each application selects the adapter that matches its own database.** A Postgres-backed app uses `auth-store-postgres`, a MongoDB app uses `auth-store-mongodb`, and so on. The auth module's calling shape is identical across all five backends, so the choice is operational, not application-code.
 
