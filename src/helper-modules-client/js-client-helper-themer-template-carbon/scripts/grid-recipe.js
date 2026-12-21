@@ -19,6 +19,8 @@
 // select draws no border. A cell the contract adds and this table
 // does not answer stops the generator.
 
+/* eslint-disable superloom/utils-primitives -- This standalone generator recipe has no Lib.Utils in scope. */
+
 // Kinds whose rest container is a fill; the others draw on the page
 const FILLED = Object.freeze({
   primary: { fill: 'button_primary', hover: 'button_primary_hover', active: 'button_primary_active', label: 'text_on_color' },

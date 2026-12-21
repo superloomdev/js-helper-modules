@@ -16,6 +16,9 @@
 //
 // This file has an identical twin in the default template package; both
 // consume the same pinned @carbon/icons metadata.
+
+/* eslint-disable superloom/utils-primitives -- This standalone icon generator has no Lib.Utils in scope. */
+
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
