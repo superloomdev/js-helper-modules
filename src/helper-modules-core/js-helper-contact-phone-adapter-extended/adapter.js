@@ -141,7 +141,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       let maxLength = 14;
 
       // Check if possibleLengths has data
-      if (possibleLengths && possibleLengths.length > 0) {
+      if (possibleLengths && !Lib.Utils.isEmptyArray(possibleLengths)) {
 
         // Collect all valid lengths into an array
         const lengths = [];
@@ -166,7 +166,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         });
 
         // Calculate min and max from collected lengths
-        if (lengths.length > 0) {
+        if (!Lib.Utils.isEmptyArray(lengths)) {
           minLength = Math.min.apply(null, lengths);
           maxLength = Math.max.apply(null, lengths);
         }
@@ -262,7 +262,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       let maxLength = 14;
 
       // Check if possibleLengths has data
-      if (possibleLengths && possibleLengths.length > 0) {
+      if (possibleLengths && !Lib.Utils.isEmptyArray(possibleLengths)) {
 
         // Collect all valid lengths into an array
         const lengths = [];
@@ -287,7 +287,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         });
 
         // Calculate min and max from collected lengths
-        if (lengths.length > 0) {
+        if (!Lib.Utils.isEmptyArray(lengths)) {
           minLength = Math.min.apply(null, lengths);
           maxLength = Math.max.apply(null, lengths);
         }
