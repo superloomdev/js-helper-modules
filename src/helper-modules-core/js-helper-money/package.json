@@ -35,6 +35,6 @@
   "scripts": {
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "test": "node --test _test/test.js"
+    "test": "cd _test && npm test"
   }
 }

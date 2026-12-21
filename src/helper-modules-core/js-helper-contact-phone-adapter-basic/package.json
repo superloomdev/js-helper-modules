@@ -39,6 +39,6 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "generate": "node scripts/generate-country-data.js",
-    "test": "node --test _test/test.js"
+    "test": "cd _test && npm test"
   }
 }
