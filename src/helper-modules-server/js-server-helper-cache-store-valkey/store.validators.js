@@ -48,7 +48,7 @@ const Validators = {
     if (
       Lib.Utils.isNullOrUndefined(config.KEY_PREFIX) ||
       !Lib.Utils.isString(config.KEY_PREFIX) ||
-      config.KEY_PREFIX === ''
+      Lib.Utils.isEmptyString(config.KEY_PREFIX)
     ) {
       throw new Error('[helper-cache-store-valkey] config.KEY_PREFIX is required (non-empty string)');
     }
@@ -57,7 +57,7 @@ const Validators = {
     if (
       Lib.Utils.isNullOrUndefined(config.KEY_SEPARATOR) ||
       !Lib.Utils.isString(config.KEY_SEPARATOR) ||
-      config.KEY_SEPARATOR === ''
+      Lib.Utils.isEmptyString(config.KEY_SEPARATOR)
     ) {
       throw new Error('[helper-cache-store-valkey] config.KEY_SEPARATOR is required (non-empty string)');
     }
@@ -66,7 +66,7 @@ const Validators = {
     if (
       Lib.Utils.isNullOrUndefined(config.LOCK_KEY_PREFIX) ||
       !Lib.Utils.isString(config.LOCK_KEY_PREFIX) ||
-      config.LOCK_KEY_PREFIX === ''
+      Lib.Utils.isEmptyString(config.LOCK_KEY_PREFIX)
     ) {
       throw new Error('[helper-cache-store-valkey] config.LOCK_KEY_PREFIX is required (non-empty string)');
     }
