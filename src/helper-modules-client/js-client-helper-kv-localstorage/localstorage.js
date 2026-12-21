@@ -666,7 +666,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       try {
 
         // With empty namespace, use the engine clear directly
-        if (CONFIG.NAMESPACE === '') {
+        if (CONFIG.NAMESPACE === '') { // eslint-disable-line superloom/utils-primitives -- The optional namespace can be null or undefined.
 
           const count = state.engine.length;
 
@@ -872,7 +872,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     getNamespacePrefix: function () {
 
-      if (CONFIG.NAMESPACE === '') {
+      if (CONFIG.NAMESPACE === '') { // eslint-disable-line superloom/utils-primitives -- The optional namespace can be null or undefined.
         return '';
       }
 
@@ -906,7 +906,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       const prefix = _KvLocalstorage.getNamespacePrefix();
 
-      if (prefix === '') {
+      if (Lib.Utils.isEmptyString(prefix)) {
         return storedKey;
       }
 
@@ -926,7 +926,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       const prefix = _KvLocalstorage.getNamespacePrefix();
 
-      if (prefix === '') {
+      if (Lib.Utils.isEmptyString(prefix)) {
         return true;
       }
 
@@ -948,7 +948,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     validateKey: function (key) {
 
-      if (!Lib.Utils.isString(key) || key.length === 0 || key.indexOf(':') !== -1) {
+      if (!Lib.Utils.isString(key) || Lib.Utils.isEmptyString(key) || key.indexOf(':') !== -1) {
         return ERRORS.INVALID_KEY;
       }
 
@@ -973,7 +973,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       for (let i = 0; i < keys.length; i++) {
 
-        if (!Lib.Utils.isString(keys[i]) || keys[i].length === 0 || keys[i].indexOf(':') !== -1) {
+        if (!Lib.Utils.isString(keys[i]) || Lib.Utils.isEmptyString(keys[i]) || keys[i].indexOf(':') !== -1) {
           return ERRORS.INVALID_KEYS;
         }
 
@@ -1002,7 +1002,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       for (let i = 0; i < keys.length; i++) {
 
-        if (keys[i].length === 0 || keys[i].indexOf(':') !== -1) {
+        if (Lib.Utils.isEmptyString(keys[i]) || keys[i].indexOf(':') !== -1) {
           return ERRORS.INVALID_KEYS;
         }
 
