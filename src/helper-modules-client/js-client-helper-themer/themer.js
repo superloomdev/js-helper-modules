@@ -431,12 +431,12 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, state)
         const opaque = colors.some(function (c) {
           return Parts.Color.parseHex(c).a === 1;
         });
-        if (colors.length === 0 || opaque) {
+        if (Lib.Utils.isEmptyArray(colors) || opaque) {
           findings.push({ rule: 'shadow', tokens: [level], value: list });
         }
       }
 
-      return { success: findings.length === 0, findings: findings };
+      return { success: Lib.Utils.isEmptyArray(findings), findings: findings };
 
     },
 
