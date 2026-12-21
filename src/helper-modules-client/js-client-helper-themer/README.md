@@ -252,7 +252,6 @@ Node.js 24+ and React Native (Hermes). No React, no DOM, no runtime dependencies
 - [Schemas](docs/schemas.md) - the validated contracts
 - [Configuration](docs/configuration.md) - config keys and integration
 - [Philosophy](docs/philosophy.md) - why the engine is shaped this way
-- [ROBOTS.md](ROBOTS.md) - compact signature reference for AI agents
 
 ## Testing
 
