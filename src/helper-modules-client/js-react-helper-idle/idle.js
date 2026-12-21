@@ -75,6 +75,7 @@ export default function loader (shared_libs, config) {
     handlers: {}
   };
 
+  // Return the built interface
   return createInterface(Lib, CONFIG, ERRORS, Validators, state);
 
 };/////////////////////////// Module-Loader END /////////////////////////////////
@@ -129,12 +130,17 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
         // Register a threshold at idle_ms to update isIdle
         const idleReg = Idle.registerIdleHandler(CONFIG.IDLE_MS, function () {
+          // Set the idle flag
           setIsIdle(true);
         });
 
         // Register user-supplied thresholds
         const userRegs = [];
+
+        // Register the thresholds
         if (options.thresholds && !Lib.Utils.isEmptyArray(options.thresholds)) {
+
+          // Register each user threshold
           for (let i = 0; i < options.thresholds.length; i++) {
             const t = options.thresholds[i];
             userRegs.push(Idle.registerIdleHandler(t.ms, t.callback));
@@ -143,14 +149,23 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
         // Subscribe to host-supplied activity sources
         const unsubscribers = [];
+
+        // Subscribe to activity sources
         if (options.sources && !Lib.Utils.isEmptyArray(options.sources)) {
+
+          // Subscribe to each source
           for (let i = 0; i < options.sources.length; i++) {
             const source = options.sources[i];
+
+            // Subscribe a subscribable source
             if (source && typeof source.subscribe === 'function') {
               const unsub = source.subscribe(function () {
+                // Clear the idle flag and touch
                 setIsIdle(false);
                 Idle.touch();
               });
+
+              // Save the cleanup callback for unmount
               if (typeof unsub === 'function') {
                 unsubscribers.push(unsub);
               }
@@ -160,10 +175,15 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
         // Cleanup on unmount: unregister thresholds and unsubscribe
         return function () {
+          // Unregister the idle threshold
           Idle.unregisterIdleHandler(idleReg.data.id);
+
+          // Unregister each user threshold
           for (let i = 0; i < userRegs.length; i++) {
             Idle.unregisterIdleHandler(userRegs[i].data.id);
           }
+
+          // Unsubscribe each source
           for (let j = 0; j < unsubscribers.length; j++) {
             unsubscribers[j]();
           }
@@ -175,7 +195,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       return {
         isIdle: isIdle,
         touch: function () {
+
+          // Clear the idle flag
           setIsIdle(false);
+          // Re-arm idle detection and return the operation result
           return Idle.touch();
         },
         pause: Idle.pause,
@@ -386,6 +409,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       if (state.handlers[id].timeout_id) {
         clearTimeout(state.handlers[id].timeout_id);
       }
+
+      // Remove the handler
       delete state.handlers[id];
 
       // Return successful response
@@ -409,7 +434,9 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       let count = 0;
       const ids = Object.keys(state.handlers);
 
+      // Unregister each handler
       for (let i = 0; i < ids.length; i++) {
+        // Read the handler id
         const id = ids[i];
 
         // Clear any pending timer for this handler
@@ -482,6 +509,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       // Return total plus in-progress idle period
       let total = state.total_idle_ms;
+
+      // Add the in-progress idle period
       if (!state.paused && state.period_is_idle && state.period_start_ms !== null) {
         total += Lib.Utils.getUnixTimeInMilliSeconds() - state.period_start_ms;
       }
@@ -505,6 +534,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       // Return total plus in-progress active period
       let total = state.total_active_ms;
+
+      // Add the in-progress active period
       if (!state.paused && !state.period_is_idle && state.period_start_ms !== null) {
         total += Lib.Utils.getUnixTimeInMilliSeconds() - state.period_start_ms;
       }
@@ -520,6 +551,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
   //////////////////////////Private Functions START//////////////////////////////
 
+  // Define the private internals
   const _Idle = {
 
     // ~~~~~~~~~~~~~~~~~~~~ Threshold Registry Internals ~~~~~~~~~~~~~~~~~~~~
@@ -608,9 +640,11 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       // If already elapsed, fire immediately
       if (delta <= 0) {
+        // Fire the threshold now
         state.handlers[id].fired = true;
         _Idle.checkIdleTransition();
         state.handlers[id].callback();
+        // Return after the early fire
         return;
       }
 
@@ -637,7 +671,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       // Clear all existing timers and reschedule
       const ids = Object.keys(state.handlers);
+
+      // Reschedule each handler
       for (let i = 0; i < ids.length; i++) {
+        // Read the handler id
         const id = ids[i];
 
         // Clear any existing timer
@@ -661,7 +698,11 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       // Clear every handler's timer
       const ids = Object.keys(state.handlers);
+
+      // Clear each timer
       for (let i = 0; i < ids.length; i++) {
+
+        // Clear the pending timer
         if (state.handlers[ids[i]].timeout_id) {
           clearTimeout(state.handlers[ids[i]].timeout_id);
           state.handlers[ids[i]].timeout_id = null;
@@ -705,6 +746,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       const now = Lib.Utils.getUnixTimeInMilliSeconds();
       const elapsed = now - state.last_active_ms;
 
+
+      // Cross into idle at the threshold
       if (elapsed >= CONFIG.IDLE_MS) {
 
         // Close the active period and open an idle period
@@ -719,6 +762,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
   };//////////////////////////Private Functions END//////////////////////////////
 
 
+  // Return the public interface
   return Idle;
 
 };/////////////////////////// createInterface END //////////////////////////////
