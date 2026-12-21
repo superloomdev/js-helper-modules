@@ -152,7 +152,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
       // Fire-and-forget is the default. Compliance callers opt in to await.
       if (options.await === true) {
 
+        // Wait for the store to complete the write before responding.
         const write_result = await store.addLog(instance, record);
+
+        // Translate a failed write into the logger's service error.
         if (write_result.success === false) {
           Lib.Debug.debug('Logger addLog failed', {
             tenant_id: record.tenant_id,
@@ -167,6 +170,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
           };
         }
 
+        // Confirm that the store completed the requested write.
         return {
           success: true,
           error: null
@@ -180,6 +184,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
       const completeBackgroundRoutine = Lib.Instance.addBackgroundRoutine(instance);
       store.addLog(instance, record)
         .then(function (write_result) {
+          // Record a background store failure without changing the request result.
           if (write_result.success === false) {
             Lib.Debug.debug('Logger addLog failed (background)', {
               tenant_id: record.tenant_id,
@@ -191,12 +196,15 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
           }
         })
         .catch(function (err) {
+          // Log a rejected background write without propagating it.
           Lib.Debug.debug('Logger addLog threw (background)', { error: err && err.message });
         })
         .finally(function () {
+          // Release request teardown regardless of the write outcome.
           completeBackgroundRoutine();
         });
 
+      // Report that the write was queued without waiting for durability.
       return {
         success: true,
         error: null
@@ -232,9 +240,13 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
     *********************************************************************/
     listByEntity: async function (instance, options) {
 
+      // Reject invalid filters before asking the store for an entity page.
       Validators.validateListByEntityOptions(options);
 
+      // Fetch matching entries for the specified entity.
       const result = await store.getLogsByEntity(instance, _Logger.buildQuery(options));
+
+      // Return an empty page and service error if the store query fails.
       if (result.success === false) {
         return {
           success: false,
@@ -244,6 +256,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
         };
       }
 
+      // Return the enriched entity entries and cursor for the next page.
       return {
         success: true,
         records: result.records.map(_Logger.enrichRecordForRead),
@@ -267,9 +280,13 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
     *********************************************************************/
     listByActor: async function (instance, options) {
 
+      // Reject invalid filters before asking the store for an actor page.
       Validators.validateListByActorOptions(options);
 
+      // Fetch matching entries for the specified actor.
       const result = await store.getLogsByActor(instance, _Logger.buildQuery(options));
+
+      // Return an empty page and service error if the store query fails.
       if (result.success === false) {
         return {
           success: false,
@@ -279,6 +296,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
         };
       }
 
+      // Return the enriched actor entries and cursor for the next page.
       return {
         success: true,
         records: result.records.map(_Logger.enrichRecordForRead),
@@ -309,6 +327,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
     *********************************************************************/
     cleanupExpiredLogs: async function (instance) {
 
+      // Report a successful no-op when the store does not offer a manual sweep.
       if (!Lib.Utils.isFunction(store.cleanupExpiredLogs)) {
         return {
           success: true,
@@ -317,7 +336,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
         };
       }
 
+      // Ask the store to remove entries past their retention deadline.
       const result = await store.cleanupExpiredLogs(instance);
+
+      // Report the logger's service error if the sweep failed.
       if (result.success === false) {
         return {
           success: false,
@@ -326,6 +348,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
         };
       }
 
+      // Return the number of entries the sweep removed.
       return {
         success: true,
         deleted_count: result.deleted_count || 0,
@@ -347,6 +370,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
     *********************************************************************/
     setupNewStore: async function (instance) {
 
+      // Report success without setup when the store does not require it.
       if (!Lib.Utils.isFunction(store.setupNewStore)) {
         return {
           success: true,
@@ -354,6 +378,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
         };
       }
 
+      // Return the store's setup result when setup is supported.
       return await store.setupNewStore(instance);
 
     }
@@ -375,12 +400,15 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
     *********************************************************************/
     buildRecord: function (instance, options) {
 
+      // Use the request timestamp for both ordering and retention.
       const created_at_ms = instance.time_ms;
       const created_at = Math.floor(created_at_ms / 1000);
 
       // Resolve retention - missing defaults to 'persistent'
       let expires_at = null;
       const retention = Lib.Utils.isNullOrUndefined(options.retention) ? 'persistent' : options.retention;
+
+      // Compute an expiration only for entries with a finite lifetime.
       if (retention !== 'persistent') {
         expires_at = created_at + retention.ttl_seconds;
       }
@@ -389,18 +417,22 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
       let ip = options.ip;
       let user_agent = options.user_agent;
 
+      // Fill missing metadata only when HTTP context and helpers are available.
       if (
         (Lib.Utils.isNullOrUndefined(ip) || Lib.Utils.isNullOrUndefined(user_agent)) &&
         !Lib.Utils.isNullOrUndefined(Lib.HttpHandler) &&
         !Lib.Utils.isNullOrUndefined(instance.http_request)
       ) {
 
+        // Use the request address only when the caller did not provide one.
         if (
           Lib.Utils.isNullOrUndefined(ip) &&
           Lib.Utils.isFunction(Lib.HttpHandler.getHttpRequestIPAddress)
         ) {
           ip = Lib.HttpHandler.getHttpRequestIPAddress(instance);
         }
+
+        // Use the request user agent only when the caller did not provide one.
         if (
           Lib.Utils.isNullOrUndefined(user_agent) &&
           Lib.Utils.isFunction(Lib.HttpHandler.getHttpRequestUserAgent)
@@ -424,6 +456,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
       // values per ms - more than enough for request-scoped bursts.
       const sort_key = created_at_ms + '-' + Lib.Crypto.generateRandomString('abcdefghijklmnopqrstuvwxyz', 3);
 
+      // Return the complete record ready to persist.
       return {
         tenant_id: options.tenant_id || 'system',
         entity_type: options.entity_type,
@@ -449,6 +482,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
     *********************************************************************/
     buildQuery: function (options) {
 
+      // Return store filters with defaults for omitted values.
       return {
         tenant_id: options.tenant_id || 'system',
         entity_type: options.entity_type || null,
@@ -472,6 +506,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
     *********************************************************************/
     enrichRecordForRead: function (record) {
 
+      // Leave the row unchanged when there is no encrypted address to read.
       if (
         Lib.Utils.isNullOrUndefined(CONFIG.IP_ENCRYPT_KEY) ||
         Lib.Utils.isEmpty(record.ip)
@@ -479,12 +514,16 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
         return record;
       }
 
+      // Attempt to restore the address on a copy of the stored row.
       try {
         return Object.assign({}, record, {
           ip: Lib.Crypto.aesDecrypt(record.ip, CONFIG.IP_ENCRYPT_KEY)
         });
       } catch (err) {
+        // Log the failed decryption and preserve the original row.
         Lib.Debug.debug('Logger IP decrypt failed - returning ciphertext', { error: err.message });
+
+        // Return the row with its stored value intact.
         return record;
       }
 
@@ -494,6 +533,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
   };/////////////////////////////Private Functions END////////////////////////////
 
 
+  // Return the public logger bound to the selected store.
   return Logger;
 
 };/////////////////////////// createInterface END ////////////////////////////////
