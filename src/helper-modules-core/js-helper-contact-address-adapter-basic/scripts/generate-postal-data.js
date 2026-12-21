@@ -106,8 +106,10 @@ const postalRules = {
 const data = {};
 
 countries.forEach(function (cc) {
+  // Look up the postal rule for the country
   const rule = postalRules[cc];
 
+  // Apply the found rule or fall back to a default
   if (rule) {
     data[cc] = rule;
   } else {
