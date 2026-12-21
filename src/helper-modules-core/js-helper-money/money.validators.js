@@ -237,11 +237,11 @@ const Validators = {
     }
 
     // Membership check (only if format is OK so far)
-    if (errors.length === 0 && !(code.toLowerCase() in CURRENCIES)) {
+    if (Lib.Utils.isEmptyArray(errors) && !(code.toLowerCase() in CURRENCIES)) {
       errors.push(ERRORS.CURRENCY_CODE_UNKNOWN);
     }
 
-    return errors.length > 0 ? errors : false;
+    return !Lib.Utils.isEmptyArray(errors) ? errors : false;
 
   },
 
