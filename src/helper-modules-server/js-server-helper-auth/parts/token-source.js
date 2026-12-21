@@ -26,6 +26,7 @@ Factory loader.
 *********************************************************************/
 export default function loader (Lib, CONFIG, ERRORS) {
 
+  // Return the request credential readers with their dependencies bound.
   return createInterface(Lib, CONFIG, ERRORS);
 
 };///////////////////////////// Module-Loader END ///////////////////////////////
@@ -67,6 +68,8 @@ const createInterface = function (Lib, CONFIG, ERRORS) { // eslint-disable-line 
 
       // Priority 1: Authorization: Bearer <token>
       const bearer = TokenSource.getBearerToken(headers);
+
+      // Prefer a bearer token over any configured header or cookie.
       if (bearer !== null) {
         return bearer;
       }
@@ -79,6 +82,8 @@ const createInterface = function (Lib, CONFIG, ERRORS) { // eslint-disable-line 
       ) {
 
         const custom = TokenSource.getCustomHeader(headers, options.custom_header_name);
+
+        // Use the custom header before falling back to a cookie.
         if (custom !== null) {
           return custom;
         }
@@ -91,14 +96,18 @@ const createInterface = function (Lib, CONFIG, ERRORS) { // eslint-disable-line 
         !Lib.Utils.isNullOrUndefined(options.tenant_id)
       ) {
 
+        // Read the cookie named for this tenant.
         const cookie_name = options.cookie_prefix + options.tenant_id;
         const cookie_value = TokenSource.getCookie(instance, cookie_name);
+
+        // Use the cookie when the request contains one.
         if (cookie_value !== null) {
           return cookie_value;
         }
 
       }
 
+      // Return null when none of the credential sources yielded a value.
       return null;
 
     },
@@ -116,6 +125,8 @@ const createInterface = function (Lib, CONFIG, ERRORS) { // eslint-disable-line 
 
       // Return null early if the Authorization header is absent or empty
       const auth_header = headers['authorization'];
+
+      // Ignore an authorization header that is absent or not usable text.
       if (
         Lib.Utils.isNullOrUndefined(auth_header) ||
         !Lib.Utils.isString(auth_header) ||
@@ -129,22 +140,29 @@ const createInterface = function (Lib, CONFIG, ERRORS) { // eslint-disable-line 
 
       // Expect "Bearer <token>" with case-insensitive scheme name
       const space_index = trimmed.indexOf(' ');
+
+      // Reject a header without a separator after the scheme.
       if (space_index <= 0) {
         return null;
       }
 
       // Reject if scheme is anything other than 'bearer'
       const scheme = trimmed.slice(0, space_index).toLowerCase();
+
+      // Accept only the Bearer authorization scheme.
       if (scheme !== 'bearer') {
         return null;
       }
 
       // Return the token value, or null if it came out empty after trimming
       const token = trimmed.slice(space_index + 1).trim();
+
+      // Ignore a bearer header that has no token after trimming.
       if (Lib.Utils.isEmptyString(token)) {
         return null;
       }
 
+      // Return the token without its scheme or surrounding whitespace.
       return token;
 
     },
@@ -163,6 +181,8 @@ const createInterface = function (Lib, CONFIG, ERRORS) { // eslint-disable-line 
 
       // Look up the header case-insensitively; return null if absent or empty
       const value = headers[header_name.toLowerCase()];
+
+      // Ignore a custom header whose value is absent or not usable text.
       if (
         Lib.Utils.isNullOrUndefined(value) ||
         !Lib.Utils.isString(value) ||
@@ -198,6 +218,7 @@ const createInterface = function (Lib, CONFIG, ERRORS) { // eslint-disable-line 
         return null;
       }
 
+      // Read the named cookie from the parsed request.
       const value = instance.http_request.cookies[cookie_name];
 
       // Return null if the cookie is absent or came out as an empty string
@@ -238,6 +259,8 @@ const createInterface = function (Lib, CONFIG, ERRORS) { // eslint-disable-line 
       const raw = instance.http_request.headers;
       const result = {};
       const keys = Object.keys(raw);
+
+      // Copy each request header under its case-insensitive lookup name.
       for (const key of keys) {
 
         result[key.toLowerCase()] = raw[key];
@@ -252,7 +275,7 @@ const createInterface = function (Lib, CONFIG, ERRORS) { // eslint-disable-line 
   };///////////////////////////Public Functions END////////////////////////////////
 
 
+  // Return the normalized request credential readers.
   return TokenSource;
 
 };/////////////////////////// createInterface END ////////////////////////////////
-

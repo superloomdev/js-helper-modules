@@ -89,6 +89,7 @@ const createInterface = function (Lib, CONFIG, ERRORS) { // eslint-disable-line 
 
       // Filter out sessions that have already expired; clean-up runs separately
       let active = options.existing.filter(function (session) {
+        // Keep only sessions that still count toward the limits.
         return session.expires_at > options.now;
       });
 
@@ -108,6 +109,7 @@ const createInterface = function (Lib, CONFIG, ERRORS) { // eslint-disable-line 
 
         // Collect all sessions that share the same install_id
         const same_install = active.filter(function (session) {
+          // Match sessions from the incoming installation.
           return session.install_id === options.install_id;
         });
 
@@ -118,6 +120,7 @@ const createInterface = function (Lib, CONFIG, ERRORS) { // eslint-disable-line 
 
         // Remove the queued sessions from the active set before cap evaluation
         active = active.filter(function (session) {
+          // Keep sessions outside the installation being replaced.
           return session.install_id !== options.install_id;
         });
 
@@ -125,12 +128,17 @@ const createInterface = function (Lib, CONFIG, ERRORS) { // eslint-disable-line 
 
       // Step 2: Total-count cap
       const total_check = Policy.checkTotal(active, options.limits.TOTAL_MAX);
+
+      // Resolve the overall cap before checking narrower limits.
       if (total_check.over_cap === true) {
 
+        // Replace an old session only if the eviction policy allows it.
         if (options.limits.EVICT_OLDEST_ON_LIMIT === true) {
 
           // Evict the LRU session to make room for the new one
           const victim = Policy.pickOldest(active);
+
+          // Remove the selected victim from the remaining policy checks.
           if (victim !== null) {
             to_delete.push(victim);
             active = Policy.removeBySessionKey(active, victim);
@@ -152,19 +160,25 @@ const createInterface = function (Lib, CONFIG, ERRORS) { // eslint-disable-line 
         // Look up the per-form-factor cap; undefined means no cap for this form_factor
         const ff_cap = options.limits.BY_FORM_FACTOR_MAX[options.install_form_factor];
 
+        // Apply a form-factor limit only when this form factor has a cap.
         if (Number.isFinite(ff_cap)) {
 
           // Filter down to sessions with the same form_factor as the new session
           const ff_active = active.filter(function (session) {
+            // Count only sessions with the requested form factor.
             return session.install_form_factor === options.install_form_factor;
           });
 
+          // Make space or reject when this category has reached its limit.
           if (ff_active.length >= ff_cap) {
 
+            // Check whether replacing an existing session is permitted.
             if (options.limits.EVICT_OLDEST_ON_LIMIT === true) {
 
               // Evict the LRU session in this form_factor tier
               const victim = Policy.pickOldest(ff_active);
+
+              // Queue the victim and stop it counting toward the platform cap.
               if (victim !== null) {
                 to_delete.push(victim);
                 active = Policy.removeBySessionKey(active, victim);
@@ -190,19 +204,25 @@ const createInterface = function (Lib, CONFIG, ERRORS) { // eslint-disable-line 
         // Look up the per-platform cap; undefined means no cap for this platform
         const plat_cap = options.limits.BY_PLATFORM_MAX[options.install_platform];
 
+        // Apply a platform limit only when the configured map defines one.
         if (Number.isFinite(plat_cap)) {
 
           // Filter down to sessions with the same platform as the new session
           const plat_active = active.filter(function (session) {
+            // Count only sessions on the requested platform.
             return session.install_platform === options.install_platform;
           });
 
+          // Resolve platform capacity before allowing the new session.
           if (plat_active.length >= plat_cap) {
 
+            // Select an existing session only when eviction is allowed.
             if (options.limits.EVICT_OLDEST_ON_LIMIT === true) {
 
               // Evict the LRU session in this platform tier
               const victim = Policy.pickOldest(plat_active);
+
+              // Queue the platform victim when a candidate was found.
               if (victim !== null) {
                 to_delete.push(victim);
               }
@@ -263,8 +283,11 @@ const createInterface = function (Lib, CONFIG, ERRORS) { // eslint-disable-line 
 
       // Walk the list tracking the session with the smallest last_active_at
       let oldest = candidates[0];
+
+      // Compare the remaining candidates with the oldest one seen so far.
       for (let i = 1; i < candidates.length; i++) {
 
+        // Update the selection only when this session was active earlier.
         if (candidates[i].last_active_at < oldest.last_active_at) {
           oldest = candidates[i];
         }
@@ -291,6 +314,7 @@ const createInterface = function (Lib, CONFIG, ERRORS) { // eslint-disable-line 
       // Filter out the target by matching on (actor_id, token_key)
       return list.filter(function (session) {
 
+        // Keep sessions that do not match both parts of the target key.
         return !(
           session.actor_id === target.actor_id &&
           session.token_key === target.token_key
@@ -303,6 +327,7 @@ const createInterface = function (Lib, CONFIG, ERRORS) { // eslint-disable-line 
   };///////////////////////////Public Functions END////////////////////////////////
 
 
+  // Return the session capacity and eviction helpers.
   return Policy;
 
 };/////////////////////////// createInterface END ////////////////////////////////

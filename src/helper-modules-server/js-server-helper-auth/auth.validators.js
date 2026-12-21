@@ -37,6 +37,7 @@ export default function loader (shared_libs, errors) { // eslint-disable-line no
   // Inject shared dependency
   Lib = shared_libs;
 
+  // Return the validators after assigning the shared utilities.
   return Validators;
 
 };///////////////////////////// Module-Loader END ///////////////////////////////
@@ -103,6 +104,7 @@ const Validators = {
       throw new Error('[helper-auth] CONFIG.LIMITS is required (plain object)');
     }
 
+    // Reject a total session cap that is not a positive integer.
     if (
       !Lib.Utils.isNumber(CONFIG.LIMITS.TOTAL_MAX) ||
       !Lib.Utils.isInteger(CONFIG.LIMITS.TOTAL_MAX) ||
@@ -111,6 +113,7 @@ const Validators = {
       throw new Error('[helper-auth] CONFIG.LIMITS.TOTAL_MAX must be a positive integer');
     }
 
+    // Require an explicit Boolean eviction policy.
     if (!Lib.Utils.isBoolean(CONFIG.LIMITS.EVICT_OLDEST_ON_LIMIT)) {
       throw new Error('[helper-auth] CONFIG.LIMITS.EVICT_OLDEST_ON_LIMIT must be a boolean');
     }
@@ -120,10 +123,12 @@ const Validators = {
     // has a full security margin.
     if (CONFIG.ENABLE_JWT === true) {
 
+      // Require JWT settings when token mode is enabled.
       if (Lib.Utils.isNullOrUndefined(CONFIG.JWT) || !Lib.Utils.isObject(CONFIG.JWT)) {
         throw new Error('[helper-auth] CONFIG.JWT must be a plain object when ENABLE_JWT is true');
       }
 
+      // Require the configured signing key to meet the minimum length.
       if (
         Lib.Utils.isNullOrUndefined(CONFIG.JWT.signing_key) ||
         !Lib.Utils.isString(CONFIG.JWT.signing_key) ||
@@ -132,6 +137,7 @@ const Validators = {
         throw new Error('[helper-auth] CONFIG.JWT.signing_key must be a string of at least 32 chars when ENABLE_JWT is true');
       }
 
+      // Require an issuer to identify tokens minted by this deployment.
       if (
         Lib.Utils.isNullOrUndefined(CONFIG.JWT.issuer) ||
         !Lib.Utils.isString(CONFIG.JWT.issuer) ||
@@ -140,6 +146,7 @@ const Validators = {
         throw new Error('[helper-auth] CONFIG.JWT.issuer is required (non-empty string) when ENABLE_JWT is true');
       }
 
+      // Require an audience for the issued tokens.
       if (
         Lib.Utils.isNullOrUndefined(CONFIG.JWT.audience) ||
         !Lib.Utils.isString(CONFIG.JWT.audience) ||
@@ -148,6 +155,7 @@ const Validators = {
         throw new Error('[helper-auth] CONFIG.JWT.audience is required (non-empty string) when ENABLE_JWT is true');
       }
 
+      // Require a positive whole-second access token lifetime.
       if (
         !Lib.Utils.isNumber(CONFIG.JWT.access_token_ttl_seconds) ||
         !Lib.Utils.isInteger(CONFIG.JWT.access_token_ttl_seconds) ||
@@ -156,6 +164,7 @@ const Validators = {
         throw new Error('[helper-auth] CONFIG.JWT.access_token_ttl_seconds must be a positive integer when ENABLE_JWT is true');
       }
 
+      // Require a positive whole-second refresh token lifetime.
       if (
         !Lib.Utils.isNumber(CONFIG.JWT.refresh_token_ttl_seconds) ||
         !Lib.Utils.isInteger(CONFIG.JWT.refresh_token_ttl_seconds) ||
@@ -186,6 +195,7 @@ const Validators = {
   *********************************************************************/
   validateStoreContract: function (store) {
 
+    // List the store operations needed for the session lifecycle.
     const required = [
       'getSession',
       'setSession',
@@ -195,8 +205,10 @@ const Validators = {
       'updateSessionActivity'
     ];
 
+    // Validate each required operation before the store accepts requests.
     required.forEach(function (name) {
 
+      // Reject a missing or non-callable store method.
       if (Lib.Utils.isNullOrUndefined(store[name]) || !Lib.Utils.isFunction(store[name])) {
         throw new Error(
           '[helper-auth] Invalid store contract: missing method `' + name + '`'

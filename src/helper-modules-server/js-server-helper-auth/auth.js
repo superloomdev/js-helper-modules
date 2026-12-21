@@ -123,6 +123,7 @@ and CONFIG passed in - no module-level mutable state.
 *********************************************************************/
 const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, store) {
 
+  // Bind the session helpers for this auth instance.
   const RecordShape = Parts.RecordShape;
   const AuthId = Parts.AuthId;
   const Policy = Parts.Policy;
@@ -210,7 +211,9 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, store)
       // replacements + LRU evictions)
       if (!Lib.Utils.isEmptyArray(decision.to_delete)) {
 
+        // Prepare the store keys for the sessions the policy selected.
         const delete_keys = decision.to_delete.map(function (session) {
+          // Return the actor and token key needed to identify this session.
           return {
             actor_id: session.actor_id,
             token_key: session.token_key
@@ -222,6 +225,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, store)
           delete_keys
         );
 
+        // Stop session creation if the required evictions failed.
         if (delete_result.success === false) {
           Lib.Debug.debug('Auth createSession: pre-insert delete failed', { error: delete_result.error });
           return {
@@ -238,6 +242,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, store)
       // on the record so the refresh endpoint can rotate it later.
       let refresh_token_plaintext = null;
       let refresh_token_hash = null;
+
+      // Prepare refresh credentials only for sessions using JWT mode.
       if (CONFIG.ENABLE_JWT === true) {
         refresh_token_plaintext = Jwt.generateRefreshToken();
         refresh_token_hash = Jwt.hashRefreshToken(refresh_token_plaintext);
@@ -271,6 +277,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, store)
 
       // Persist the new session
       const set_result = await store.setSession(instance, record);
+
+      // Report a service error if the session could not be saved.
       if (set_result.success === false) {
         Lib.Debug.debug('Auth createSession: store write failed', { error: set_result.error });
         return {
@@ -293,6 +301,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, store)
 
       // Build the outbound cookie descriptor when a cookie prefix is configured
       let cookies = null;
+
+      // Include a session cookie only when a non-empty prefix is configured.
       if (
         !Lib.Utils.isNullOrUndefined(CONFIG.COOKIE_PREFIX) &&
         Lib.Utils.isString(CONFIG.COOKIE_PREFIX) &&
@@ -308,6 +318,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, store)
       // tenant-wide scan.
       let access_token = null;
       let refresh_token = null;
+
+      // Issue access and refresh tokens only in JWT mode.
       if (CONFIG.ENABLE_JWT === true) {
 
         // Check claims size limit before minting. An oversized payload is
@@ -315,6 +327,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, store)
         // it returns the error envelope rather than throwing.
         if (!Lib.Utils.isNullOrUndefined(options.claims)) {
           const claims_bytes = Buffer.byteLength(JSON.stringify(options.claims), 'utf8');
+
+          // Return the claims size error instead of issuing an oversized token.
           if (claims_bytes > CONFIG.JWT.claims_max_bytes) {
             return {
               success: false,
@@ -328,6 +342,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, store)
           }
         }
 
+        // Sign the access token using the new session's claims and policy.
         access_token = Jwt.signSessionJwt({
           session: record,
           signing_key: CONFIG.JWT.signing_key,
@@ -374,6 +389,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, store)
 
       // Resolve the auth_id from explicit option or from instance headers/cookies
       let auth_id = safe_options.auth_id;
+
+      // Read request credentials only when no explicit auth ID was supplied.
       if (Lib.Utils.isNullOrUndefined(auth_id)) {
         auth_id = TokenSource.getAuthId(instance, {
           cookie_prefix: CONFIG.COOKIE_PREFIX,
@@ -519,6 +536,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, store)
 
       // Build a clear-cookie descriptor when a cookie prefix is configured
       let cookies = null;
+
+      // Expire the session cookie when a non-empty cookie prefix is configured.
       if (
         !Lib.Utils.isNullOrUndefined(CONFIG.COOKIE_PREFIX) &&
         Lib.Utils.isString(CONFIG.COOKIE_PREFIX) &&
@@ -570,6 +589,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, store)
 
       // Exclude the session the caller wants to keep
       const targets = list_result.records.filter(function (session) {
+        // Keep only sessions other than the protected one in the removal list.
         return session.token_key !== options.keep_token_key;
       });
 
@@ -584,6 +604,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, store)
 
       // Build the minimal key list required by the bulk-delete store call
       const delete_keys = targets.map(function (session) {
+        // Return the lookup key for this session.
         return {
           actor_id: session.actor_id,
           token_key: session.token_key
@@ -592,6 +613,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, store)
 
       // Delete the targeted sessions and return the count
       const delete_result = await store.deleteSessions(instance, options.tenant_id, delete_keys);
+
+      // Report a service error if the selected sessions could not be removed.
       if (delete_result.success === false) {
         return {
           success: false,
@@ -652,6 +675,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, store)
 
       // Build the minimal key list required by the bulk-delete store call
       const delete_keys = list_result.records.map(function (session) {
+        // Return only the fields the store needs to delete this session.
         return {
           actor_id: session.actor_id,
           token_key: session.token_key
@@ -660,6 +684,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, store)
 
       // Delete all sessions for the actor
       const delete_result = await store.deleteSessions(instance, options.tenant_id, delete_keys);
+
+      // Report a service error when the store cannot complete the full removal.
       if (delete_result.success === false) {
         return {
           success: false,
@@ -671,6 +697,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, store)
 
       // Build a clear-cookie descriptor when a cookie prefix is configured
       let cookies = null;
+
+      // Clear the caller's cookie when the session cookie is configured.
       if (
         !Lib.Utils.isNullOrUndefined(CONFIG.COOKIE_PREFIX) &&
         Lib.Utils.isString(CONFIG.COOKIE_PREFIX) &&
@@ -727,6 +755,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, store)
       // Filter expired sessions client-side - they will be cleaned up later
       const now = instance.time;
       const active = list_result.records.filter(function (session) {
+        // Keep only sessions whose expiration is still in the future.
         return session.expires_at > now;
       });
 
@@ -753,6 +782,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, store)
 
       // Delegate to listSessions which already handles validation and expiry filtering
       const list = await Auth.listSessions(instance, options);
+
+      // Forward the listing error instead of reporting a successful count.
       if (list.success === false) {
         return {
           success: false,
@@ -794,6 +825,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, store)
 
       // Load active sessions via listSessions (handles expiry filtering)
       const list = await Auth.listSessions(instance, options);
+
+      // Return the session listing failure without a push target list.
       if (list.success === false) {
         return {
           success: false,
@@ -804,6 +837,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, store)
 
       // Keep only sessions with a fully-configured push target
       const targets = list.sessions.filter(function (s) {
+        // Require both non-empty push fields on the session.
         return (
           !Lib.Utils.isNullOrUndefined(s.push_provider) &&
           !Lib.Utils.isNullOrUndefined(s.push_token) &&
@@ -980,6 +1014,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, store)
           driver_code: err && err.code,
           driver_stack: err && err.stack
         });
+
+        // Return a service error without leaking the driver's exception.
         return {
           success: false,
           deleted_count: 0,
@@ -1004,6 +1040,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, store)
     *********************************************************************/
     createAuthId: function (parts) {
 
+      // Return the serialized credential for the supplied session parts.
       return AuthId.createAuthId(parts);
 
     },
@@ -1019,6 +1056,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, store)
     *********************************************************************/
     parseAuthId: function (auth_id) {
 
+      // Return the parsed credential parts or null for invalid input.
       return AuthId.parseAuthId(auth_id);
 
     },
@@ -1060,6 +1098,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, store)
         now: instance.time
       });
 
+      // Return verified claims only when the session belongs to this actor type.
       if (result.success === true) {
 
         // Defense in depth: a JWT signed by a sibling Auth instance
@@ -1084,9 +1123,12 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, store)
 
       // Map JWT-specific error codes to the project's domain errors
       let domain_error;
+
+      // Distinguish expired sessions from other invalid credentials.
       switch (result.error_code) {
       case 'EXPIRED':
         domain_error = ERRORS.SESSION_EXPIRED;
+        // Keep the specific expiry error instead of falling through.
         break;
       case 'MALFORMED':
       case 'BAD_ALG':
@@ -1095,6 +1137,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, store)
       case 'BAD_AUDIENCE':
       default:
         domain_error = ERRORS.INVALID_TOKEN;
+        // Finish with the generic token error for all other failures.
         break;
       }
 
@@ -1214,6 +1257,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, store)
 
       // Find the session matching this token_key and verify it belongs to this actor_type
       const target = list_result.records.find(function (r) {
+        // Match the stored session by the key in the refresh credential.
         return r.token_key === parts.token_key;
       });
 
@@ -1400,6 +1444,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, store)
   };////////////////////////////// Private Functions END ///////////////////////
 
 
+  // Return the public session interface bound to this policy and store.
   return Auth;
 
 };/////////////////////////// createInterface END /////////////////////////////

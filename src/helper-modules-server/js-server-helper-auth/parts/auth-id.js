@@ -155,11 +155,15 @@ const createInterface = function (Lib, CONFIG, ERRORS) { // eslint-disable-line 
       // outside TOKEN_CHARSET. This is what makes the parse unambiguous
       // rather than merely positional.
       for (let i = 0; i < token_key.length; i++) {
+        // Reject a key outside the credential alphabet.
         if (TOKEN_CHARSET.indexOf(token_key[i]) === -1) {
           return null;
         }
       }
+
+      // Check the secret against the same credential alphabet.
       for (let i = 0; i < token_secret.length; i++) {
+        // Reject a secret containing an invalid character.
         if (TOKEN_CHARSET.indexOf(token_secret[i]) === -1) {
           return null;
         }
@@ -183,6 +187,7 @@ const createInterface = function (Lib, CONFIG, ERRORS) { // eslint-disable-line 
     *********************************************************************/
     generateTokenKey: function () {
 
+      // Return a fresh key with the required width and alphabet.
       return Lib.Crypto.generateRandomString(TOKEN_CHARSET, TOKEN_KEY_LENGTH);
 
     },
@@ -195,6 +200,7 @@ const createInterface = function (Lib, CONFIG, ERRORS) { // eslint-disable-line 
     *********************************************************************/
     generateTokenSecret: function () {
 
+      // Return a fresh secret in the format expected by the parser.
       return Lib.Crypto.generateRandomString(TOKEN_CHARSET, TOKEN_SECRET_LENGTH);
 
     },
@@ -370,7 +376,7 @@ const createInterface = function (Lib, CONFIG, ERRORS) { // eslint-disable-line 
   };///////////////////////////Private Functions END///////////////////////////////
 
 
+  // Return the credential parsing and formatting interface.
   return AuthId;
 
 };/////////////////////////// createInterface END ////////////////////////////////
-

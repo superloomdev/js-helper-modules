@@ -126,6 +126,7 @@ const createInterface = function (Lib, CONFIG, ERRORS) { // eslint-disable-line 
       // Append the base64url-encoded signature and return the compact JWS
       const signature_segment = Jwt.base64UrlEncodeBuffer(sig);
 
+      // Return the signed token in compact form.
       return signing_input + '.' + signature_segment;
 
     },
@@ -159,6 +160,8 @@ const createInterface = function (Lib, CONFIG, ERRORS) { // eslint-disable-line 
 
       // Split into exactly 3 segments; any other count is malformed
       const parts = options.jwt.split('.');
+
+      // Reject tokens that do not contain a header, payload, and signature.
       if (parts.length !== 3) {
         return { success: false, claims: null, error_code: 'MALFORMED' };
       }
@@ -166,12 +169,17 @@ const createInterface = function (Lib, CONFIG, ERRORS) { // eslint-disable-line 
       // Decode and parse the header and payload segments
       let header;
       let claims;
+
+      // Parse both encoded JSON segments before checking the token.
       try {
 
+        // Decode the header and claims from their wire representation.
         const header_decoded = Jwt.base64UrlDecode(parts[0]);
         const claims_decoded = Jwt.base64UrlDecode(parts[1]);
         header = Lib.Utils.stringToJSON(header_decoded);
         claims = Lib.Utils.stringToJSON(claims_decoded);
+
+        // Treat an unparseable header or claims segment as malformed.
         if (Lib.Utils.isNull(header) || Lib.Utils.isNull(claims)) {
           throw new Error('JWT decode failed');
         }
@@ -196,6 +204,8 @@ const createInterface = function (Lib, CONFIG, ERRORS) { // eslint-disable-line 
 
       // Decode the provided signature from base64url
       let provided_sig;
+
+      // Decode the submitted signature before comparing its bytes.
       try {
 
         provided_sig = Buffer.from(
@@ -319,7 +329,7 @@ const createInterface = function (Lib, CONFIG, ERRORS) { // eslint-disable-line 
   };///////////////////////////Public Functions END////////////////////////////////
 
 
+  // Return the token signing and verification helpers.
   return Jwt;
 
 };/////////////////////////// createInterface END ////////////////////////////////
-

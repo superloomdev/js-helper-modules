@@ -138,6 +138,7 @@ const createInterface = function (Lib, CONFIG, ERRORS) { // eslint-disable-line 
     *********************************************************************/
     getFieldNames: function () {
 
+      // Return the persisted fields in the canonical record order.
       return [
         'tenant_id', 'actor_id', 'actor_type', 'token_key', 'token_secret_hash',
         'refresh_token_hash', 'refresh_family_id',
@@ -281,7 +282,7 @@ const createInterface = function (Lib, CONFIG, ERRORS) { // eslint-disable-line 
   };///////////////////////////Private Functions END///////////////////////////////
 
 
+  // Return the canonical session record helpers.
   return RecordShape;
 
 };/////////////////////////// createInterface END ////////////////////////////////
-
