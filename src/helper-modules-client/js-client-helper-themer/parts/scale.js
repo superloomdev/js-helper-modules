@@ -27,6 +27,7 @@ export default function loader (shared_libs, config, errors) {
   const CONFIG = config;
   const ERRORS = errors;
 
+  // Return the built interface
   return createInterface(Lib, CONFIG, ERRORS);
 
 };/////////////////////////// Module-Loader END /////////////////////////////////
@@ -104,10 +105,12 @@ const createInterface = function (Lib, CONFIG, ERRORS) {
       // Walk up from the base, widening the increment every four steps
       let value = seeds.base;
 
+      // Add the widening increment each step
       for (let n = 2; n <= params.step; n++) {
         value += (Math.floor(((n - 2) / 4) + 1) * 2);
       }
 
+      // Return the accumulated value at the requested step
       return value;
 
     },
@@ -134,6 +137,7 @@ const createInterface = function (Lib, CONFIG, ERRORS) {
         throw new TypeError('[helper-themer] template.scales.geometric.base ' + ERRORS.MUST_BE_POSITIVE_NUMBER);
       }
 
+      // Require a positive geometric ratio
       if (!Lib.Utils.isNumber(seeds.ratio) || seeds.ratio <= 0) {
         throw new TypeError('[helper-themer] template.scales.geometric.ratio ' + ERRORS.MUST_BE_POSITIVE_NUMBER);
       }
@@ -174,6 +178,7 @@ const createInterface = function (Lib, CONFIG, ERRORS) {
         throw new TypeError('[helper-themer] tokens.' + token_name + '.scale ' + ERRORS.MUST_BE_KNOWN_SCALE);
       }
 
+      // Return the resolved generator
       return generator;
 
     },
@@ -188,6 +193,7 @@ const createInterface = function (Lib, CONFIG, ERRORS) {
 
       // Filter out the lookup helpers so only real generators are reported
       return Object.keys(Scale).filter(function (key) {
+        // Keep the real generator names
         return !_Scale.isReserved(key);
       });
 
@@ -213,8 +219,12 @@ const createInterface = function (Lib, CONFIG, ERRORS) {
 
       // Built-in generators are every public key except the lookup helpers
       const keys = Object.keys(Scale);
+
+      // Copy each built-in generator into the lookup
       for (let i = 0; i < keys.length; i++) {
         const key = keys[i];
+
+        // Skip the lookup helpers
         if (!_Scale.isReserved(key)) {
           lookup[key] = Scale[key];
         }
@@ -223,10 +233,13 @@ const createInterface = function (Lib, CONFIG, ERRORS) {
       // Custom generators from config merge in after built-ins
       const custom = CONFIG.SCALE_GENERATORS || {};
       const customKeys = Object.keys(custom);
+
+      // Merge each custom generator
       for (let i = 0; i < customKeys.length; i++) {
         lookup[customKeys[i]] = custom[customKeys[i]];
       }
 
+      // Return the lookup table
       return lookup;
 
     },

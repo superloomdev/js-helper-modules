@@ -44,6 +44,7 @@ export default function loader (shared_libs, config, errors) {
   // The color part rides in on the container, keeping the parts signature uniform
   const Color = shared_libs.Color;
 
+  // Return the built interface
   return createInterface(Lib, CONFIG, ERRORS, Color);
 
 };/////////////////////////// Module-Loader END ////////////////////////////////
@@ -131,6 +132,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Color) {
       const table = _Emit.tables()[platform];
       const emitter = table[group];
 
+      // Pass an unknown group through untouched
       if (!emitter) {
         return value;
       }
@@ -170,44 +172,64 @@ const createInterface = function (Lib, CONFIG, ERRORS, Color) {
     *********************************************************************/
     webTable: function () {
 
+      // Return the web emitter table
       return {
 
         color: function (v) {
+
+          // Return the value unchanged
           return v;
         },
 
         dimension: function (v, ctx) {
+
+          // Return the value in rem
           return (v / ctx.base_font_size) + 'rem';
         },
 
         fontSize: function (v, ctx) {
+
+          // Return the size in rem
           return (v / ctx.base_font_size) + 'rem';
         },
 
         letterSpacing: function (v) {
+
+          // Return the spacing in px
           return v + 'px';
         },
 
         duration: function (v) {
+
+          // Return the duration in ms
           return v + 'ms';
         },
 
         easing: function (v) {
+
+          // Return segment easings unchanged
           if (Lib.Utils.isObject(v) && !Array.isArray(v) && v.segments === true) {
             return v;
           }
+          // Return the cubic-bezier string
           return 'cubic-bezier(' + v.join(', ') + ')';
         },
 
         raw: function (v) {
+
+          // Return the value unchanged
           return v;
         },
 
         spring: function (v) {
+
+          // Return the value unchanged
           return v;
         },
 
         viewport: function (v) {
+
+          // Return the viewport width string
           return v.vw + 'vw';
         },
 
@@ -227,41 +249,60 @@ const createInterface = function (Lib, CONFIG, ERRORS, Color) {
     *********************************************************************/
     nativeTable: function () {
 
+      // Return the native emitter table
       return {
 
         color: function (v) {
+
+          // Return the color unchanged
           return v;
         },
 
         dimension: function (v) {
+
+          // Return the dimension unchanged
           return v;
         },
 
         fontSize: function (v) {
+
+          // Return the size unchanged
           return v;
         },
 
         letterSpacing: function (v) {
+
+          // Return the spacing unchanged
           return v;
         },
 
         duration: function (v) {
+
+          // Return the duration unchanged
           return v;
         },
 
         easing: function (v) {
+
+          // Return the easing unchanged
           return v;
         },
 
         raw: function (v) {
+
+          // Return the value unchanged
           return v;
         },
 
         spring: function (v) {
+
+          // Return the value unchanged
           return v;
         },
 
         viewport: function (v) {
+
+          // Return the viewport unchanged
           return v;
         },
 
@@ -294,6 +335,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Color) {
         // Validate the color through the Color part so a malformed value is caught here
         Color.parseHex(l.color);
 
+        // Assemble the fields for one CSS shadow layer
         const parts = [
           (l.inset ? 'inset' : null),
           l.x + 'px',
@@ -303,6 +345,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Color) {
           l.color
         ];
 
+        // Return the joined layer
         return parts.filter(Boolean).join(' ');
 
       });
@@ -366,11 +409,16 @@ const createInterface = function (Lib, CONFIG, ERRORS, Color) {
       const out = {
         fontSize: (v.fontSize / ctx.base_font_size) + 'rem'
       };
+
+      // Emit the pixel line height in rem
       if (v.lineHeightPx !== undefined) {
         out.lineHeight = (v.lineHeightPx / ctx.base_font_size) + 'rem';
       } else if (v.lineHeight !== undefined) {
+        // Emit the ratio line height
         out.lineHeight = String(v.lineHeight);
       }
+
+      // Emit the letter spacing in px
       if (v.letterSpacing !== undefined) {
         out.letterSpacing = v.letterSpacing + 'px';
       }
@@ -390,13 +438,17 @@ const createInterface = function (Lib, CONFIG, ERRORS, Color) {
 
       // v2 C4: per-breakpoint overrides, each emitted through the same projection
       if (v.breakpoints !== undefined) {
+        // Start the breakpoint map
         out.breakpoints = {};
         const bpKeys = Object.keys(v.breakpoints);
+
+        // Emit each breakpoint override
         for (let i = 0; i < bpKeys.length; i++) {
           out.breakpoints[bpKeys[i]] = _Emit.webTypeSet(v.breakpoints[bpKeys[i]], ctx);
         }
       }
 
+      // Return the declaration block
       return out;
 
     },
@@ -419,11 +471,16 @@ const createInterface = function (Lib, CONFIG, ERRORS, Color) {
       const out = {
         fontSize: v.fontSize
       };
+
+      // Emit the absolute line height
       if (v.lineHeightPx !== undefined) {
         out.lineHeight = v.lineHeightPx;
       } else if (v.lineHeight !== undefined) {
+        // Emit the rounded ratio line height
         out.lineHeight = Math.round(v.fontSize * v.lineHeight);
       }
+
+      // Emit the letter spacing
       if (v.letterSpacing !== undefined) {
         out.letterSpacing = v.letterSpacing;
       }
@@ -444,13 +501,17 @@ const createInterface = function (Lib, CONFIG, ERRORS, Color) {
 
       // v2 C4: per-breakpoint overrides, each emitted through the same projection
       if (v.breakpoints !== undefined) {
+        // Start the breakpoint map
         out.breakpoints = {};
         const bpKeys = Object.keys(v.breakpoints);
+
+        // Emit each breakpoint override
         for (let i = 0; i < bpKeys.length; i++) {
           out.breakpoints[bpKeys[i]] = _Emit.nativeTypeSet(v.breakpoints[bpKeys[i]]);
         }
       }
 
+      // Return the text style fragment
       return out;
 
     }

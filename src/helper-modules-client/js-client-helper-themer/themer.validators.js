@@ -28,6 +28,7 @@ export default function loader (shared_libs, errors, color) {
   const ERRORS = errors;
   const Color = color;
 
+  // Return the built interface
   return createInterface(Lib, ERRORS, Color);
 
 };/////////////////////////// Module-Loader END /////////////////////////////////
@@ -43,8 +44,10 @@ const VARIANT_FORMS = Object.freeze(['compact', 'medium', 'expanded']);
 const VARIANT_PLATFORMS = Object.freeze(['web', 'ios', 'android', 'macos', 'windows']);
 const VARIANT_NAMES = Object.freeze(
   VARIANT_FORMS.map(function (f) {
+    // Return the form key
     return 'form.' + f;
   }).concat(VARIANT_PLATFORMS.map(function (p) {
+    // Return the platform key
     return 'platform.' + p;
   }))
 );
@@ -107,8 +110,14 @@ const createInterface = function (Lib, ERRORS, Color) {
       if (!Lib.Utils.isObject(CONFIG.SCALE_GENERATORS) || Array.isArray(CONFIG.SCALE_GENERATORS)) {
         _Validators.fail('CONFIG.SCALE_GENERATORS', ERRORS.MUST_BE_PLAIN_OBJECT);
       }
+
+      // Read the declared generator names
       const generatorKeys = Object.keys(CONFIG.SCALE_GENERATORS);
+
+      // Check each declared generator
       for (let i = 0; i < generatorKeys.length; i++) {
+
+        // Refuse a non-function generator
         if (!Lib.Utils.isFunction(CONFIG.SCALE_GENERATORS[generatorKeys[i]])) {
           _Validators.fail('CONFIG.SCALE_GENERATORS.' + generatorKeys[i], ERRORS.MUST_BE_KNOWN_SCALE);
         }
@@ -159,6 +168,7 @@ const createInterface = function (Lib, ERRORS, Color) {
 
       }
 
+      // Return the collected report
       return {
         success: Lib.Utils.isEmptyArray(found),
         errors: found
@@ -209,10 +219,16 @@ const createInterface = function (Lib, ERRORS, Color) {
 
       // The ramp is the ordered neutral scale for ramp-relative rules
       if (!Lib.Utils.isNullOrUndefined(template.ramp)) {
+
+        // Require a non-empty array
         if (!Array.isArray(template.ramp) || Lib.Utils.isEmptyArray(template.ramp)) {
           _Validators.fail('template.ramp', ERRORS.MUST_BE_NON_EMPTY_ARRAY);
         }
+
+        // Check each ramp step
         for (let i = 0; i < template.ramp.length; i++) {
+
+          // Refuse a non-color step
           if (!Lib.Utils.isString(template.ramp[i]) || !_Validators.isParsableColor(template.ramp[i])) {
             _Validators.fail('template.ramp[' + i + ']', ERRORS.MUST_BE_COLOR);
           }
@@ -221,6 +237,8 @@ const createInterface = function (Lib, ERRORS, Color) {
 
       // Polarity must be exactly light or dark when present
       if (!Lib.Utils.isNullOrUndefined(template.polarity)) {
+
+        // Refuse an unknown polarity
         if (template.polarity !== 'light' && template.polarity !== 'dark') {
           _Validators.fail('template.polarity', ERRORS.MUST_BE_KNOWN_POLARITY);
         }
@@ -228,11 +246,17 @@ const createInterface = function (Lib, ERRORS, Color) {
 
       // Contrast rules must be an array of [String, String, Number?]
       if (!Lib.Utils.isNullOrUndefined(template.contrast_rules)) {
+
+        // Require an array of rules
         if (!Array.isArray(template.contrast_rules)) {
           _Validators.fail('template.contrast_rules', ERRORS.MUST_BE_VALID_CONTRAST_RULE);
         }
+
+        // Check each rule
         for (let i = 0; i < template.contrast_rules.length; i++) {
           const rule = template.contrast_rules[i];
+
+          // Refuse a malformed rule
           if (!Array.isArray(rule) || rule.length < 2 || rule.length > 3
             || !Lib.Utils.isString(rule[0]) || !Lib.Utils.isString(rule[1])
             || (rule.length === 3 && !Lib.Utils.isNumber(rule[2]))
@@ -275,10 +299,13 @@ const createInterface = function (Lib, ERRORS, Color) {
       // Collect every token whose group is not recognized, naming them all at once
       const unknown = [];
 
+      // Read the token names
       const names = Object.keys(meta);
 
+      // Check each metadata entry
       for (let i = 0; i < names.length; i++) {
 
+        // Read the entry
         const entry = meta[names[i]];
 
         // An entry without a group defaults to raw, which is always valid
@@ -293,6 +320,7 @@ const createInterface = function (Lib, ERRORS, Color) {
           continue;
         }
 
+        // Collect an unknown group
         if (!Lib.Utils.inArray(knownGroups, entry.group)) {
           unknown.push(names[i] + ' (group: ' + entry.group + ')');
         }
@@ -327,12 +355,15 @@ const createInterface = function (Lib, ERRORS, Color) {
       // Check each entry so the failure names the offending index
       for (let i = 0; i < layers.length; i++) {
 
+        // Refuse a non-object layer
         if (!Lib.Utils.isObject(layers[i]) || Array.isArray(layers[i])) {
           _Validators.fail('layers[' + i + ']', ERRORS.MUST_BE_PLAIN_OBJECT);
         }
 
         // Polarity in a layer must be exactly light or dark when present
         if (!Lib.Utils.isNullOrUndefined(layers[i].polarity)) {
+
+          // Refuse an unknown polarity
           if (layers[i].polarity !== 'light' && layers[i].polarity !== 'dark') {
             _Validators.fail('layers[' + i + '].polarity', ERRORS.MUST_BE_KNOWN_POLARITY);
           }
@@ -343,18 +374,28 @@ const createInterface = function (Lib, ERRORS, Color) {
           _Validators.fail('layers[' + i + '].tokens', ERRORS.MUST_BE_PLAIN_OBJECT);
         }
 
+        // Read the layer's scale pins
         const scales = layers[i].scales;
+
+        // Skip a layer with no scale pins
         if (Lib.Utils.isNullOrUndefined(scales)) {
           continue;
         }
+
+        // Refuse a non-object scales map
         if (!Lib.Utils.isObject(scales) || Array.isArray(scales)) {
           _Validators.fail('layers[' + i + '].scales', ERRORS.MUST_BE_PLAIN_OBJECT);
         }
+
+        // Check each pinned scale
         for (const name of Object.keys(scales)) {
           const path = 'layers[' + i + '].scales.' + name;
+
+          // Check the root size as a number
           if (name === 'base_font_size') {
             Validators.assertPositiveNumber(scales[name], path);
           } else if (!Lib.Utils.isObject(scales[name]) || Array.isArray(scales[name])) {
+            // Refuse a non-object seed
             _Validators.fail(path, ERRORS.MUST_BE_PLAIN_OBJECT);
           }
         }
@@ -385,6 +426,8 @@ const createInterface = function (Lib, ERRORS, Color) {
 
       // Every option key is one of five; anything else is a caller bug and fails by name
       for (const key of Object.keys(options)) {
+
+        // Refuse an unknown option key
         if (key !== 'contrast' && key !== 'min_contrast_ratio' && key !== 'motion_factor' && key !== 'variant' && key !== 'adaptive') {
           _Validators.fail('options.' + key, ERRORS.MUST_BE_KNOWN_OPTION);
         }
@@ -408,11 +451,17 @@ const createInterface = function (Lib, ERRORS, Color) {
       // The variant selection (v9): a form and a platform, each naming a
       // variant the contract allows
       if (!Lib.Utils.isNullOrUndefined(options.variant)) {
+
+        // Refuse a non-object variant
         if (!Lib.Utils.isObject(options.variant) || Array.isArray(options.variant)) {
           _Validators.fail('options.variant', ERRORS.MUST_BE_PLAIN_OBJECT);
         }
+
+        // Check each selection key
         for (const key of Object.keys(options.variant)) {
           const allowed = VARIANT_SELECTION_KEYS[key];
+
+          // Refuse an unknown or out-of-list selection
           if (allowed === undefined || !Lib.Utils.inArray(allowed, options.variant[key])) {
             _Validators.fail('options.variant.' + key, ERRORS.MUST_BE_KNOWN_VARIANT_SELECTION);
           }
@@ -481,20 +530,31 @@ const createInterface = function (Lib, ERRORS, Color) {
       if (!Lib.Utils.isObject(theme) || Array.isArray(theme)) {
         _Validators.fail('theme', ERRORS.MUST_BE_PLAIN_OBJECT);
       }
+
+      // Require the token map
       if (!Lib.Utils.isObject(theme.tokens) || Array.isArray(theme.tokens)) {
         _Validators.fail('theme.tokens', ERRORS.MUST_BE_PLAIN_OBJECT);
       }
+
+      // Read the options bundle
       const opts = options || {};
+
+      // Refuse a non-object options bundle
       if (!Lib.Utils.isObject(opts) || Array.isArray(opts)) {
         _Validators.fail('options', ERRORS.MUST_BE_PLAIN_OBJECT);
       }
+
+      // Require string names in the required-token list
       if (opts.required !== undefined && !_Validators.isStringArray(opts.required)) {
         _Validators.fail('options.required', ERRORS.MUST_BE_STRING_ARRAY);
       }
+
+      // Require string names in the supported-token list
       if (opts.supported !== undefined && !_Validators.isStringArray(opts.supported)) {
         _Validators.fail('options.supported', ERRORS.MUST_BE_STRING_ARRAY);
       }
 
+      // Collect the report pieces
       const errors = [];
       const warnings = [];
       const tokens = theme.tokens;
@@ -503,7 +563,11 @@ const createInterface = function (Lib, ERRORS, Color) {
 
       // Check required tokens: each must be present in the theme
       const required = opts.required || [];
+
+      // Check each required token
       for (let i = 0; i < required.length; i++) {
+
+        // Record a missing required token
         if (!Object.prototype.hasOwnProperty.call(tokens, required[i])) {
           errors.push(_Validators.contractEntry('CONTRACT_MISSING_TOKEN', required[i]));
         }
@@ -511,7 +575,10 @@ const createInterface = function (Lib, ERRORS, Color) {
 
       // Check every token in the theme against the contract
       const themeKeys = Object.keys(tokens);
+
+      // Check each theme token
       for (let i = 0; i < themeKeys.length; i++) {
+        // Read the token name and value
         const name = themeKeys[i];
         const value = tokens[name];
 
@@ -530,9 +597,14 @@ const createInterface = function (Lib, ERRORS, Color) {
         if (_Validators.isAlias(value)) {
           continue;
         }
+
+        // Skip checking a rule or generator of a checked type
         if (_Validators.isRuleOrGenerator(value)) {
+          // Read the token's declared type
           const tokenDef = contractTokens[name];
           const groupDef = contractGroups[tokenDef.group];
+
+          // Skip a type the generator can produce
           if (groupDef.type === 'color' || groupDef.type === 'number' || groupDef.type === 'typeSet') {
             continue;
           }
@@ -542,11 +614,14 @@ const createInterface = function (Lib, ERRORS, Color) {
         const tokenDef = contractTokens[name];
         const groupDef = contractGroups[tokenDef.group];
         const typeError = _Validators.checkContractValue(name, value, tokenDef, groupDef);
+
+        // Record a type failure
         if (typeError) {
           errors.push(typeError);
         }
       }
 
+      // Return the contract report
       return {
         success: Lib.Utils.isEmptyArray(errors),
         errors: errors,
@@ -698,35 +773,54 @@ const createInterface = function (Lib, ERRORS, Color) {
     *********************************************************************/
     checkVariants: function (variants) {
 
+      // Pass when no variants are declared
       if (Lib.Utils.isNullOrUndefined(variants)) {
         return;
       }
 
+
+      // Refuse a non-object variants map
       if (!Lib.Utils.isObject(variants) || Array.isArray(variants)) {
         _Validators.fail('template.variants', ERRORS.MUST_BE_PLAIN_OBJECT);
       }
 
+
+      // Read the variant names
       const keys = Object.keys(variants);
+
+      // Check each variant
       for (let i = 0; i < keys.length; i++) {
+        // Read the variant key and path
         const key = keys[i];
         const path = 'template.variants.' + key;
 
+        // Refuse an unknown variant name
         if (!Lib.Utils.inArray(VARIANT_NAMES, key)) {
           _Validators.fail(path, ERRORS.MUST_BE_KNOWN_VARIANT);
         }
 
+
+        // Read the variant entry
         const entry = variants[key];
+
+        // Refuse a non-object variant entry
         if (!Lib.Utils.isObject(entry) || Array.isArray(entry)) {
           _Validators.fail(path, ERRORS.MUST_BE_PLAIN_OBJECT);
         }
 
+        // Read the entry's fields
         const fields = Object.keys(entry);
+
+        // Refuse any field other than tokens
         for (let j = 0; j < fields.length; j++) {
+
+          // Fail the extra field
           if (fields[j] !== 'tokens') {
             _Validators.fail(path + '.' + fields[j], ERRORS.MUST_BE_VARIANT_TOKENS_ONLY);
           }
         }
 
+        // Require the tokens object
         if (!Lib.Utils.isObject(entry.tokens) || Array.isArray(entry.tokens)) {
           _Validators.fail(path + '.tokens', ERRORS.MUST_BE_PLAIN_OBJECT);
         }
@@ -766,6 +860,7 @@ const createInterface = function (Lib, ERRORS, Color) {
 
       // Every list option is a set of token names, so any non-string element is a bug
       return Array.isArray(value) && value.every(function (item) {
+        // Return whether the item is a string
         return Lib.Utils.isString(item);
       });
 
@@ -786,6 +881,7 @@ const createInterface = function (Lib, ERRORS, Color) {
         Color.parseHex(value);
         return true;
       } catch {
+        // Report the value unparsable
         return false;
       }
 
@@ -836,6 +932,7 @@ const createInterface = function (Lib, ERRORS, Color) {
         return true;
       }
 
+      // Report neither shape
       return false;
 
     },
@@ -853,10 +950,13 @@ const createInterface = function (Lib, ERRORS, Color) {
     *********************************************************************/
     checkContractValue: function (name, value, tokenDef, groupDef) {
 
+      // Read the declared type
       const type = groupDef.type;
 
       // color: lowercase #rrggbb or #rrggbbaa, or rgba(...)
       if (type === 'color') {
+
+        // Report an invalid color
         if (!Lib.Utils.isString(value) || !_Validators.isValidColor(value)) {
           return _Validators.contractEntry('CONTRACT_INVALID_VALUE', name);
         }
@@ -865,6 +965,8 @@ const createInterface = function (Lib, ERRORS, Color) {
 
       // viewport: object with viewport: true and vw >= 0 (v2 C3)
       if (tokenDef.emit === 'viewport') {
+
+        // Report an invalid viewport
         if (!_Validators.isValidViewport(value)) {
           return _Validators.contractEntry('CONTRACT_INVALID_VALUE', name);
         }
@@ -873,19 +975,28 @@ const createInterface = function (Lib, ERRORS, Color) {
 
       // number: finite number; groups with range: [min, max] enforce it
       if (type === 'number') {
+
+        // Report a non-finite number
         if (!Lib.Utils.isNumber(value) || !Number.isFinite(value)) {
           return _Validators.contractEntry('CONTRACT_INVALID_VALUE', name);
         }
+
+        // Enforce the declared range
         if (Array.isArray(groupDef.range)) {
+
+          // Report an out-of-range number
           if (value < groupDef.range[0] || value > groupDef.range[1]) {
             return _Validators.contractEntry('CONTRACT_INVALID_VALUE', name);
           }
         }
+        // Pass a valid number
         return undefined;
       }
 
       // typeSet: object with type_set, font_size, line_height_px, etc.
       if (type === 'typeSet') {
+
+        // Report an invalid type set
         if (!_Validators.isValidTypeSet(value)) {
           return _Validators.contractEntry('CONTRACT_INVALID_VALUE', name);
         }
@@ -894,6 +1005,8 @@ const createInterface = function (Lib, ERRORS, Color) {
 
       // font: family strings or weight integers
       if (type === 'font') {
+
+        // Report an invalid font
         if (!_Validators.isValidFont(name, value)) {
           return _Validators.contractEntry('CONTRACT_INVALID_VALUE', name);
         }
@@ -902,22 +1015,34 @@ const createInterface = function (Lib, ERRORS, Color) {
 
       // motion: duration (number >= 0), easing (array of 4 or segments object), or spring object
       if (type === 'motion') {
+
+        // Check a spring motion
         if (tokenDef.emit === 'spring') {
+
+          // Report an invalid spring
           if (!_Validators.isValidSpring(value)) {
             return _Validators.contractEntry('CONTRACT_INVALID_VALUE', name);
           }
         } else if (tokenDef.emit === 'easing') {
+
+          // Check the segments form
           if (Lib.Utils.isObject(value) && !Array.isArray(value) && value.segments === true) {
+
+            // Report invalid segments
             if (!_Validators.isValidSegments(value)) {
               return _Validators.contractEntry('CONTRACT_INVALID_VALUE', name);
             }
           } else if (!Array.isArray(value) || value.length !== 4
             || !value.every(function (n) {
+              // Return whether the entry is finite
               return Lib.Utils.isNumber(n) && Number.isFinite(n);
             })) {
+            // Report a malformed easing array
             return _Validators.contractEntry('CONTRACT_INVALID_VALUE', name);
           }
         } else {
+
+          // Report an invalid duration
           if (!Lib.Utils.isNumber(value) || !Number.isFinite(value) || value < 0) {
             return _Validators.contractEntry('CONTRACT_INVALID_VALUE', name);
           }
@@ -927,15 +1052,21 @@ const createInterface = function (Lib, ERRORS, Color) {
 
       // enum: string in the token's values list
       if (type === 'enum') {
+        // Read the allowed values
         const allowed = tokenDef.values || [];
+
+        // Report a value outside the list
         if (!Lib.Utils.isString(value) || !Lib.Utils.inArray(allowed, value)) {
           return _Validators.contractEntry('CONTRACT_INVALID_VALUE', name);
         }
+        // Pass a listed value
         return undefined;
       }
 
       // shadow: object with shadow: true and layers array
       if (type === 'shadow') {
+
+        // Report an invalid shadow
         if (!_Validators.isValidShadow(value)) {
           return _Validators.contractEntry('CONTRACT_INVALID_VALUE', name);
         }
@@ -944,6 +1075,8 @@ const createInterface = function (Lib, ERRORS, Color) {
 
       // icon: object with icon: true, a viewBox and non-empty path data (v4)
       if (type === 'icon') {
+
+        // Report an invalid icon
         if (!_Validators.isValidIcon(value)) {
           return _Validators.contractEntry('CONTRACT_INVALID_VALUE', name);
         }
@@ -978,6 +1111,7 @@ const createInterface = function (Lib, ERRORS, Color) {
         return true;
       }
 
+      // Reject a color outside the accepted hex and rgba forms
       return false;
 
     },
@@ -996,6 +1130,8 @@ const createInterface = function (Lib, ERRORS, Color) {
       if (!Lib.Utils.isObject(value) || Array.isArray(value)) {
         return false;
       }
+
+      // Reject a missing marker
       if (value.type_set !== true) {
         return false;
       }
@@ -1032,42 +1168,68 @@ const createInterface = function (Lib, ERRORS, Color) {
 
       // v2 C4: optional per-breakpoint overrides
       if (value.breakpoints !== undefined) {
+
+        // Reject a non-object overrides map
         if (!Lib.Utils.isObject(value.breakpoints) || Array.isArray(value.breakpoints)) {
           return false;
         }
+
+        // Read the breakpoint names
         const bpKeys = Object.keys(value.breakpoints);
+
+        // Check each override
         for (let i = 0; i < bpKeys.length; i++) {
+          // Read the override
           const bp = value.breakpoints[bpKeys[i]];
+
+          // Reject a non-object override
           if (!Lib.Utils.isObject(bp) || Array.isArray(bp)) {
             return false;
           }
+
+          // Reject a false marker
           if (bp.type_set !== undefined && bp.type_set !== true) {
             return false;
           }
+
+          // Reject a ratio line height
           if (bp.line_height !== undefined) {
             return false;
           }
+
+          // Require a finite positive font size
           if (!Lib.Utils.isNumber(bp.font_size) || !Number.isFinite(bp.font_size) || bp.font_size <= 0) {
             return false;
           }
+
+          // Require finite, nonnegative pixel line height when supplied
           if (bp.line_height_px !== undefined && (!Lib.Utils.isNumber(bp.line_height_px) || !Number.isFinite(bp.line_height_px) || bp.line_height_px < 0)) {
             return false;
           }
+
+          // Require finite letter spacing when supplied
           if (bp.letter_spacing !== undefined && (!Lib.Utils.isNumber(bp.letter_spacing) || !Number.isFinite(bp.letter_spacing))) {
             return false;
           }
+
+          // Require a weight from 100 to 900 in steps of 100
           if (bp.weight !== undefined && (!Number.isInteger(bp.weight) || bp.weight < 100 || bp.weight > 900 || bp.weight % 100 !== 0)) {
             return false;
           }
+
+          // Limit the font family to sans, serif or mono
           if (bp.font_family !== undefined && bp.font_family !== 'sans' && bp.font_family !== 'serif' && bp.font_family !== 'mono') {
             return false;
           }
+
+          // Reject nested overrides
           if (bp.breakpoints !== undefined) {
             return false;
           }
         }
       }
 
+      // Accept the type set and its breakpoint overrides
       return true;
 
     },
@@ -1093,6 +1255,7 @@ const createInterface = function (Lib, ERRORS, Color) {
         return Number.isInteger(value) && value >= 100 && value <= 900 && value % 100 === 0;
       }
 
+      // Report an unknown font field
       return false;
 
     },
@@ -1111,6 +1274,8 @@ const createInterface = function (Lib, ERRORS, Color) {
       if (!Lib.Utils.isObject(value) || Array.isArray(value)) {
         return false;
       }
+
+      // Reject a missing marker
       if (value.shadow !== true) {
         return false;
       }
@@ -1122,18 +1287,29 @@ const createInterface = function (Lib, ERRORS, Color) {
 
       // Each layer must have finite x, y, blur, spread and a color string or alias
       for (let i = 0; i < value.layers.length; i++) {
+        // Read the layer
         const layer = value.layers[i];
+
+        // Reject a non-object layer
         if (!Lib.Utils.isObject(layer) || Array.isArray(layer)) {
           return false;
         }
+
+        // Check the geometry fields
         for (const field of ['x', 'y', 'blur', 'spread']) {
+
+          // Reject a non-finite field
           if (!Lib.Utils.isNumber(layer[field]) || !Number.isFinite(layer[field])) {
             return false;
           }
         }
+
+        // Reject a negative blur
         if (layer.blur < 0) {
           return false;
         }
+
+        // Reject a bad layer color
         if (!_Validators.isAlias(layer.color) && !(Lib.Utils.isString(layer.color) && _Validators.isValidColor(layer.color))) {
           return false;
         }
@@ -1148,6 +1324,7 @@ const createInterface = function (Lib, ERRORS, Color) {
         return false;
       }
 
+      // Accept the shadow after all layers pass
       return true;
 
     },
@@ -1165,20 +1342,30 @@ const createInterface = function (Lib, ERRORS, Color) {
     *********************************************************************/
     isValidViewport: function (value) {
 
+      // Reject a non-object
       if (!Lib.Utils.isObject(value) || Array.isArray(value)) {
         return false;
       }
+
+      // Reject a missing marker
       if (value.viewport !== true) {
         return false;
       }
+
+      // Require a finite, nonnegative viewport width
       if (!Lib.Utils.isNumber(value.vw) || !Number.isFinite(value.vw) || value.vw < 0) {
         return false;
       }
+
+      // Read the key set
       const keys = Object.keys(value);
+
+      // Require only the viewport marker and width
       if (keys.length !== 2) {
         return false;
       }
 
+      // Accept the viewport literal
       return true;
 
     },
@@ -1198,26 +1385,40 @@ const createInterface = function (Lib, ERRORS, Color) {
     *********************************************************************/
     isValidSpring: function (value) {
 
+      // Reject a non-object
       if (!Lib.Utils.isObject(value) || Array.isArray(value)) {
         return false;
       }
+
+      // Reject a missing marker
       if (value.spring !== true) {
         return false;
       }
+
+      // Require finite, positive stiffness
       if (!Lib.Utils.isNumber(value.stiffness) || !Number.isFinite(value.stiffness) || value.stiffness <= 0) {
         return false;
       }
+
+      // Require finite, positive damping
       if (!Lib.Utils.isNumber(value.damping) || !Number.isFinite(value.damping) || value.damping <= 0) {
         return false;
       }
+
+      // Require finite, positive mass
       if (!Lib.Utils.isNumber(value.mass) || !Number.isFinite(value.mass) || value.mass <= 0) {
         return false;
       }
+
+      // Read the key set
       const keys = Object.keys(value);
+
+      // Require only the spring marker and its three parameters
       if (keys.length !== 4) {
         return false;
       }
 
+      // Accept the spring literal
       return true;
 
     },
@@ -1237,39 +1438,67 @@ const createInterface = function (Lib, ERRORS, Color) {
     *********************************************************************/
     isValidSegments: function (value) {
 
+      // Reject a non-object
       if (!Lib.Utils.isObject(value) || Array.isArray(value)) {
         return false;
       }
+
+      // Reject a missing marker
       if (value.segments !== true) {
         return false;
       }
+
+      // Reject a missing curves list
       if (!Array.isArray(value.curves) || value.curves.length < 1) {
         return false;
       }
+
+      // Track the previous time
       let prevT = -Infinity;
+
+      // Check each curve entry
       for (let i = 0; i < value.curves.length; i++) {
+        // Read the entry
         const entry = value.curves[i];
+
+        // Reject a malformed entry
         if (!Array.isArray(entry) || entry.length !== 2) {
           return false;
         }
+
+        // Read the time
         const t = entry[0];
+
+        // Reject a bad or non-increasing time
         if (!Lib.Utils.isNumber(t) || !Number.isFinite(t) || t < 0 || t > 1 || t <= prevT) {
           return false;
         }
+
+        // Read the curve
         const curve = entry[1];
+
+        // Reject a malformed curve
         if (!Array.isArray(curve) || curve.length !== 4 ||
           !curve.every(function (n) {
+            // Return whether the number is finite
             return Lib.Utils.isNumber(n) && Number.isFinite(n);
           })) {
           return false;
         }
+
+        // Track the time for the next entry
         prevT = t;
       }
+
+      // Read the key set
       const keys = Object.keys(value);
+
+      // Reject extra keys
       if (keys.length !== 2) {
         return false;
       }
 
+      // Accept the segments after every time and curve passes
       return true;
 
     },
@@ -1292,43 +1521,67 @@ const createInterface = function (Lib, ERRORS, Color) {
     *********************************************************************/
     isValidIcon: function (value) {
 
+      // Reject a non-object
       if (!Lib.Utils.isObject(value) || Array.isArray(value)) {
         return false;
       }
+
+      // Reject a missing marker
       if (value.icon !== true) {
         return false;
       }
+
+      // Reject a bad viewBox
       if (!_Validators.isValidViewBox(value.viewBox)) {
         return false;
       }
+
+      // Reject bad paths
       if (!_Validators.isValidIconPaths(value.paths)) {
         return false;
       }
 
       // sizes: optional map of positive integer keys to { viewBox, paths } variants
       const keys = Object.keys(value);
+
+      // Check the sizes map when present
       if (Object.prototype.hasOwnProperty.call(value, 'sizes')) {
+
+        // Reject a non-object sizes map
         if (!Lib.Utils.isObject(value.sizes) || Array.isArray(value.sizes)) {
           return false;
         }
+
+        // Read the size keys
         const sizeKeys = Object.keys(value.sizes);
+
+        // Check each size variant
         for (let i = 0; i < sizeKeys.length; i++) {
+          // Read the variant
           const variant = value.sizes[sizeKeys[i]];
+
+          // Reject a bad size key or shape
           if (!/^[1-9][0-9]*$/.test(sizeKeys[i]) || !Lib.Utils.isObject(variant) || Array.isArray(variant)) {
             return false;
           }
+
+          // Reject a malformed variant
           if (!_Validators.isValidViewBox(variant.viewBox) || !_Validators.isValidIconPaths(variant.paths)
               || Object.keys(variant).length !== 2) {
             return false;
           }
         }
+
+        // Require exactly four keys with sizes
         if (keys.length !== 4) {
           return false;
         }
       } else if (keys.length !== 3) {
+        // Reject extra keys without sizes
         return false;
       }
 
+      // Accept the icon and all supplied size variants
       return true;
 
     },
@@ -1344,19 +1597,29 @@ const createInterface = function (Lib, ERRORS, Color) {
     *********************************************************************/
     isValidViewBox: function (value) {
 
+      // Reject a non-string
       if (!Lib.Utils.isString(value)) {
         return false;
       }
+
+      // Split the four components
       const parts = value.split(' ');
+
+      // Reject a wrong count
       if (parts.length !== 4) {
         return false;
       }
+
+      // Check each component
       for (let i = 0; i < parts.length; i++) {
+
+        // Reject a non-numeric component
         if (!/^-?[0-9]+(\.[0-9]+)?$/.test(parts[i])) {
           return false;
         }
       }
 
+      // Report whether the size is positive
       return Number(parts[2]) > 0 && Number(parts[3]) > 0;
 
     },
@@ -1372,36 +1635,55 @@ const createInterface = function (Lib, ERRORS, Color) {
     *********************************************************************/
     isValidIconPaths: function (value) {
 
+      // Reject a missing path list
       if (!Array.isArray(value) || Lib.Utils.isEmptyArray(value)) {
         return false;
       }
+
+      // Check each path
       for (let i = 0; i < value.length; i++) {
+        // Read the path
         const path = value[i];
+
+        // Reject a non-object path
         if (!Lib.Utils.isObject(path) || Array.isArray(path)) {
           return false;
         }
+
+        // Reject an empty path
         if (!Lib.Utils.isString(path.d) || Lib.Utils.isEmptyString(path.d)) {
           return false;
         }
+
+        // Read the path's keys
         const keys = Object.keys(path);
+
+        // Check the fillRule form
         if (Object.prototype.hasOwnProperty.call(path, 'fillRule')) {
+
+          // Reject an unknown fillRule
           if (path.fillRule !== 'nonzero' && path.fillRule !== 'evenodd') {
             return false;
           }
+
+          // Reject extra keys beside fillRule
           if (keys.length !== 2) {
             return false;
           }
         } else if (keys.length !== 1) {
+          // Reject extra keys
           return false;
         }
       }
 
+      // Accept the icon path list after every entry passes
       return true;
 
     }
 
   };/////////////////////////// Private Functions END /////////////////////////////
 
+  // Return the public interface
   return Validators;
 
 };

@@ -292,9 +292,12 @@ const LEVELED_SETS = Object.freeze({
 
 // Member name -> { set, index }, derived once so a chain lookup is O(1)
 const LEVELED_INDEX = Object.freeze(Object.keys(LEVELED_SETS).reduce(function (out, set) {
+  // Index each member of the set
   LEVELED_SETS[set].forEach(function (member, index) {
+    // Record the member under its set and index
     out[member] = Object.freeze({ set: set, index: index });
   });
+  // Return the member index
   return out;
 }, {}));
 
@@ -316,11 +319,15 @@ const GRID = Object.freeze({
       'field_invalid_icon', 'field_invalid_icon_hover', 'field_invalid_icon_focus'
     ],
     BUTTON_KINDS.flatMap(function (kind) {
+      // Map each fill state to its cells
       return BUTTON_FILL_STATES.map(function (state) {
+        // Return the container cell name
         return 'button_' + kind + '_container' + state;
       }).concat(BUTTON_FILL_STATES.map(function (state) {
+        // Return the label cell name
         return 'button_' + kind + '_label' + state;
       }), BUTTON_BORDER_STATES.map(function (state) {
+        // Return the border cell name
         return 'button_' + kind + '_border' + state;
       }));
     }),
@@ -1001,7 +1008,9 @@ const GRID = Object.freeze({
     'ui_panel_item_label', 'ui_panel_item_nested_label', 'navigation_list_item_label', 'navigation_list_item_subtext'
   ]),
   shadow: Object.freeze(['level_00'].concat(BUTTON_KINDS.flatMap(function (kind) {
+    // Map each elevation state to its shadow name
     return BUTTON_ELEVATION_STATES.map(function (state) {
+      // Return the shadow cell name
       return 'button_' + kind + state;
     });
   }), [
@@ -1065,14 +1074,20 @@ The role grid's token definitions, one per cell, in group order.
 *********************************************************************/
 function buildGridTokens () {
 
+  // Start the token map
   const out = {};
+
+  // Emit one definition per grid cell
   for (const group of Object.keys(GRID)) {
+
+    // Emit the group's cells
     for (const cell of GRID[group]) {
       const name = group + '.' + cell;
       out[name] = Object.freeze(Object.assign({ group: group, grid: true }, GRID_CELL_DEFS[name]));
     }
   }
 
+  // Return the token map
   return out;
 
 }
@@ -1775,7 +1790,10 @@ function buildContract () {
   // Derive meta from tokens: for every token, { group: token.emit || groups[token.group].emit }
   const meta = {};
   const tokenKeys = Object.keys(tokens);
+
+  // Derive the emit group for every token
   for (let i = 0; i < tokenKeys.length; i++) {
+    // Record the token's emit group
     const key = tokenKeys[i];
     const token = tokens[key];
     const emit = token.emit || groups[token.group].emit;
@@ -1783,6 +1801,7 @@ function buildContract () {
   }
 
 
+  // Return the frozen contract
   return Object.freeze({
     version: 1,
     grid: GRID,

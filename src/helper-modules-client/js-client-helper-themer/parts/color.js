@@ -31,6 +31,7 @@ export default function loader (shared_libs, config, errors) {
   // contrast violations re-indexes the whole palette once per violation.
   const palette_family_cache = new WeakMap();
 
+  // Return the built interface
   return createInterface(Lib, CONFIG, ERRORS, palette_family_cache);
 
 };/////////////////////////// Module-Loader END ////////////////////////////////
@@ -78,30 +79,46 @@ const createInterface = function (Lib, CONFIG, ERRORS, palette_family_cache) {
       // Parse numeric rgb/rgba forms before the compact hexadecimal forms
       const source = String(hex).trim();
       const functional = source.match(/^rgba?\(\s*([+-]?\d+(?:\.\d+)?)\s*,\s*([+-]?\d+(?:\.\d+)?)\s*,\s*([+-]?\d+(?:\.\d+)?)(?:\s*,\s*([+-]?\d+(?:\.\d+)?))?\s*\)$/i);
+
+      // Handle the functional rgb form
       if (functional) {
+        // Read the written alpha flag
         const hasAlpha = source.slice(0, 4).toLowerCase() === 'rgba';
+
+        // Refuse a mismatched rgba arity
         if (hasAlpha !== (functional[4] !== undefined)) {
           throw new TypeError('[helper-themer] color ' + ERRORS.MUST_BE_COLOR);
         }
+
+        // Read the channel values
         const channels = [Number(functional[1]), Number(functional[2]), Number(functional[3])];
         const alpha = hasAlpha ? Number(functional[4]) : 1;
+
+        // Refuse a channel or alpha out of range
         if (channels.some(function (value) {
+          // Return whether the channel is out of range
           return !Number.isInteger(value) || value < 0 || value > 255;
         }) || !Number.isFinite(alpha) || alpha < 0 || alpha > 1) {
           throw new TypeError('[helper-themer] color ' + ERRORS.MUST_BE_COLOR);
         }
+        // Return the parsed channels
         return { r: channels[0], g: channels[1], b: channels[2], a: alpha };
       }
 
       // Strip one optional leading hash and validate the complete written form
       const match = source.match(/^#?([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i);
+
+      // Refuse a color in an unknown form
       if (!match) {
         throw new TypeError('[helper-themer] color ' + ERRORS.MUST_BE_COLOR);
       }
+
+      // Take the hex digits
       const body = match[1];
 
       // Expand the shorthand form (3 or 4 digits) by doubling each digit
       const full = (body.length === 3 || body.length === 4) ? body.split('').map(function (d) {
+        // Return the digit doubled
         return d + d;
       }).join('') : body;
 
@@ -134,6 +151,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, palette_family_cache) {
 
       // Clamp and pad each channel so arithmetic overflow cannot produce a short string
       const color = '#' + _Color.channelToPair(rgb.r) + _Color.channelToPair(rgb.g) + _Color.channelToPair(rgb.b);
+      // Return the hex, appending the alpha when present
       return rgb.a === undefined || rgb.a === 1
         ? color
         : color + _Color.channelToPair(rgb.a * 255);
@@ -184,6 +202,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, palette_family_cache) {
       // Hue is the angle toward whichever channel dominates
       const h = _Color.hueFromChannels(rn, gn, bn, max, delta);
 
+      // Return the HSL triple
       return {
         h: (h + 360) % 360,
         s: s,
@@ -216,6 +235,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, palette_family_cache) {
       // Lift all three channels so the midpoint lands on the requested lightness
       const m = hsl.l - (c / 2);
 
+      // Return the lifted channels as hex
       return Color.toHex({
         r: (rgb[0] + m) * 255,
         g: (rgb[1] + m) * 255,
@@ -243,6 +263,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, palette_family_cache) {
 
       // Luminance alone has no background on which to composite translucent input
       const rgb = Color.parseHex(hex);
+
+      // Refuse a translucent input
       if (rgb.a !== 1) {
         throw new TypeError('[helper-themer] color ' + ERRORS.MUST_HAVE_OPAQUE_BACKGROUND);
       }
@@ -266,6 +288,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, palette_family_cache) {
       // The second color is the declared compositing background and must be opaque
       const foreground = Color.parseHex(hex_a);
       const background = Color.parseHex(hex_b);
+
+      // Refuse a translucent background
       if (background.a !== 1) {
         throw new TypeError('[helper-themer] color ' + ERRORS.MUST_HAVE_OPAQUE_BACKGROUND);
       }
@@ -328,6 +352,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, palette_family_cache) {
       // Both platforms accept the rgba form, so no per-platform branch is needed
       const rgb = Color.parseHex(hex);
 
+      // Return the rgba string
       return 'rgba(' + rgb.r + ', ' + rgb.g + ', ' + rgb.b + ', ' + (rgb.a * opacity) + ')';
 
     },
@@ -349,6 +374,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, palette_family_cache) {
 
       // Reuse the grouping when the same palette object is seen again
       const cached = palette_family_cache.get(palette);
+
+      // Return the cached grouping
       if (cached) {
         return cached;
       }
@@ -357,7 +384,9 @@ const createInterface = function (Lib, CONFIG, ERRORS, palette_family_cache) {
       const families = {};
       const keys = Object.keys(palette);
 
+      // Bucket each stepped key under its family
       for (let i = 0; i < keys.length; i++) {
+        // Match the family and step
         const match = /^([a-zA-Z]+)(\d+)$/.exec(keys[i]);
 
         // Skip keys that carry no step, such as a one-off named accent
@@ -378,8 +407,11 @@ const createInterface = function (Lib, CONFIG, ERRORS, palette_family_cache) {
 
       // Order each family so a walk toward lighter or darker is a simple slice
       const family_names = Object.keys(families);
+
+      // Sort each family by step
       for (let i = 0; i < family_names.length; i++) {
         families[family_names[i]].sort(function (a, b) {
+          // Order by step
           return a.step - b.step;
         });
       }
@@ -387,6 +419,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, palette_family_cache) {
       // Cache against the palette object identity, which is stable per template
       palette_family_cache.set(palette, families);
 
+      // Return the grouped families
       return families;
 
     },
@@ -414,12 +447,16 @@ const createInterface = function (Lib, CONFIG, ERRORS, palette_family_cache) {
       // Strategy 1: the failing value is itself a palette entry, so walk its own
       // family to the nearest compliant step and stay inside the design system
       const snapped = _Color.snapWithinFamily(before, against, min_ratio, families, needs_lighter);
+
+      // Return the snapped step when found
       if (snapped) {
         return snapped;
       }
 
       // Strategy 2: a custom brand color, so move lightness while holding hue
       const shifted = _Color.shiftLightness(before, against, min_ratio, needs_lighter);
+
+      // Return the shifted color when found
       if (shifted) {
         return shifted;
       }
@@ -448,6 +485,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, palette_family_cache) {
       // Clamp before rounding so arithmetic overshoot cannot wrap the value
       const clamped = Math.max(0, Math.min(255, Math.round(value)));
 
+      // Return the two-digit hex pair
       return clamped.toString(16).padStart(2, '0');
 
     },
@@ -465,6 +503,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, palette_family_cache) {
       // The low end is linear; above the knee the response is a power curve
       const c = value / 255;
 
+      // Return the linear channel value
       return (c <= 0.03928) ? (c / 12.92) : Math.pow((c + 0.055) / 1.055, 2.4);
 
     },
@@ -505,10 +544,12 @@ const createInterface = function (Lib, CONFIG, ERRORS, palette_family_cache) {
         return 60 * (((gn - bn) / delta) % 6);
       }
 
+      // Take the green arc when green dominates
       if (max === gn) {
         return 60 * (((bn - rn) / delta) + 2);
       }
 
+      // Return the blue-arc angle
       return 60 * (((rn - gn) / delta) + 4);
 
     },
@@ -530,22 +571,27 @@ const createInterface = function (Lib, CONFIG, ERRORS, palette_family_cache) {
         return [c, x, 0];
       }
 
+      // Take the second sextant order
       if (hp < 2) {
         return [x, c, 0];
       }
 
+      // Take the third sextant order
       if (hp < 3) {
         return [0, c, x];
       }
 
+      // Take the fourth sextant order
       if (hp < 4) {
         return [0, x, c];
       }
 
+      // Take the fifth sextant order
       if (hp < 5) {
         return [x, 0, c];
       }
 
+      // Return the sixth sextant order
       return [c, 0, x];
 
     },
@@ -569,7 +615,9 @@ const createInterface = function (Lib, CONFIG, ERRORS, palette_family_cache) {
       const family_names = Object.keys(families);
       const target = before.toLowerCase();
 
+      // Search each family for the failing value
       for (let i = 0; i < family_names.length; i++) {
+        // Read the family and locate the value
         const steps = families[family_names[i]];
         const index = _Color.indexOfHex(steps, target);
 
@@ -585,6 +633,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, palette_family_cache) {
 
         // Take the first step that clears the threshold
         for (let j = 0; j < ordered.length; j++) {
+
+          // Return the first compliant step
           if (Color.contrastRatio(ordered[j].hex, against) >= min_ratio) {
 
             return {
@@ -616,16 +666,20 @@ const createInterface = function (Lib, CONFIG, ERRORS, palette_family_cache) {
 
       // A near-grey color has no hue worth preserving, so this strategy adds nothing
       const hsl = Color.rgbToHsl(before);
+
+      // Skip a near-grey color
       if (hsl.s <= 0.05) {
         return null;
       }
 
       // Step lightness one percent at a time until the threshold is cleared
       for (let i = 1; i <= 100; i++) {
+        // Compute the candidate lightness
         const l = needs_lighter
           ? Math.min(1, hsl.l + (i / 100))
           : Math.max(0, hsl.l - (i / 100));
 
+        // Convert the candidate back to hex
         const candidate = Color.hslToRgb({
           h: hsl.h,
           s: hsl.s,
@@ -671,6 +725,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, palette_family_cache) {
       for (let i = 1; i <= 100; i++) {
         const candidate = Color.mix(extreme, before, i);
 
+        // Return the first compliant mix
         if (Color.contrastRatio(candidate, against) >= min_ratio) {
 
           return {
@@ -702,11 +757,14 @@ const createInterface = function (Lib, CONFIG, ERRORS, palette_family_cache) {
 
       // Scan for an exact match on the lowercased hex
       for (let i = 0; i < steps.length; i++) {
+
+        // Return the matching index
         if (steps[i].hex === target) {
           return i;
         }
       }
 
+      // Report no match
       return -1;
 
     }

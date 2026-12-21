@@ -67,7 +67,9 @@ const CONTRAST = Object.freeze([
   ['color.focus', 'color.background', 3.0],
   // Role grid: every button label over its own fill, in every state it is read in
   ...BUTTON_KINDS.flatMap(function (kind) {
+    // Map each state to its label-over-fill pair
     return LABEL_STATES.map(function (state) {
+      // Return the label-over-container pair for the state
       return ['color.button_' + kind + '_label' + state, 'color.button_' + kind + '_container' + state, 4.5];
     });
   }),
@@ -123,11 +125,14 @@ const DISTINCT = Object.freeze([
   ['color.background_selected', 'color.background'],
   // Role grid: an enabled label (kinds drawn on the page) or fill (filled kinds) never equals its disabled one
   ...BUTTON_KINDS.filter(function (kind) {
+    // Keep the unfilled kinds
     return !FILLED_KINDS.includes(kind);
   }).map(function (kind) {
+    // Return the label enabled-disabled pair
     return ['color.button_' + kind + '_label', 'color.button_' + kind + '_label_disabled'];
   }),
   ...FILLED_KINDS.map(function (kind) {
+    // Return the container enabled-disabled pair
     return ['color.button_' + kind + '_container', 'color.button_' + kind + '_container_disabled'];
   }),
   ['color.field_value', 'color.field_value_disabled'],
@@ -149,8 +154,10 @@ const DISTINCT = Object.freeze([
 
 const SELECTED_PAIRS = Object.freeze(
   BUTTON_KINDS.map(function (kind) {
+    // Return the selected face against the rest cells
     return ['color.button_' + kind + '_container_selected', 'color.button_' + kind + '_label_selected', 'color.button_' + kind + '_container', 'color.button_' + kind + '_label'];
   }).concat(['primary', 'secondary', 'ghost', 'tertiary'].map(function (kind) {
+    // Pair the selected toggle container and icon with their unselected values
     return ['color.icon_button_' + kind + '_container_selected', 'color.icon_button_' + kind + '_icon_selected', 'color.icon_button_' + kind + '_container_unselected', 'color.icon_button_' + kind + '_icon_unselected'];
   })).concat([
     // Role grid (v7): the selectable tag's selected face against its rest

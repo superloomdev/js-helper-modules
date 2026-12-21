@@ -77,6 +77,7 @@ export default function loader (shared_libs, config) {
     evictions: 0
   };
 
+  // Return the built interface
   return createInterface(Lib, CONFIG, ERRORS, Validators, Parts, state);
 
 };/////////////////////////// Module-Loader END /////////////////////////////////
@@ -101,6 +102,7 @@ Parts, and state.
 *********************************************************************/
 const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, state) {
 
+  // Declare the public interface
   const Themer = {
 
 
@@ -207,6 +209,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, state)
       const result = Parts.Resolve.run(template, effective, runOpts);
       _Themer.writeCache(state, CONFIG, key, result);
 
+      // Return the resolved result
       return result;
 
     },
@@ -250,6 +253,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, state)
       const result = _Themer.project(Lib, Parts, CONFIG, resolved, template, platform);
       _Themer.writeCache(state, CONFIG, key, result);
 
+      // Return the projected result
       return result;
 
     },
@@ -355,27 +359,41 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, state)
       if (!Lib.Utils.isObject(theme) || Array.isArray(theme) || !Lib.Utils.isObject(theme.tokens) || Array.isArray(theme.tokens)) {
         throw new TypeError('[helper-themer] theme.tokens ' + ERRORS.MUST_BE_PLAIN_OBJECT);
       }
+
+      // Collect the token map and the finding lists
       const tokens = theme.tokens;
       const findings = [];
       const missing = {};
       const present = function (name) {
+
+        // Report present when the token is a string
         if (Lib.Utils.isString(tokens[name])) {
           return true;
         }
+
+        // Record each missing token once
         if (missing[name] !== true) {
           missing[name] = true;
           findings.push({ rule: 'missing', tokens: [name] });
         }
+        // Report the token missing
         return false;
       };
 
       // A translucent surface is seen over the page background
       const surfaceOf = function (name) {
+
+        // Parse the surface color
         const surface = Parts.Color.parseHex(tokens[name]);
+
+        // Return the original surface if it is opaque or has no background
         if (surface.a === 1 || !present('color.background')) {
           return tokens[name];
         }
+
+        // Parse the page background
         const page = Parts.Color.parseHex(tokens['color.background']);
+        // Return the composited color
         return Parts.Color.toHex({
           r: surface.r * surface.a + page.r * (1 - surface.a),
           g: surface.g * surface.a + page.g * (1 - surface.a),
@@ -386,10 +404,16 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, state)
 
       // Contrast: the content composited on its surface meets the minimum
       for (const rule of ROLES.contrast) {
+
+        // Skip a contrast pair with a missing token
         if (!present(rule[0]) || !present(rule[1])) {
           continue;
         }
+
+        // Measure the pair
         const ratio = Parts.Color.contrastRatio(tokens[rule[0]], surfaceOf(rule[1]));
+
+        // Record a contrast failure
         if (ratio < rule[2]) {
           findings.push({ rule: 'contrast', tokens: [rule[0], rule[1]], ratio: Math.round(ratio * 100) / 100, minimum: rule[2] });
         }
@@ -398,10 +422,16 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, state)
       // Distinct: two roles with different meanings do not share a value; under
       // highlight press feedback a hover or active fill also differs from its rest
       const distinct = tokens['feedback.press'] === 'highlight' ? ROLES.distinct.concat(ROLES.distinct_highlight) : ROLES.distinct;
+
+      // Compare each distinct pair
       for (const pair of distinct) {
+
+        // Skip a distinct pair with a missing token
         if (!present(pair[0]) || !present(pair[1])) {
           continue;
         }
+
+        // Record a shared value
         if (Parts.Color.toHex(Parts.Color.parseHex(tokens[pair[0]])) === Parts.Color.toHex(Parts.Color.parseHex(tokens[pair[1]]))) {
           findings.push({ rule: 'distinct', tokens: [pair[0], pair[1]], value: tokens[pair[0]] });
         }
@@ -410,9 +440,13 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, state)
       // Selected pairs: the container and ink a control paints when selected
       // must not both equal their rest paints, or selection shows nothing
       for (const pair of ROLES.selected_pairs) {
+
+        // Skip a selected pair with a missing token
         if (!present(pair[0]) || !present(pair[1]) || !present(pair[2]) || !present(pair[3])) {
           continue;
         }
+
+        // Record a pair that shows no selection
         if (Parts.Color.toHex(Parts.Color.parseHex(tokens[pair[0]])) === Parts.Color.toHex(Parts.Color.parseHex(tokens[pair[2]])) &&
             Parts.Color.toHex(Parts.Color.parseHex(tokens[pair[1]])) === Parts.Color.toHex(Parts.Color.parseHex(tokens[pair[3]]))) {
           findings.push({ rule: 'distinct', tokens: [pair[0], pair[1], pair[2], pair[3]], value: [tokens[pair[0]], tokens[pair[1]]] });
@@ -421,21 +455,30 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, state)
 
       // Shadow: every layer color of every level is translucent
       for (const level of ROLES.shadow_levels) {
+        // Read the level's shadow list
         const value = tokens[level];
         const list = Lib.Utils.isObject(value) && Lib.Utils.isString(value.boxShadow) ? value.boxShadow : null;
+
+        // Record a missing shadow and move on
         if (list === null) {
           findings.push({ rule: 'missing', tokens: [level] });
           continue;
         }
+
+        // Pull the layer colors out of the list
         const colors = list.match(/rgba?\([^)]*\)|#[0-9a-fA-F]{3,8}/g) || [];
         const opaque = colors.some(function (c) {
+          // Return whether the layer is opaque
           return Parts.Color.parseHex(c).a === 1;
         });
+
+        // Record a shadow with no layer colors or any opaque layer
         if (Lib.Utils.isEmptyArray(colors) || opaque) {
           findings.push({ rule: 'shadow', tokens: [level], value: list });
         }
       }
 
+      // Return the audit result
       return { success: Lib.Utils.isEmptyArray(findings), findings: findings };
 
     },
@@ -493,6 +536,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, state)
 
   };
 
+  // Return the public interface
   return Themer;
 
 };/////////////////////////// createInterface END ///////////////////////////////
@@ -536,6 +580,7 @@ const _Themer = {
       Validators: Validators
     });
 
+    // Return the built parts map
     return {
       Color: Color,
       Scale: Scale,
@@ -575,6 +620,8 @@ const _Themer = {
       return layers;
     }
 
+
+    // Read the selection and start the stack
     const variant = options.variant;
     const variants = template.variants;
     const out = [];
@@ -583,17 +630,24 @@ const _Themer = {
     // drops out rather than failing - the caller's own layers still win
     if (!Lib.Utils.isNullOrUndefined(variant.form)) {
       const form = variants['form.' + variant.form];
+
+      // Pin the form variant when declared
       if (!Lib.Utils.isNullOrUndefined(form)) {
         out.push(form);
       }
     }
+
+    // Add the platform pin
     if (!Lib.Utils.isNullOrUndefined(variant.platform)) {
       const platform = variants['platform.' + variant.platform];
+
+      // Pin the platform variant when declared
       if (!Lib.Utils.isNullOrUndefined(platform)) {
         out.push(platform);
       }
     }
 
+    // Return the variant pins ahead of the caller layers
     return out.concat(layers);
 
   },
@@ -610,17 +664,22 @@ const _Themer = {
   *********************************************************************/
   resolveOptions: function (Lib, options) {
 
+    // Pass through a call with no options
     if (Lib.Utils.isNullOrUndefined(options)) {
       return options;
     }
+
+    // Pass through when nothing was consumed
     if (Lib.Utils.isNullOrUndefined(options.variant) && Lib.Utils.isNullOrUndefined(options.adaptive)) {
       return options;
     }
 
+    // Copy the options minus the adaptive keys
     const out = Object.assign({}, options);
     delete out.variant;
     delete out.adaptive;
 
+    // Return the remaining options
     return out;
 
   },
@@ -647,6 +706,7 @@ const _Themer = {
     const scales = resolved.scales || {};
     const base_font_size = scales.base_font_size || CONFIG.BASE_FONT_SIZE;
 
+    // Read the emit targets and start the accumulators
     const meta = template.meta || {};
     const supported = Parts.Emit.platforms();
     const out = {};
@@ -656,10 +716,12 @@ const _Themer = {
     // Project each token through the emitter its group names
     const names = Object.keys(resolved.tokens);
 
+    // Project each token
     for (let i = 0; i < names.length; i++) {
       _Themer.projectOne(Lib, Parts, names[i], resolved, meta, platform, supported, base_font_size, out, substituted, lossy);
     }
 
+    // Return the emitted map and reports
     return {
       tokens: out,
       substituted: substituted,
@@ -698,14 +760,17 @@ const _Themer = {
     // key. Omitting it would force every caller to guard against undefined,
     // and a value that vanishes with no record is exactly what this reports.
     if (!Lib.Utils.inArray(platforms, platform)) {
+      // Write the fallback value
       out[name] = entry_meta.fallback ? entry_meta.fallback[platform] : null;
 
+      // Record the substitution
       substituted.push({
         token: name,
         declared: value,
         fallback: out[name]
       });
 
+      // Stop after the substitution
       return;
     }
 
@@ -716,6 +781,7 @@ const _Themer = {
       lossy: lossy
     };
 
+    // Project the token through its emitter
     out[name] = Parts.Emit.value(value, entry_meta.group, platform, context);
 
   },
@@ -745,28 +811,40 @@ const _Themer = {
   *********************************************************************/
   buildLevels: function (Lib, Parts, CONFIG, template, layers, resolved, platform, level_lossy) {
 
+    // Start the two level maps
     const levels = { 2: {}, 3: {} };
     // The effective authored map: the template's tokens with each layer's
     // pins applied in order, the last pin winning - the same cascade
     // resolve applied, so a pinned literal stops a chain and a pinned
     // alias redirects it
     const tokens = Object.assign({}, template.tokens);
+
+    // Apply each layer's pins in order
     for (let i = 0; i < layers.length; i++) {
+      // Read the layer's pins
       const pins = layers[i].tokens || {};
       const names = Object.keys(pins);
+
+      // Write each pin
       for (let j = 0; j < names.length; j++) {
         tokens[names[j]] = pins[names[j]];
       }
     }
+
+    // Read the platform metadata for projecting the shifted levels
     const meta = template.meta || {};
     const supported = Parts.Emit.platforms();
     const scales = resolved.scales || {};
     const base_font_size = scales.base_font_size || CONFIG.BASE_FONT_SIZE;
 
+    // Recognize an alias entry
     const isAlias = function (entry) {
+
+      // Return whether the entry reads as an alias
       return Lib.Utils.isString(entry) && entry.charAt(0) === '{' && entry.charAt(entry.length - 1) === '}';
     };
 
+    // Read each token's level
     for (const name of Object.keys(tokens)) {
 
       // Only an alias can reach a leveled member; walk its chain to the
@@ -774,18 +852,29 @@ const _Themer = {
       if (!isAlias(tokens[name])) {
         continue;
       }
+
+      // Walk the alias chain looking for a leveled member
       const seen = {};
       let member = null;
       let cursor = tokens[name].slice(1, -1);
+
+      // Follow the chain until a member or a repeat
       while (cursor !== null && !seen[cursor]) {
+        // Mark the step and read the member form
         seen[cursor] = true;
         const bare = cursor.indexOf('color.') === 0 ? cursor.slice(6) : null;
+
+        // Stop at the first leveled member
         if (bare !== null && contract.leveled_index[bare]) {
           member = bare;
           break;
         }
+
+        // Step to the next link
         cursor = isAlias(tokens[cursor]) ? tokens[cursor].slice(1, -1) : null;
       }
+
+      // Leave out a token whose chain names no member
       if (member === null) {
         continue;
       }
@@ -796,20 +885,30 @@ const _Themer = {
       const entry_meta = meta[name] || { group: 'raw' };
       const platforms = entry_meta.platforms || supported;
       const context = { base_font_size: base_font_size, token: name, lossy: level_lossy };
+
+      // Emit each level read
       for (const level of [2, 3]) {
+        // Compute the shifted member name
         const shifted = 'color.' + members[Math.min(hit.index + level - 1, members.length - 1)];
+
+        // Skip a member the resolve did not produce
         if (resolved.tokens[shifted] === undefined) {
           continue;
         }
+
+        // Write the fallback when the platform cannot carry it
         if (!Lib.Utils.inArray(platforms, platform)) {
           levels[level][name] = entry_meta.fallback ? entry_meta.fallback[platform] : null;
           continue;
         }
+
+        // Emit the shifted member under this token
         levels[level][name] = Parts.Emit.value(resolved.tokens[shifted], entry_meta.group, platform, context);
       }
 
     }
 
+    // Return the level maps
     return levels;
 
   },
@@ -900,6 +999,7 @@ const _Themer = {
       state.next_object_id++;
     }
 
+    // Return the object's id
     return state.object_ids.get(object);
 
   },
@@ -929,6 +1029,7 @@ const _Themer = {
     state.cache.set(key, value);
     state.hits++;
 
+    // Return the cached value
     return value;
 
   },
@@ -957,6 +1058,7 @@ const _Themer = {
       state.evictions++;
     }
 
+    // Store the entry
     state.cache.set(key, value);
 
   }

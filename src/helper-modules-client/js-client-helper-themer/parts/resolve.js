@@ -83,6 +83,7 @@ const createInterface = function (Lib, CONFIG, ERRORS) {
       // Resolve every declared token, following aliases and rules as they appear
       const names = Object.keys(template.tokens);
 
+      // Resolve each declared token
       for (let i = 0; i < names.length; i++) {
         _Resolve.resolveToken(names[i], context);
       }
@@ -93,6 +94,7 @@ const createInterface = function (Lib, CONFIG, ERRORS) {
       // Enforce contrast last, so the pass sees final values whatever route produced them
       _Resolve.applyContrastRules(template, context);
 
+      // Return the run result
       return {
         tokens: context.resolved,
         scales: context.scales,
@@ -143,6 +145,7 @@ const createInterface = function (Lib, CONFIG, ERRORS) {
       const polarity = _Resolve.effectivePolarity(template, layers);
       const ramp = template.ramp || [];
 
+      // Return the context
       return {
         overlay: overlay,
         scales: scales,
@@ -183,6 +186,7 @@ const createInterface = function (Lib, CONFIG, ERRORS) {
       const token_pins = layer.tokens || {};
       const token_names = Object.keys(token_pins);
 
+      // Copy each pinned token forward
       for (let i = 0; i < token_names.length; i++) {
         overlay[token_names[i]] = token_pins[token_names[i]];
       }
@@ -191,6 +195,7 @@ const createInterface = function (Lib, CONFIG, ERRORS) {
       const scale_pins = layer.scales || {};
       const scale_names = Object.keys(scale_pins);
 
+      // Merge each pinned scale
       for (let i = 0; i < scale_names.length; i++) {
         const name = scale_names[i];
         scales[name] = name === 'base_font_size'
@@ -214,12 +219,16 @@ const createInterface = function (Lib, CONFIG, ERRORS) {
       // Start from the template and let any layer that states a polarity replace it
       let polarity = template.polarity || 'light';
 
+      // Let the last polarity statement win
       for (let i = 0; i < layers.length; i++) {
+
+        // Take a stated polarity
         if (layers[i].polarity) {
           polarity = layers[i].polarity;
         }
       }
 
+      // Return the effective polarity
       return polarity;
 
     },
@@ -237,13 +246,17 @@ const createInterface = function (Lib, CONFIG, ERRORS) {
       // Unscaled unless a layer says otherwise
       let factor = 1;
 
+      // Let the last factor statement win
       for (let i = 0; i < layers.length; i++) {
+
+        // Take a stated factor
         if (Lib.Utils.isNumber(layers[i].motion_factor)) {
           Validators.assertUnitInterval(layers[i].motion_factor, 'layers[' + i + '].motion_factor');
           factor = layers[i].motion_factor;
         }
       }
 
+      // Return the effective factor
       return factor;
 
     },
@@ -267,14 +280,17 @@ const createInterface = function (Lib, CONFIG, ERRORS) {
       // A pinned background that exists on the ramp moves the anchor to that step
       const background = overlay['background'];
 
+      // Move the anchor to a pinned ramp step
       if (Lib.Utils.isString(background) && background.charAt(0) === '#') {
         const found = ramp.indexOf(background.toLowerCase());
 
+        // Take the found step
         if (found !== -1) {
           index = found;
         }
       }
 
+      // Return the anchor index
       return index;
 
     },
@@ -303,6 +319,7 @@ const createInterface = function (Lib, CONFIG, ERRORS) {
         Validators.fail('tokens.' + name, ERRORS.MUST_NOT_CYCLE);
       }
 
+      // Mark the token as resolving
       context.in_progress[name] = true;
 
       // A layer pin wins over the template default, and the source is recorded
@@ -322,6 +339,7 @@ const createInterface = function (Lib, CONFIG, ERRORS) {
       delete context.in_progress[name];
       context.resolved[name] = value;
 
+      // Return the resolved value
       return value;
 
     },
@@ -346,30 +364,35 @@ const createInterface = function (Lib, CONFIG, ERRORS) {
         return _Resolve.resolveToken(entry.slice(1, -1), context);
       }
 
+      // Take the type set route
       if (_Resolve.isTypeSet(entry)) {
         _Resolve.countRoute(context, 'type_set', from_theme);
 
         return _Resolve.typeSetValue(name, entry, context);
       }
 
+      // Take the shadow route
       if (_Resolve.isShadow(entry)) {
         _Resolve.countRoute(context, 'shadow', from_theme);
 
         return _Resolve.shadowValue(name, entry, context);
       }
 
+      // Take the generator route
       if (_Resolve.isGenerator(entry)) {
         _Resolve.countRoute(context, 'generator', from_theme);
 
         return Scale.byName(entry.scale, name)(entry, context.scales[entry.scale] || {});
       }
 
+      // Take the rule route
       if (_Resolve.isRule(entry)) {
         _Resolve.countRoute(context, 'rule', from_theme);
 
         return _Resolve.ruleValue(name, entry, context);
       }
 
+      // Take the literal route
       if (_Resolve.isLiteral(entry)) {
         _Resolve.countRoute(context, 'literal', from_theme);
 
@@ -403,15 +426,21 @@ const createInterface = function (Lib, CONFIG, ERRORS) {
       if (!Lib.Utils.isNullOrUndefined(entry.font_size) && !Lib.Utils.isNullOrUndefined(entry.step)) {
         Validators.fail('tokens.' + name + '.font_size', ERRORS.MUST_NOT_CONFLICT);
       }
+
+      // Reject a line height given as both pixels and a ratio
       if (!Lib.Utils.isNullOrUndefined(entry.line_height_px) && !Lib.Utils.isNullOrUndefined(entry.line_height)) {
         Validators.fail('tokens.' + name + '.line_height_px', ERRORS.MUST_NOT_CONFLICT);
       }
+
+      // Require one of the two size inputs
       if (Lib.Utils.isNullOrUndefined(entry.font_size) && Lib.Utils.isNullOrUndefined(entry.step)) {
         Validators.fail('tokens.' + name, ERRORS.MUST_BE_KNOWN_ENTRY);
       }
 
       // Resolve an exact size alias or derive the scale-derived size from its named scale
       let fontSize;
+
+      // Resolve the exact size or the scale step
       if (!Lib.Utils.isNullOrUndefined(entry.font_size)) {
         fontSize = _Resolve.compositeNumber(name, 'font_size', entry.font_size, context, true);
       } else {
@@ -421,13 +450,20 @@ const createInterface = function (Lib, CONFIG, ERRORS) {
 
       // Preserve either exact absolute line height or the unitless ratio
       const value = { fontSize: fontSize };
+
+      // Resolve the line height input
       if (!Lib.Utils.isNullOrUndefined(entry.line_height_px)) {
         value.lineHeightPx = _Resolve.compositeNumber(name, 'line_height_px', entry.line_height_px, context, false);
       } else if (!Lib.Utils.isNullOrUndefined(entry.line_height)) {
+        // Keep the ratio as declared
         Validators.assertNonNegativeNumber(entry.line_height, 'tokens.' + name + '.line_height');
         value.lineHeight = entry.line_height;
       }
+
+      // Resolve the letter spacing input
       if (!Lib.Utils.isNullOrUndefined(entry.letter_spacing)) {
+
+        // Refuse a non-numeric spacing
         if (!Lib.Utils.isNumber(entry.letter_spacing)) {
           Validators.fail('tokens.' + name + '.letter_spacing', ERRORS.MUST_BE_NON_NEGATIVE_NUMBER);
         }
@@ -445,6 +481,8 @@ const createInterface = function (Lib, CONFIG, ERRORS) {
       // font module. React Native accepts one family, so a CSS-style fallback
       // list could not be represented here even if the engine wanted to emit one.
       if (entry.font_family !== undefined) {
+
+        // Refuse a non-string family
         if (!Lib.Utils.isString(entry.font_family)) {
           Validators.fail('tokens.' + name + '.font_family', ERRORS.MUST_BE_KNOWN_ENTRY);
         }
@@ -453,14 +491,18 @@ const createInterface = function (Lib, CONFIG, ERRORS) {
 
       // v2 C4: per-breakpoint overrides, resolved the same way as the base
       if (entry.breakpoints !== undefined) {
+        // Start the breakpoint map
         value.breakpoints = {};
         const bpKeys = Object.keys(entry.breakpoints);
+
+        // Resolve each breakpoint override
         for (let i = 0; i < bpKeys.length; i++) {
           const bpKey = bpKeys[i];
           value.breakpoints[bpKey] = _Resolve.typeSetValue(name + '.breakpoints.' + bpKey, entry.breakpoints[bpKey], context);
         }
       }
 
+      // Return the canonical type set
       return value;
 
     },
@@ -491,6 +533,7 @@ const createInterface = function (Lib, CONFIG, ERRORS) {
         Validators.assertNonNegativeNumber(value, 'tokens.' + name + '.' + field);
       }
 
+      // Return the resolved field
       return value;
 
     },
@@ -520,6 +563,8 @@ const createInterface = function (Lib, CONFIG, ERRORS) {
         delete context.in_progress[name];
         Validators.fail('tokens.' + name + '.level', ERRORS.MUST_BE_KNOWN_ENTRY);
       }
+
+      // Reject the removed elevation key
       if (entry.elevation !== undefined) {
         delete context.in_progress[name];
         Validators.fail('tokens.' + name + '.elevation', ERRORS.MUST_BE_KNOWN_ENTRY);
@@ -530,12 +575,15 @@ const createInterface = function (Lib, CONFIG, ERRORS) {
 
       // Resolve each layer's color, which may be a literal or an alias
       const resolved = layers.map(function (l) {
+        // Resolve the layer color
         const color = _Resolve.isAlias(l.color)
           ? _Resolve.resolveToken(l.color.slice(1, -1), context)
           : l.color;
+        // Return the layer with its resolved color
         return { x: l.x, y: l.y, blur: l.blur, spread: l.spread, color: color, inset: l.inset };
       });
 
+      // Return the shadow object
       return { layers: resolved };
 
     },
@@ -558,24 +606,37 @@ const createInterface = function (Lib, CONFIG, ERRORS) {
 
           // Every layer must declare finite geometry and a color before projection
           const path = 'tokens.' + name + '.layers[' + index + ']';
+
+          // Refuse a non-object layer
           if (!Lib.Utils.isObject(l) || Array.isArray(l)) {
             Validators.fail(path, ERRORS.MUST_BE_KNOWN_ENTRY);
           }
+
+          // Check the geometry fields
           for (const field of ['x', 'y', 'blur', 'spread']) {
+
+            // Refuse a non-finite field
             if (!Lib.Utils.isNumber(l[field]) || !Number.isFinite(l[field])) {
               Validators.fail(path + '.' + field, ERRORS.MUST_BE_FINITE_NUMBER);
             }
           }
+
+          // Refuse a negative blur
           if (l.blur < 0) {
             Validators.fail(path + '.blur', ERRORS.MUST_BE_NON_NEGATIVE_NUMBER);
           }
+
+          // Require a color literal or alias for the layer
           if (!Lib.Utils.isString(l.color) && !_Resolve.isAlias(l.color)) {
             Validators.fail(path + '.color', ERRORS.MUST_BE_COLOR);
           }
+
+          // Refuse a non-boolean inset
           if (l.inset !== undefined && !Lib.Utils.isBoolean(l.inset)) {
             Validators.fail(path + '.inset', ERRORS.MUST_BE_BOOLEAN);
           }
 
+          // Return the copied layer
           return { x: l.x, y: l.y, blur: l.blur, spread: l.spread, color: l.color, inset: l.inset === true };
         });
       }
@@ -602,11 +663,13 @@ const createInterface = function (Lib, CONFIG, ERRORS) {
       const known = Lib.Utils.isString(entry.op) && entry.op in _Operations;
       const operation = known ? _Operations[entry.op] : undefined;
 
+      // Refuse an unknown operation
       if (!operation) {
         delete context.in_progress[name];
         Validators.fail('tokens.' + name + '.op', ERRORS.MUST_BE_KNOWN_OPERATION);
       }
 
+      // Return the operation result
       return operation(entry.args || [], context);
 
     },
@@ -626,6 +689,7 @@ const createInterface = function (Lib, CONFIG, ERRORS) {
         return entry.toLowerCase();
       }
 
+      // Return the entry unchanged
       return entry;
 
     },
@@ -680,7 +744,10 @@ const createInterface = function (Lib, CONFIG, ERRORS) {
       const meta = template.meta || {};
       const names = Object.keys(meta);
 
+      // Scale each duration token
       for (let i = 0; i < names.length; i++) {
+
+        // Scale the token when it is a duration
         if (meta[names[i]].group === 'duration' && Lib.Utils.isNumber(context.resolved[names[i]])) {
           context.resolved[names[i]] = Math.round(context.resolved[names[i]] * context.motion_factor);
         }
@@ -708,6 +775,7 @@ const createInterface = function (Lib, CONFIG, ERRORS) {
       // Each rule names a foreground token, its background, and the required ratio
       const rules = template.contrast_rules || [];
 
+      // Apply each rule
       for (let i = 0; i < rules.length; i++) {
         _Resolve.applyOneContrastRule(rules[i], i, context);
       }
@@ -734,6 +802,7 @@ const createInterface = function (Lib, CONFIG, ERRORS) {
       const before = context.resolved[rule[0]];
       const against = context.resolved[rule[1]];
 
+      // Skip a pair that is not both colors
       if (!Lib.Utils.isString(before) || !Lib.Utils.isString(against)) {
         return;
       }
@@ -741,6 +810,7 @@ const createInterface = function (Lib, CONFIG, ERRORS) {
       // A compliant pair needs no record at all
       const ratio_before = Color.contrastRatio(before, against);
 
+      // Skip a compliant pair
       if (ratio_before >= min_ratio) {
         return;
       }
@@ -762,6 +832,7 @@ const createInterface = function (Lib, CONFIG, ERRORS) {
       // Find the replacement once, then decide whether policy applies it
       const suggestion = Color.correctForContrast(before, against, min_ratio, context.palette);
 
+      // Record the violation with its suggestion
       context.violations.push({
         token: rule[0],
         against: rule[1],
@@ -781,6 +852,7 @@ const createInterface = function (Lib, CONFIG, ERRORS) {
       context.resolved[rule[0]] = suggestion.value;
       _Resolve.refreshDependents(rule[0], context);
 
+      // Record the applied correction
       context.corrections.push({
         token: rule[0],
         from: before,
@@ -807,16 +879,27 @@ const createInterface = function (Lib, CONFIG, ERRORS) {
       const queue = [changed];
       const affected = new Set();
       const names = Object.keys(context.tokens);
+
+      // Grow the affected set until the graph is walked
       while (!Lib.Utils.isEmptyArray(queue)) {
         const dependency = queue.shift();
+
+        // Test each token against the dequeued dependency
         for (let i = 0; i < names.length; i++) {
+          // Read the candidate name
           const name = names[i];
+
+          // Skip the changed token and ones already found
           if (name === changed || affected.has(name)) {
             continue;
           }
+
+          // Read the candidate's effective entry
           const entry = Object.prototype.hasOwnProperty.call(context.overlay, name)
             ? context.overlay[name]
             : context.tokens[name];
+
+          // Mark and enqueue a dependent
           if (_Resolve.entryDependencies(entry).includes(dependency)) {
             affected.add(name);
             queue.push(name);
@@ -826,14 +909,22 @@ const createInterface = function (Lib, CONFIG, ERRORS) {
 
       // Invalidate every affected value together so recursive resolution sees no stale input
       const affectedNames = Array.from(affected);
+
+      // Invalidate each affected value
       for (let i = 0; i < affectedNames.length; i++) {
         delete context.resolved[affectedNames[i]];
       }
 
       // Resolve in declaration order; recursion supplies fresh forward dependencies as needed
       context.refreshing = true;
+
+      // Recompute with the guard on
       try {
+
+        // Resolve each affected token
         for (let i = 0; i < names.length; i++) {
+
+          // Recompute only the affected
           if (affected.has(names[i])) {
             _Resolve.resolveToken(names[i], context);
           }
@@ -861,9 +952,13 @@ const createInterface = function (Lib, CONFIG, ERRORS) {
 
       // Only operation arguments that name tokens are dependencies
       if (_Resolve.isRule(entry)) {
+
+        // Take both color operands
         if (entry.op === 'mix') {
           return entry.args.slice(0, 2);
         }
+
+        // Take the single operand
         if (entry.op === 'scaleBy' || entry.op === 'alpha') {
           return entry.args.slice(0, 1);
         }
@@ -873,22 +968,33 @@ const createInterface = function (Lib, CONFIG, ERRORS) {
       if (_Resolve.isTypeSet(entry)) {
         return [entry.font_size, entry.line_height_px]
           .filter(function (value) {
+            // Keep the alias fields
             return _Resolve.isAlias(value);
           })
           .map(function (value) {
+            // Return the bare token name
             return value.slice(1, -1);
           });
       }
+
+      // Collect shadow layer dependencies
       if (_Resolve.isShadow(entry) && Array.isArray(entry.layers)) {
+        // Start the dependency list
         const deps = [];
+
+        // Check each layer
         for (let i = 0; i < entry.layers.length; i++) {
+
+          // Record the aliased color
           if (_Resolve.isAlias(entry.layers[i].color)) {
             deps.push(entry.layers[i].color.slice(1, -1));
           }
         }
+        // Return the layer dependencies
         return deps;
       }
 
+      // Return no dependencies
       return [];
 
     },
@@ -992,6 +1098,7 @@ const createInterface = function (Lib, CONFIG, ERRORS) {
         return entry.viewport === true || entry.spring === true || entry.segments === true || entry.icon === true;
       }
 
+      // Report no literal marker
       return false;
 
     }
@@ -1029,6 +1136,7 @@ const createInterface = function (Lib, CONFIG, ERRORS) {
       // Clamp so a deep step saturates at the end of the ramp instead of failing
       const clamped = Math.max(0, Math.min(context.ramp.length - 1, target));
 
+      // Return the ramp color
       return context.ramp[clamped];
 
     },
@@ -1052,6 +1160,7 @@ const createInterface = function (Lib, CONFIG, ERRORS) {
         Validators.fail('template.palette.' + key, ERRORS.MUST_BE_DECLARED_TOKEN);
       }
 
+      // Return the palette color
       return context.palette[key];
 
     },
@@ -1071,6 +1180,7 @@ const createInterface = function (Lib, CONFIG, ERRORS) {
       const a = _Resolve.resolveToken(args[0], context);
       const b = _Resolve.resolveToken(args[1], context);
 
+      // Return the blend
       return Color.mix(a, b, args[2]);
 
     },
@@ -1092,6 +1202,7 @@ const createInterface = function (Lib, CONFIG, ERRORS) {
       const color = Color.parseHex(_Resolve.resolveToken(args[0], context));
       const alpha = Math.round(color.a * args[1] * 1000) / 1000;
 
+      // Return the hex color when opaque or retain alpha in rgba form
       return alpha >= 1 ? Color.toHex(color) : 'rgba(' + [color.r, color.g, color.b].map(Math.round).join(', ') + ', ' + alpha + ')';
 
     },
@@ -1114,6 +1225,7 @@ const createInterface = function (Lib, CONFIG, ERRORS) {
 
   });/////////////////////////// Operations END ////////////////////////////////////
 
+  // Return the built interface
   return Resolve;
 
 };
