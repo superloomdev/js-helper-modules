@@ -63,7 +63,7 @@ await Lib.DistinctQueueStore.setupNewStore(Lib.Instance.initialize());
 cd _test && npm install && npm test
 ```
 
-Docker lifecycle (up before, down after) is managed automatically by `pretest`/`posttest` hooks.
+Docker lifecycle is managed automatically: `npm test` starts the service on a free host port, runs the tests and stops the service.
 
 ## License
 

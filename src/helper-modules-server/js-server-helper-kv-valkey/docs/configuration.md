@@ -117,5 +117,5 @@ The `_test/loader.js` reads these environment variables:
 
 | Tier | Runtime | Description |
 |---|---|---|
-| Emulated | Valkey in Docker (`valkey/valkey:latest`) | `pretest` starts the container, `test` runs the suite, `posttest` tears it down |
+| Emulated | Valkey in Docker (the image of `_test/docker-compose.yml`) | `npm test` in `_test/` starts the container on a free host port, runs the suite and stops the container |
 | Integration | Real Valkey or Redis OSS server | Set `VALKEY_HOST` and `VALKEY_PORT`, run `node --test test.js` directly |

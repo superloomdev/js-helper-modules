@@ -124,10 +124,10 @@ Service-dependent. The contract test suite runs against the DynamoDB Local emula
 npm install && npm test
 ```
 
-Docker lifecycle is fully automated by `npm test`:
-- `pretest`: `docker compose down -v --remove-orphans` (defensive cleanup), then `docker compose up -d --wait` to start the `amazon/dynamodb-local` container on port 8001
-- `test`: Runs the contract suite with dummy AWS credentials (`local`/`local`) against the emulator
-- `posttest`: Removes containers and volumes (the image stays cached)
+Docker lifecycle is fully automated by `npm test`, which runs `scripts/docker-test.js`:
+- The runner starts the `amazon/dynamodb-local` container on the first free host port from 8001 upward
+- It runs the contract suite with dummy AWS credentials (`local`/`local`) against the emulator
+- It removes the containers of the run (the image stays cached)
 
 No manual `docker compose up` step is required. No real AWS account is required; the emulator handles all DynamoDB operations locally.
 

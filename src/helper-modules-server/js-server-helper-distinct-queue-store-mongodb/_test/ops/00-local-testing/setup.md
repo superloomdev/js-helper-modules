@@ -9,23 +9,15 @@
 
 ```bash
 cd _test
-
-# Start MongoDB container
-docker compose up -d
-
-# Install dependencies
 npm install
-
-# Run tests
 npm test
-
-# Stop MongoDB container
-docker compose down
 ```
+
+`npm test` runs `scripts/docker-test.js`. The runner starts the MongoDB container, picks the first free host port from 27020 upward, sets `MONGO_URL` to that port, runs the tests and stops the container. No manual `docker compose up` is needed.
 
 ## Environment Variables
 
-The loader reads these environment variables (with defaults):
+The `test` script sets both variables for the port that the runner picked. The loader reads them, with these defaults:
 
 | Variable | Default | Description |
 |----------|---------|-------------|
@@ -36,27 +28,16 @@ The loader reads these environment variables (with defaults):
 
 ### Connection refused
 
-Ensure MongoDB container is running:
+The containers of a run have a name that starts with `test_` and five random characters. While a run is active, list them and read the log of the MongoDB container:
 
 ```bash
-docker compose ps
-docker compose logs mongodb
+docker ps --filter name=test_
+docker logs <container>
 ```
 
 ### Port already in use
 
-Change the port mapping in `docker-compose.yml`:
-
-```yaml
-ports:
-  - "27018:27017"  # Use 27018 on host
-```
-
-Then update the connection string:
-
-```bash
-export MONGO_URL="mongodb://localhost:27018/?directConnection=true"
-```
+No change is needed. The runner takes the first free host port from 27020 upward (it tries 50 ports) and gives that port to the tests.
 
 ### Permission errors on Linux
 

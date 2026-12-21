@@ -1,11 +1,10 @@
 # Local Valkey Setup
 
-The test suite uses a Valkey container managed by Docker Compose.
+The test suite uses a Valkey container. The runner of test services starts it and stops it.
 
 ## Prerequisites
 
 - Docker and Docker Compose installed
-- Port 6379 available on localhost
 
 ## Running Tests
 
@@ -17,19 +16,20 @@ npm install
 npm test
 ```
 
-The `pretest` script starts the Valkey container, `test` runs the suite, and `posttest` tears it down. No manual container management is needed.
+`npm test` runs `scripts/docker-test.js`. The runner starts the Valkey container, picks the first free host port from 6379 upward, runs the suite against that port and stops the container. No manual container management is needed.
 
 ## Container Details
 
-- Image: `valkey/valkey:latest`
-- Port binding: `127.0.0.1:6379:6379` (localhost only)
+- Image: the tag in `docker-compose.yml`
+- Port binding: `127.0.0.1:<port>:6379` (localhost only; `<port>` is the port that the runner picked)
 - Health check: `valkey-cli ping`
 - Data is ephemeral: lost on container stop
 
 ## Manual Container Access
 
-If you need to inspect the Valkey instance during a test run:
+The containers of a run have a name that starts with `test_` and five random characters. If you need to inspect the Valkey instance during a test run:
 
 ```bash
-docker exec -it superloom-test-valkey valkey-cli
+docker ps --filter name=test_
+docker exec -it <container> valkey-cli
 ```

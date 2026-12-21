@@ -5,7 +5,6 @@ The test suite uses a Valkey container (same as kv-valkey tests). IAM auth is te
 ## Prerequisites
 
 - Docker and Docker Compose installed
-- Port 6379 available on localhost
 
 ## Running Tests
 
@@ -15,7 +14,7 @@ npm install
 npm test
 ```
 
-The `pretest` script starts the Valkey container, `test` runs the suite, `posttest` tears it down.
+`npm test` runs `scripts/docker-test.js`. The runner starts the Valkey container, picks the first free host port from 6379 upward, runs the suite against that port and stops the container.
 
 ## What Is Tested
 

@@ -12,15 +12,15 @@ export VALKEY_HOST=your-server-host
 export VALKEY_PORT=6379
 ```
 
-3. Run the tests without the Docker lifecycle:
+3. Run the tests without the Docker runner, through the memory guard:
 
 ```bash
 cd _test
 npm install
-node --test --test-timeout 120000 test.js
+node ../../../../scripts/guard.js -- node --test --test-timeout 120000 test.js
 ```
 
-Skip `npm test` (which runs `pretest`/`posttest`) when pointing at a real server, as those scripts manage a local Docker container.
+Skip `npm test` when pointing at a real server: it starts a local Valkey container through `scripts/docker-test.js` and points the suite at that container.
 
 ## TLS and Auth
 
