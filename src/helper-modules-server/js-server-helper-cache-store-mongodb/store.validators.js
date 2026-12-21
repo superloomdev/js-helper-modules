@@ -48,7 +48,7 @@ const Validators = {
     if (
       Lib.Utils.isNullOrUndefined(config.COLLECTION_NAME) ||
       !Lib.Utils.isString(config.COLLECTION_NAME) ||
-      config.COLLECTION_NAME === ''
+      Lib.Utils.isEmptyString(config.COLLECTION_NAME)
     ) {
       throw new Error('[helper-cache-store-mongodb] config.COLLECTION_NAME is required (non-empty string)');
     }
@@ -57,7 +57,7 @@ const Validators = {
     if (
       Lib.Utils.isNullOrUndefined(config.VALUE_FIELD) ||
       !Lib.Utils.isString(config.VALUE_FIELD) ||
-      config.VALUE_FIELD === ''
+      Lib.Utils.isEmptyString(config.VALUE_FIELD)
     ) {
       throw new Error('[helper-cache-store-mongodb] config.VALUE_FIELD is required (non-empty string)');
     }
@@ -66,7 +66,7 @@ const Validators = {
     if (
       Lib.Utils.isNullOrUndefined(config.EXPIRY_FIELD) ||
       !Lib.Utils.isString(config.EXPIRY_FIELD) ||
-      config.EXPIRY_FIELD === ''
+      Lib.Utils.isEmptyString(config.EXPIRY_FIELD)
     ) {
       throw new Error('[helper-cache-store-mongodb] config.EXPIRY_FIELD is required (non-empty string)');
     }
@@ -75,7 +75,7 @@ const Validators = {
     if (
       Lib.Utils.isNullOrUndefined(config.LOCK_ID_PREFIX) ||
       !Lib.Utils.isString(config.LOCK_ID_PREFIX) ||
-      config.LOCK_ID_PREFIX === ''
+      Lib.Utils.isEmptyString(config.LOCK_ID_PREFIX)
     ) {
       throw new Error('[helper-cache-store-mongodb] config.LOCK_ID_PREFIX is required (non-empty string)');
     }
