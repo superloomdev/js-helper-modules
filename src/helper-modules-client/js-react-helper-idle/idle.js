@@ -134,7 +134,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
         // Register user-supplied thresholds
         const userRegs = [];
-        if (options.thresholds && options.thresholds.length > 0) {
+        if (options.thresholds && !Lib.Utils.isEmptyArray(options.thresholds)) {
           for (let i = 0; i < options.thresholds.length; i++) {
             const t = options.thresholds[i];
             userRegs.push(Idle.registerIdleHandler(t.ms, t.callback));
@@ -143,7 +143,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
         // Subscribe to host-supplied activity sources
         const unsubscribers = [];
-        if (options.sources && options.sources.length > 0) {
+        if (options.sources && !Lib.Utils.isEmptyArray(options.sources)) {
           for (let i = 0; i < options.sources.length; i++) {
             const source = options.sources[i];
             if (source && typeof source.subscribe === 'function') {
