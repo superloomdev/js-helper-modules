@@ -85,20 +85,26 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     generateRandomString: function (charset, length) {
 
+      // Return an empty string when there are no characters or no requested output.
       if (Lib.Utils.isEmpty(charset) || Lib.Utils.isEmpty(length) || length <= 0) {
         return '';
       }
 
+      // Draw enough random bytes to fill the requested output.
       const charset_length = charset.length;
       const random_buffer = NodeCrypto.randomBytes(length);
       const output = new Array(length);
 
+      // Start at the beginning of the character set.
       let cursor = 0;
+
+      // Select one character for each random byte.
       for (let i = 0; i < length; i++) {
         cursor += random_buffer[i];
         output[i] = charset[cursor % charset_length];
       }
 
+      // Join the selected characters into the requested string.
       return output.join('');
 
     },
@@ -131,6 +137,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         );
       }
 
+      // Return the time prefix with any requested padding.
       return result;
 
     },
@@ -143,6 +150,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     generateUUID: function () {
 
+      // Return a random version 4 UUID in its standard form.
       return NodeCrypto.randomUUID();
 
     },
@@ -156,8 +164,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     generateCompactUUID: function () {
 
+      // Remove the UUID separators before converting its hexadecimal digits.
       const uuid_hex = NodeCrypto.randomUUID().replace(/-/g, '');
 
+      // Return the base36 identifier padded to its fixed width.
       return _Crypto.hexToBase36(uuid_hex).padEnd(25, '0');
 
     },
@@ -175,6 +185,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     md5String: function (str) {
 
+      // Return the checksum as hexadecimal text.
       return NodeCrypto.createHash('md5').update(str).digest('hex');
 
     },
@@ -190,10 +201,12 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     sha256String: function (str, secret) {
 
+      // Use the default empty key when none is supplied.
       if (Lib.Utils.isNullOrUndefined(secret)) {
         secret = '';
       }
 
+      // Return the keyed digest as hexadecimal text.
       return NodeCrypto.createHmac('sha256', secret).update(str).digest('hex');
 
     },
@@ -220,6 +233,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // Encrypt
       const cipher = NodeCrypto.createCipheriv('aes-128-cbc', key, iv);
 
+      // Return all ciphertext as one hexadecimal string.
       return cipher.update(str, 'utf8', 'hex') + cipher.final('hex');
 
     },
@@ -243,6 +257,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // Decrypt
       const decipher = NodeCrypto.createDecipheriv('aes-128-cbc', key, iv);
 
+      // Return all of the decoded plaintext as UTF-8 text.
       return decipher.update(str, 'hex', 'utf8') + decipher.final('utf8');
 
     },
@@ -260,6 +275,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     intToBase36: function (num) {
 
+      // Return the number written in base36.
       return Number(num).toString(36);
 
     },
@@ -274,6 +290,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     base36ToInt: function (str) {
 
+      // Return the integer represented by the base36 digits.
       return parseInt(str, 36);
 
     },
@@ -291,6 +308,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     stringToBase64: function (str) {
 
+      // Return the text bytes encoded as base64.
       return Buffer.from(str).toString('base64');
 
     },
@@ -305,6 +323,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     base64ToString: function (str) {
 
+      // Return the decoded bytes interpreted as UTF-8 text.
       return Buffer.from(str, 'base64').toString('utf8');
 
     },
@@ -319,6 +338,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     bufferToBase64: function (obj) {
 
+      // Return the buffer as base64 without interpreting its bytes as text.
       return obj.toString('base64');
 
     },
@@ -334,6 +354,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     urlEncodeBase64: function (str) {
 
+      // Return the base64 string with URL-safe characters and no padding.
       return str
         .replace(/=/g, '')
         .replace(/\//g, '_')
@@ -352,6 +373,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     urlDecodeBase64: function (str) {
 
+      // Leave empty input unchanged.
       if (Lib.Utils.isEmpty(str)) {
         return str;
       }
@@ -360,6 +382,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       const pad_count = (4 - (str.length % 4)) % 4;
       str += '='.repeat(pad_count);
 
+      // Return the padded string with the standard base64 alphabet restored.
       return str
         .replace(/_/g, '/')
         .replace(/-/g, '+');
@@ -403,6 +426,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       const key_length = CONFIG.PASSWORD_HASH_KEY_LENGTH_BYTES;
       const maxmem = 256 * N * r;
 
+      // Derive the password digest using the configured parameters and random salt.
       const derived = NodeCrypto.scryptSync(password, salt, key_length, {
         N: N,
         r: r,
@@ -414,6 +438,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       const salt_b64 = salt.toString('base64');
       const digest_b64 = derived.toString('base64');
 
+      // Return the digest with the values needed for later verification.
       return 'scrypt$' + N + '$' + r + '$' + p + '$' + salt_b64 + '$' + digest_b64;
 
     },
@@ -441,6 +466,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       if (!Lib.Utils.isString(password)) {
         throw new TypeError('[helper-crypto] checkPassword requires a string password');
       }
+
+      // Reject a non-string stored hash before parsing it.
       if (!Lib.Utils.isString(stored_hash)) {
         throw new TypeError('[helper-crypto] checkPassword requires a string stored_hash');
       }
@@ -448,11 +475,14 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // Parse the self-describing format. A malformed stored hash is
       // not a programmer error at the call site - return false and log.
       const parts = stored_hash.split('$');
+
+      // Reject a stored value that does not have the expected format.
       if (parts.length !== 6 || parts[0] !== 'scrypt') {
         Lib.Debug.debug('checkPassword: malformed stored hash', { format: stored_hash.substring(0, 20) });
         return false;
       }
 
+      // Read the original parameters, salt, and expected digest from the record.
       const N = parseInt(parts[1], 10);
       const r = parseInt(parts[2], 10);
       const p = parseInt(parts[3], 10);
@@ -492,17 +522,21 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     hexToBase36: function (hex) {
 
+      // Parse the hexadecimal value without losing integer precision.
       let bigint_val = BigInt('0x' + hex);
 
+      // Prepare the output and the base36 digit table.
       let result = '';
       const base = BigInt(36);
       const chars = CONFIG.BASE36_CHARSET;
 
+      // Build the new representation from the least significant digit up.
       while (bigint_val > 0n) {
         result = chars[Number(bigint_val % base)] + result;
         bigint_val = bigint_val / base;
       }
 
+      // Return zero explicitly when no digits were needed.
       return result || '0';
 
     }
