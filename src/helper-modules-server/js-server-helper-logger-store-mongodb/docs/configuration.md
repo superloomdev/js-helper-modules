@@ -45,10 +45,10 @@ Consumed only by `_test/loader.js` - never read by the adapter itself.
 
 | Tier | Runtime | Notes |
 |------|---------|-------|
-| Contract + Integration | MongoDB via Docker Compose | `pretest`/`posttest` manage the Docker lifecycle |
+| Contract + Integration | MongoDB via Docker Compose | `npm test` starts the service on a free host port and stops it after the tests |
 
 ```bash
 npm install && npm test
 ```
 
-The `pretest` script runs `docker compose down -v` then `docker compose up -d --wait`. Never start Docker manually before running tests.
+`npm test` runs `scripts/docker-test.js`. The runner starts the service of `docker-compose.yml` on a free host port, runs the tests against it and stops the service. Never start Docker manually before running tests.

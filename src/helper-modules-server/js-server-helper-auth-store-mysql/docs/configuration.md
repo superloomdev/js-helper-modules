@@ -86,7 +86,7 @@ Service-dependent. The contract test suite runs against a real MySQL 8 container
 npm install && npm test
 ```
 
-`pretest` runs `docker compose down -v --remove-orphans` (defensive cleanup) then `docker compose up -d --wait` to start the MySQL 8 container on port 3307. `posttest` removes containers and volumes (the image stays cached for next time). No manual `docker compose up` step is required.
+`npm test` runs `scripts/docker-test.js`. The runner starts the MySQL container on the first free host port from 3307 upward, runs the suite against that port and removes the containers of the run (the image stays cached for next time). No manual `docker compose up` step is required.
 
 The test entry point is `_test/test.js`. It loads `_test/store-contract-suite.js`, which contains a local copy of the shared contract suite maintained by the Auth parent module. Keeping the suite local (rather than fetching from the parent at test time) means the adapter's test harness is self-contained and records which contract version it was built against.
 
