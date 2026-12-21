@@ -43,11 +43,14 @@ The core styler is a pure engine; this extension adds React semantics.
 *********************************************************************/
 export default function loader (shared_libs, config) {
 
+  // Capture the injected dependencies
   Lib = shared_libs || {};
   CONFIG = Object.assign({}, config || {});
 
   // React is required - injected via Lib to maintain centralized dependency pattern
   React = Lib.React;
+
+  // Refuse to load without React
   if (!React) {
     throw new Error('styler-ext-react: shared_libs.React is required (inject React via the loader).');
   }
@@ -56,6 +59,7 @@ export default function loader (shared_libs, config) {
   ThemeContext = React.createContext(null);
   Extension.ThemeContext = ThemeContext;
 
+  // Return the Extension interface
   return Extension;
 
 };///////////////////////////// Module-Loader END ////////////////////////////////
@@ -100,8 +104,10 @@ const Extension = { // Public React bindings accessible by the host
 
     // Memoized assembly - only recompute when inputs change
     const value = React.useMemo(function () {
+      // Assemble the theme and its styles
       const theme = Lib.Styler.assemble(template, base, variant);
       const styles = Lib.Styler.generateUtilities(theme);
+      // Return the memoized context value
       return {
         theme: theme,
         styles: styles,
@@ -109,6 +115,7 @@ const Extension = { // Public React bindings accessible by the host
       };
     }, [template, base, variant]);
 
+    // Return the provider element
     return React.createElement(ThemeContext.Provider, { value: value }, props.children);
 
   },
@@ -122,6 +129,8 @@ const Extension = { // Public React bindings accessible by the host
   @return {Object|null} - context value, or null when outside a provider
   *********************************************************************/
   useThemeController: function () {
+
+    // Return the context value
     return React.useContext(ThemeContext);
   },
 
@@ -132,7 +141,10 @@ const Extension = { // Public React bindings accessible by the host
   @return {Object|null} - the theme, or null when outside a provider
   *********************************************************************/
   useTheme: function () {
+
+    // Read the context value
     const ctx = React.useContext(ThemeContext);
+    // Return the theme or null
     return ctx ? ctx.theme : null;
   },
 
@@ -143,7 +155,10 @@ const Extension = { // Public React bindings accessible by the host
   @return {Object|null} - the styles, or null when outside a provider
   *********************************************************************/
   useStyles: function () {
+
+    // Read the context value
     const ctx = React.useContext(ThemeContext);
+    // Return the styles or null
     return ctx ? ctx.styles : null;
   }
 
