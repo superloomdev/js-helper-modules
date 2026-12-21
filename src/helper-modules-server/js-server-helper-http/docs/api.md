@@ -1,6 +1,6 @@
 # API Reference. `js-server-helper-http`
 
-Every exported function on the public interface, with parameters, return shape, and notes. For loader and dependency notes see [Configuration](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-http/docs/configuration.md).
+Every exported function on the public interface, with parameters, return shape, and notes. For loader and dependency notes see [Configuration](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-http/docs/configuration.md).
 
 ## On This Page
 

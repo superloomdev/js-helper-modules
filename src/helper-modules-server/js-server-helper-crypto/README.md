@@ -13,7 +13,7 @@ A flat collection of small functions covering UUID v4 and base-36 compact identi
 
 This module is the server-side member of a runtime pair. The seven shared functions (`generateRandomString`, `generateUUID`, `generateCompactUUID`, `stringToBase64`, `base64ToString`, `urlEncodeBase64`, `urlDecodeBase64`) have the same names and the same calling shape on both sides. Switch the loader line to move between runtimes without rewriting your code.
 
-- [`helper-client-crypto`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-client/js-client-helper-crypto) - Browser-side equivalent. Implements the shared seven functions on the Web Crypto API, omitting the server-only operations (hashing, HMAC, AES, base conversion, time-prefixed random, buffer-to-base64)
+- [`helper-client-crypto`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-client/js-client-helper-crypto) - Browser-side equivalent. Implements the shared seven functions on the Web Crypto API, omitting the server-only operations (hashing, HMAC, AES, base conversion, time-prefixed random, buffer-to-base64)
 
 ## Why Use This Module
 
@@ -33,9 +33,9 @@ If you are not yet using Superloom, the principles are documented at [superloom.
 
 ## Extended Documentation
 
-- [API reference](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-crypto/docs/api.md) - every exported function with its signature, parameters, return shape, and worked examples
-- [Configuration](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-crypto/docs/configuration.md) - loader pattern, one configuration key, dependency notes, testing tier
-- [`helper-client-crypto`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-client/js-client-helper-crypto) - the browser-side sibling
+- [API reference](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-crypto/docs/api.md) - every exported function with its signature, parameters, return shape, and worked examples
+- [Configuration](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-crypto/docs/configuration.md) - loader pattern, one configuration key, dependency notes, testing tier
+- [`helper-client-crypto`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-client/js-client-helper-crypto) - the browser-side sibling
 - [Superloom](https://superloom.dev) - the framework
 
 ## Adding to Your Project
@@ -56,7 +56,7 @@ This module expects two peer modules in the `Lib` container (Utils, Debug). For 
 |---|---|---|
 | Unit | Node.js `node --test` | [![Test](https://github.com/superloomdev/js-helper-modules/actions/workflows/ci-publish-helper-modules.yml/badge.svg?branch=main)](https://github.com/superloomdev/js-helper-modules/actions/workflows/ci-publish-helper-modules.yml) |
 
-Test runtime details (no Docker, no service required) live in [Configuration → Testing Tiers](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-crypto/docs/configuration.md#testing-tiers).
+Test runtime details (no Docker, no service required) live in [Configuration → Testing Tiers](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-crypto/docs/configuration.md#testing-tiers).
 
 ## License
 

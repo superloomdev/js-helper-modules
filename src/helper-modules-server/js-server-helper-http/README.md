@@ -39,7 +39,7 @@ The module is a thin layer over Node's native `fetch`. Three concerns shape its 
 
 - **Performance audit reference.** Every outbound request emits a `Lib.Debug.performanceAuditLog('HTTP <METHOD>', url, start_ms)` line on both success and failure paths. Combined with `js-server-helper-instance` providing `instance.time_ms`, slow-call review and request profiling work out of the box.
 
-Full mechanics, the parameter tables for `fetchJSON` and the six convenience methods, the content-type matrix, the four error types, and worked examples for auth, multipart upload, and timeouts live in [`docs/api.md`](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-http/docs/api.md).
+Full mechanics, the parameter tables for `fetchJSON` and the six convenience methods, the content-type matrix, the four error types, and worked examples for auth, multipart upload, and timeouts live in [`docs/api.md`](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-http/docs/api.md).
 
 ## Aligned with Superloom Philosophy
 
@@ -49,9 +49,9 @@ If you are not yet using Superloom, the principles are documented at [superloom.
 
 ## Extended Documentation
 
-- [API reference](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-http/docs/api.md) - every exported function with its signature, parameters, return shape, content types, error types, and worked examples
-- [Configuration](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-http/docs/configuration.md) - loader pattern, two configuration keys, dependency notes, testing tier
-- [`js-server-helper-instance`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-instance) - the per-request lifecycle module whose `instance.time_ms` powers the request-level timing
+- [API reference](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-http/docs/api.md) - every exported function with its signature, parameters, return shape, content types, error types, and worked examples
+- [Configuration](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-http/docs/configuration.md) - loader pattern, two configuration keys, dependency notes, testing tier
+- [`js-server-helper-instance`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-instance) - the per-request lifecycle module whose `instance.time_ms` powers the request-level timing
 - [Superloom](https://superloom.dev) - the framework
 
 ## Adding to Your Project
@@ -72,7 +72,7 @@ This module expects two peer modules in the `Lib` container (Utils, Debug). For 
 |---|---|---|
 | Unit | Node.js `node --test` (real network, hits `httpbin.org`) | [![Test](https://github.com/superloomdev/js-helper-modules/actions/workflows/ci-publish-helper-modules.yml/badge.svg?branch=main)](https://github.com/superloomdev/js-helper-modules/actions/workflows/ci-publish-helper-modules.yml) |
 
-Test runtime details (no Docker, but network access is required) live in [Configuration → Testing Tiers](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-http/docs/configuration.md#testing-tiers).
+Test runtime details (no Docker, but network access is required) live in [Configuration → Testing Tiers](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-http/docs/configuration.md#testing-tiers).
 
 ## License
 

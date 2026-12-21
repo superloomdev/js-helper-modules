@@ -3,7 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
 [![Node.js 24+](https://img.shields.io/badge/Node.js-24%2B-brightgreen.svg)](https://nodejs.org)
 
-Express (Docker) runtime adapter for [`@superloomdev/js-server-helper-http-gateway`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-http-gateway). Implements the 3-method adapter contract. Part of [Superloom](https://superloom.dev).
+Express (Docker) runtime adapter for [`@superloomdev/js-server-helper-http-gateway`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-http-gateway). Implements the 3-method adapter contract. Part of [Superloom](https://superloom.dev).
 
 ## What This Is
 
