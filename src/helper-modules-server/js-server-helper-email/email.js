@@ -361,7 +361,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, adapter) {
       // Check at least one body or attachments exist
       const has_text = Lib.Utils.isString(message.text) && !Lib.Utils.isEmptyString(message.text);
       const has_html = Lib.Utils.isString(message.html) && !Lib.Utils.isEmptyString(message.html);
-      const has_attachments = Array.isArray(message.attachments) && message.attachments.length > 0;
+      const has_attachments = Array.isArray(message.attachments) && !Lib.Utils.isEmptyArray(message.attachments);
       if (!has_text && !has_html && !has_attachments) {
         throw new TypeError('[helper-email] at least one body (text or html) or attachments are required');
       }
