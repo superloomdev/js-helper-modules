@@ -79,6 +79,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     debug: function (message, data) {
 
+      // Write the debug-level log entry
       _Debug.writeLog('debug', message, data);
 
     },
@@ -94,6 +95,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     info: function (message, data) {
 
+      // Write the info-level log entry
       _Debug.writeLog('info', message, data);
 
     },
@@ -109,6 +111,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     warn: function (message, data) {
 
+      // Write the warn-level log entry
       _Debug.writeLog('warn', message, data);
 
     },
@@ -125,21 +128,27 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     error: function (message, error, extra_info) {
 
+      // Collect the log fields
       const data = {};
 
+      // Add the error fields when an error was passed
       if (error) {
+        // Record the message and code of the error
         data.error = error.message || String(error);
         data.code = error.code || null;
 
+        // Record the stack when it is configured and present
         if (CONFIG.INCLUDE_STACK_TRACE && error.stack) {
           data.stack = error.stack;
         }
       }
 
+      // Add the extra context when passed
       if (extra_info) {
         data.extra = extra_info;
       }
 
+      // Write the error-level log entry
       _Debug.writeLog('error', message, data);
 
     },
@@ -155,6 +164,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     log: function () {
 
+      // Forward the arguments when info logging is on
       if (_Debug.shouldLog('info')) {
         console.log(...arguments);
       }
@@ -185,6 +195,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         ? (current_time_in_ms - reference_time)
         : null;
 
+      // Assemble the audit entry
       const data = {
         action: action,
         routine: routine,
@@ -202,6 +213,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         data.heap_used_mb = Math.round((memory_usage.heapUsed / 1024 / 1024) * 1000) / 1000;
       }
 
+      // Write the audit log entry
       _Debug.writeLog('debug', '[AUDIT] ' + action + ' - ' + routine, data);
 
     }
@@ -232,9 +244,11 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     shouldLog: function (level) {
 
+      // Read the configured threshold and the level of the message
       const threshold = _Debug.LOG_LEVELS[CONFIG.LOG_LEVEL] || 0;
       const message_level = _Debug.LOG_LEVELS[level] || 0;
 
+      // Return whether the message level reaches the threshold
       return message_level >= threshold;
 
     },
@@ -277,6 +291,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     writeJsonLog: function (level, message, data) {
 
+      // Build the log entry with its fixed fields
       const entry = {
         timestamp: new Date().toISOString(),
         level: level.toUpperCase(),
@@ -311,6 +326,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     writeTextLog: function (level, message, data) {
 
+      // Build the line prefix and start the output
       const prefix = '[' + new Date().toISOString() + '] [' + level.toUpperCase() + ']';
       let output = prefix + ' ' + message;
 
@@ -322,14 +338,17 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
           output += '\n  Error: ' + data.error;
         }
 
+        // Append the code line when present
         if (data.code) {
           output += '\n  Code: ' + data.code;
         }
 
+        // Append the extra line when present
         if (data.extra) {
           output += '\n  Extra: ' + data.extra;
         }
 
+        // Append the stack line when present
         if (data.stack) {
           output += '\n  Stack: ' + data.stack;
         }
@@ -339,6 +358,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
           output += ' [' + (data.elapsed_ms !== null ? data.elapsed_ms + ' ms' : 'Unknown') + ']';
         }
 
+        // Append the heap usage when measured
         if (data.heap_used_mb !== undefined) {
           output += ' [Heap: ' + data.heap_used_mb + ' mb]';
         }
