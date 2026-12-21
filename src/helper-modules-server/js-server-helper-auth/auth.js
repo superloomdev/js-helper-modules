@@ -208,7 +208,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, store)
 
       // Delete any sessions the policy queued for removal (same-install
       // replacements + LRU evictions)
-      if (decision.to_delete.length > 0) {
+      if (!Lib.Utils.isEmptyArray(decision.to_delete)) {
 
         const delete_keys = decision.to_delete.map(function (session) {
           return {
@@ -574,7 +574,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, store)
       });
 
       // Nothing to delete - return early
-      if (targets.length === 0) {
+      if (Lib.Utils.isEmptyArray(targets)) {
         return {
           success: true,
           removed_count: 0,
@@ -642,7 +642,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, store)
       }
 
       // Nothing to delete - return early
-      if (list_result.records.length === 0) {
+      if (list_result.records.length === 0) { // eslint-disable-line superloom/utils-primitives -- a custom store supplies records and its result type is not checked here
         return {
           success: true,
           removed_count: 0,

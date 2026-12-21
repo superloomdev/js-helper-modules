@@ -103,7 +103,7 @@ const createInterface = function (Lib, CONFIG, ERRORS) { // eslint-disable-line 
       if (
         options.install_id !== null &&
         options.install_id !== undefined &&
-        options.install_id !== ''
+        !Lib.Utils.isEmptyString(options.install_id)
       ) {
 
         // Collect all sessions that share the same install_id
@@ -257,7 +257,7 @@ const createInterface = function (Lib, CONFIG, ERRORS) { // eslint-disable-line 
     pickOldest: function (candidates) {
 
       // Return null immediately if there are no candidates to choose from
-      if (candidates.length === 0) {
+      if (Lib.Utils.isEmptyArray(candidates)) {
         return null;
       }
 
@@ -306,4 +306,3 @@ const createInterface = function (Lib, CONFIG, ERRORS) { // eslint-disable-line 
   return Policy;
 
 };/////////////////////////// createInterface END ////////////////////////////////
-
