@@ -21,7 +21,8 @@
   },
   "scripts": {
     "lint": "eslint .",
-    "lint:fix": "eslint . --fix"
+    "lint:fix": "eslint . --fix",
+    "test": "cd _test && npm test"
   },
   "peerDependencies": {
     "react": ">=18.0.0",

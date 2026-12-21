@@ -19,7 +19,7 @@
   "scripts": {
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "test": "cd _test && npm install && npm test",
+    "test": "cd _test && npm test",
     "generate": "node scripts/generate.js",
     "sync-icon-map": "node scripts/sync-icon-map.js"
   },
