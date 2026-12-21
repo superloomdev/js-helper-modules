@@ -102,6 +102,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     initialize: function () {
 
+      // Create the request state with empty routine queues.
       const obj = {
         'time': 0,
         'time_ms': 0,
@@ -114,6 +115,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       obj['time'] = Lib.Utils.getUnixTime();
       obj['time_ms'] = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Return the initialized request state.
       return obj;
 
     },
@@ -143,9 +145,11 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // way to reject, so awaiting this can never throw.
       let signalComplete;
       const routine = new Promise(function (resolve) {
+        // Save the resolver for the caller's completion signal.
         signalComplete = resolve;
       });
 
+      // Register the promise so request cleanup can wait for it.
       instance['background_routines'].push(routine);
 
       // Completion signal handed back to the caller
@@ -154,10 +158,13 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         // Drop from the list before resolving, so the count reports only
         // work still in flight
         const position = instance['background_routines'].indexOf(routine);
+
+        // Remove the routine only if it is still registered.
         if (position > -1) {
           instance['background_routines'].splice(position, 1);
         }
 
+        // Release any cleanup that is waiting for this routine.
         signalComplete();
 
       };
@@ -313,6 +320,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // teardown is picked up by the next run rather than dropped
       const queue = state.process_cleanup_queue.splice(0, state.process_cleanup_queue.length);
 
+      // Run the detached routines without a request instance.
       await _Instance.drainQueue(queue, null);
 
     },
@@ -358,6 +366,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     waitForBackgroundRoutines: async function (instance) {
 
+      // Keep waiting while the request still has background work.
       while (instance['background_routines'].length > 0) { // eslint-disable-line superloom/utils-primitives -- the caller supplies the instance and its routine list is not type-checked here
 
         // slice() takes a stable snapshot to await while the live array
@@ -383,6 +392,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     drainQueue: async function (queue, instance) {
 
+      // Run each teardown routine in registration order.
       for (const routine of queue) {
 
         // Awaiting a synchronous routine is harmless, so a routine may be
@@ -391,6 +401,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         try {
           await routine(instance);
         } catch (error) {
+          // Log the failure and continue with the remaining routines.
           Lib.Debug.error('Instance teardown routine failed', error);
         }
 
