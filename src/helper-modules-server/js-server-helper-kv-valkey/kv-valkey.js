@@ -545,7 +545,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       // Empty input is a no-op success without contacting the engine
       const keys = Object.keys(entries || {});
-      if (keys.length === 0) {
+      if (Lib.Utils.isEmptyArray(keys)) {
         return {
           success: true,
           error: null
@@ -633,7 +633,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     getMany: async function (instance, keys) {
 
       // Empty input is a no-op success without contacting the engine
-      if (!keys || keys.length === 0) {
+      if (!keys || keys.length === 0) { // eslint-disable-line superloom/utils-primitives -- caller-supplied keys are not required to be an array at this check
         return {
           success: true,
           values: [],
@@ -724,7 +724,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     deleteMany: async function (instance, keys) {
 
       // Empty input is a no-op success without contacting the engine
-      if (!keys || keys.length === 0) {
+      if (!keys || keys.length === 0) { // eslint-disable-line superloom/utils-primitives -- caller-supplied keys are not required to be an array at this check
         return {
           success: true,
           deleted_count: 0,
@@ -1028,7 +1028,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         Lib.Debug.performanceAuditLog('End', 'KV getHashFields', start_ms);
 
         // Key absent - return empty object
-        if (!rawFields || Object.keys(rawFields).length === 0) {
+        if (!rawFields || Lib.Utils.isEmptyObject(rawFields)) {
           return {
             success: true,
             fields: {},
