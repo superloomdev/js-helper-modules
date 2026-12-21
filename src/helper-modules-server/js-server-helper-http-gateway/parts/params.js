@@ -45,6 +45,7 @@ export default function loader (shared_libs, config, errors) {
   CONFIG = config;
   ERRORS = errors;
 
+  // Return the parameter helpers with their shared dependencies assigned.
   return Params;
 
 };///////////////////////////// Module-Loader END ///////////////////////////////
@@ -93,12 +94,14 @@ const Params = {
       return [null, {}];
     }
 
+    // Initialize argument collection without a validation error.
     let errs = null;
     let args = {};
 
     // Walk params. Array.prototype.every allows early exit via return false.
     const completed = params.every(function (param) {
 
+      // Treat the parameter as absent until its source yields a value.
       let param_value = null;
 
       // Resolve source location: prefer `in` key, fall back to `method` for compat
@@ -108,15 +111,20 @@ const Params = {
       if (source === 'query' && param.name in instance.http_request.query) {
         param_value = instance.http_request.query[param.name];
       } else if (source === 'body' && param.name in instance.http_request.body) {
+        // Read the named field from the request body.
         param_value = instance.http_request.body[param.name];
       } else if (source === 'header' && param.name in instance.http_request.headers) {
+        // Read the named request header.
         param_value = instance.http_request.headers[param.name];
       } else if (source === 'params' && param.name in instance.http_request.params) {
+        // Read the named route parameter.
         param_value = instance.http_request.params[param.name];
       } else if (source === 'fixed') {
+        // Use the literal value from the descriptor instead of the request.
         param_value = param.value;
       }
 
+      // Log the original value before casting or sanitizing it.
       Lib.Debug.debug('Params raw', param.name + ': ' + param_value);
 
       // Required check - first pass (before any typecast)
@@ -132,6 +140,7 @@ const Params = {
         if (param.trim && Lib.Utils.isString(param_value)) {
           param_value = param_value.trim();
 
+          // Treat a string containing only whitespace as absent.
           if (Lib.Utils.isEmptyString(param_value)) {
             param_value = null;
           }
@@ -149,11 +158,15 @@ const Params = {
 
         // Typecast: string -> JSON
         if (param.is_json && Lib.Utils.isString(param_value)) {
+
+          // Decode the text before passing it to any JSON transform.
           try {
             param_value = JSON.parse(param_value);
           } catch {
+            // Treat invalid JSON as absent so the required check can reject it.
             param_value = null;
 
+            // Stop extraction if malformed JSON removed a required value.
             if (param.required) {
               args = false;
               return false;
@@ -171,6 +184,7 @@ const Params = {
           param_value = param.sanitize_func(param_value);
         }
 
+        // Store the processed value under the output key.
         args[param.rename] = param_value;
 
       } else {
@@ -178,6 +192,7 @@ const Params = {
         args[param.rename] = param.default;
       }
 
+      // Record the processed value before the final validation checks.
       Lib.Debug.debug(
         'Params clean',
         param.name + ': ' + (Lib.Utils.isObject(param_value) ? JSON.stringify(param_value) : String(param_value))
@@ -203,21 +218,28 @@ const Params = {
       if ('invalidate_func' in param && !Lib.Utils.isNullOrUndefined(param_value)) {
         const err = param.invalidate_func(param_value);
 
+        // Stop extraction when the invalidation hook returns an error.
         if (err) {
+          // Preserve the error and mark the argument set invalid.
           errs = err;
           args = false;
+
+          // Tell the parameter loop not to process any more descriptors.
           return false;
         }
       }
 
+      // Continue to the next descriptor after this one passes validation.
       return true;
 
     });
 
+    // Return the failure tuple if the parameter walk did not complete successfully.
     if (!completed || args === false) {
       return [errs, false];
     }
 
+    // Return the complete set of extracted arguments without an error.
     return [null, args];
 
   }
@@ -261,6 +283,7 @@ const _Params = {
       return METHOD_TO_SOURCE[param.method] || null;
     }
 
+    // Report no source when the descriptor specifies neither form.
     return null;
 
   }

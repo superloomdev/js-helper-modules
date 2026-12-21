@@ -37,6 +37,7 @@ export default function loader (shared_libs, config, errors) {
   CONFIG = config;
   ERRORS = errors;
 
+  // Return the URL helpers after assigning their shared dependencies.
   return UrlParts;
 
 };///////////////////////////// Module-Loader END ///////////////////////////////
@@ -67,8 +68,10 @@ const UrlParts = {
   *********************************************************************/
   getUrlParts: function (url) {
 
+    // Parse the URL into its host and domain components.
     const parsed = UrlParser.parse(url);
 
+    // Return the parsed fields using the gateway's public names.
     return {
       sub_domain: parsed.subdomain,
       domain: parsed.domain,

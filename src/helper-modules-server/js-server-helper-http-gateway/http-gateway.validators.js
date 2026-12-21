@@ -57,6 +57,7 @@ const Validators = {
   *********************************************************************/
   validateConfig: function (CONFIG) {
 
+    // Reject configuration that does not provide a ready adapter object.
     if (
       Lib.Utils.isNullOrUndefined(CONFIG.Adapter) ||
       !Lib.Utils.isObject(CONFIG.Adapter)
@@ -87,14 +88,17 @@ const Validators = {
   *********************************************************************/
   validateAdapterContract: function (adapter) {
 
+    // List the methods the gateway needs from every runtime adapter.
     const required = [
       'extractRequest',
       'buildResponseEnvelope',
       'getCountryCode'
     ];
 
+    // Verify that the adapter implements each required method.
     required.forEach(function (name) {
 
+      // Reject an adapter with a missing or non-callable method.
       if (Lib.Utils.isNullOrUndefined(adapter[name]) || !Lib.Utils.isFunction(adapter[name])) {
         throw new Error(
           '[helper-http-gateway] Invalid adapter contract: missing method `' + name + '`'

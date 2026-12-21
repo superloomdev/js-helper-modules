@@ -137,8 +137,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, adapte
     *********************************************************************/
     initHttpRequestData: function (instance, raw_request, raw_context, response_callback) {
 
+      // Normalize the runtime request and retain its response handler.
       const normalized = adapter.extractRequest(raw_request, raw_context, response_callback);
 
+      // Expose the normalized HTTP fields to the application.
       instance.http_request = {
         headers: normalized.headers,
         cookies: normalized.cookies,
@@ -149,6 +151,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, adapte
         url: normalized.url
       };
 
+      // Keep the runtime response handler separate from request data.
       instance._http_gateway = {
         response_handler: normalized.response_handler
       };
@@ -165,6 +168,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, adapte
     *********************************************************************/
     isHttpInstance: function (instance) {
 
+      // Report whether the instance has usable HTTP request state.
       return (
         !Lib.Utils.isNullOrUndefined(instance.http_request) &&
         instance.http_request !== false
@@ -190,6 +194,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, adapte
     *********************************************************************/
     setArgsFromRequest: function (instance, params) {
 
+      // Return the extracted arguments or the parameter validation failure.
       return Parts.Params.setArgsFromRequest(instance, params);
 
     },
@@ -232,14 +237,19 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, adapte
       // Serialize cookie descriptors into Set-Cookie header strings
       if (!Lib.Utils.isNullOrUndefined(cookies)) {
 
+        // Read the client identity for cookie compatibility checks.
         const ua = HttpGateway.getRequestUserAgent(instance);
 
+        // Collect one response header value per cookie.
         const set_cookie_headers = [];
 
+        // Merge attributes and serialize each named cookie.
         Object.keys(cookies).forEach(function (name) {
 
+          // Read the cookie descriptor for this name.
           const c = cookies[name];
 
+          // Apply caller overrides and use the descriptor's lifetime.
           const opts = Object.assign(
             { httpOnly: true, secure: true, sameSite: 'lax', path: '/' },
             c.options,
@@ -251,18 +261,23 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, adapte
             delete opts.sameSite;
           }
 
+          // Add the serialized cookie using the final attributes.
           set_cookie_headers.push(Parts.Cookies.serialize(name, c.value, opts));
 
         });
 
+        // Attach the collected cookie headers to the response.
         final_headers['Set-Cookie'] = set_cookie_headers;
 
       }
 
+      // Build the runtime-specific response from the final headers and body.
       const response = adapter.buildResponseEnvelope(status, final_headers, body);
 
+      // Send the response through the original runtime handler.
       instance._http_gateway.response_handler(null, response);
 
+      // Report that the response was handed off.
       return true;
 
     },
@@ -279,6 +294,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, adapte
     *********************************************************************/
     returnHttpStatus: function (instance, status_name) {
 
+      // Return the result of sending the named status without a body.
       return HttpGateway.returnHttpResponse(instance, STATUS_CODES[status_name]);
 
     },
@@ -294,6 +310,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, adapte
     *********************************************************************/
     returnHttpRedirect: function (instance, location) {
 
+      // Return the result of sending a permanent redirect to the supplied location.
       return HttpGateway.returnHttpResponse(
         instance,
         301,
@@ -312,6 +329,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, adapte
     *********************************************************************/
     returnHttpRedirect404: function (instance) {
 
+      // Return the result of redirecting the client to the not-found page.
       return HttpGateway.returnHttpRedirect(instance, '/404');
 
     },
@@ -331,10 +349,12 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, adapte
     *********************************************************************/
     getRequestIPAddress: function (instance) {
 
+      // Read the first forwarded address when the header is present.
       if ('x-forwarded-for' in instance.http_request.headers) {
         return instance.http_request.headers['x-forwarded-for'].split(',', 1)[0].trim();
       }
 
+      // Return an empty address when the request has no forwarded address.
       return '';
 
     },
@@ -349,10 +369,12 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, adapte
     *********************************************************************/
     getRequestUserAgent: function (instance) {
 
+      // Return the User-Agent header when the client sent it.
       if ('user-agent' in instance.http_request.headers) {
         return instance.http_request.headers['user-agent'];
       }
 
+      // Return an empty user agent when the header is absent.
       return '';
 
     },
@@ -368,10 +390,12 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, adapte
     *********************************************************************/
     getRequestOrigin: function (instance) {
 
+      // Return the Origin header when the request includes it.
       if ('origin' in instance.http_request.headers) {
         return instance.http_request.headers['origin'];
       }
 
+      // Return an empty origin when the header is absent.
       return '';
 
     },
@@ -388,6 +412,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, adapte
     *********************************************************************/
     getRequestCountryCode: function (instance) {
 
+      // Return the viewer country when the runtime adapter can determine it.
       return adapter.getCountryCode(instance.http_request.headers);
 
     },
@@ -409,6 +434,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, adapte
         return null;
       }
 
+      // Read the supplied value after establishing that the header exists.
       const header = instance.http_request.headers['authorization'];
 
       // Check for Bearer prefix (case-insensitive per RFC 6750)
@@ -417,6 +443,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, adapte
         return null;
       }
 
+      // Reject authorization schemes other than Bearer.
       if (header.slice(0, 7).toLowerCase() !== 'bearer ') {
         return null;
       }
@@ -424,6 +451,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, adapte
       // Return the token portion after 'Bearer '
       const token = header.slice(7);
 
+      // Return the token or null if there is no token left.
       return token || null;
 
     },
@@ -440,6 +468,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, adapte
     *********************************************************************/
     isPreflightRequest: function (instance) {
 
+      // Report preflight only for an OPTIONS request with an Origin header.
       return (
         instance.http_request.method === 'OPTIONS' &&
         'origin' in instance.http_request.headers
@@ -478,14 +507,17 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, adapte
     *********************************************************************/
     buildCookie: function (existing, name, value, ttl, options) {
 
+      // Copy existing descriptors so adding a cookie does not mutate the input.
       const descriptor = Lib.Utils.isNullOrUndefined(existing) ? {} : Object.assign({}, existing);
 
+      // Add or replace the descriptor for this cookie name.
       descriptor[name] = {
         value: value,
         ttl: ttl,
         options: options || {}
       };
 
+      // Return the updated set of cookie descriptors.
       return descriptor;
 
     },
@@ -507,10 +539,12 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, adapte
     *********************************************************************/
     getHttpTime: function (timestamp_seconds) {
 
+      // Format the supplied timestamp when the caller provides one.
       if (!Lib.Utils.isNullOrUndefined(timestamp_seconds)) {
         return Lib.Time.formatUnixtimeToUtcString(timestamp_seconds);
       }
 
+      // Return the current time as an HTTP date when no timestamp was supplied.
       return Lib.Time.formatUnixtimeToUtcString(Lib.Utils.getUnixTime());
 
     },
@@ -526,12 +560,14 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, Parts, adapte
     *********************************************************************/
     getUrlParts: function (url) {
 
+      // Return the host and domain components extracted from the URL.
       return Parts.UrlParts.getUrlParts(url);
 
     }
 
   };////////////////////////////// Public Functions END ////////////////////////
 
+  // Return the gateway interface bound to the configured adapter.
   return HttpGateway;
 
 };///////////////////////////// createInterface END /////////////////////////////

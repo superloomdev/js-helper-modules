@@ -46,6 +46,7 @@ export default function loader (shared_libs, config, errors) {
   CONFIG = config;
   ERRORS = errors;
 
+  // Return the cookie helpers with their dependencies initialized.
   return Cookies;
 
 };///////////////////////////// Module-Loader END ///////////////////////////////
@@ -75,6 +76,7 @@ const Cookies = {
   *********************************************************************/
   serialize: function (name, value, options) {
 
+    // Return one Set-Cookie field with the requested value and attributes.
     return CookieLib.stringifySetCookie(name, value, options);
 
   },
@@ -93,10 +95,12 @@ const Cookies = {
   *********************************************************************/
   parse: function (header) {
 
+    // Return an empty cookie map when there is no usable header.
     if (!header || typeof header !== 'string') {
       return Object.create(null);
     }
 
+    // Return the names and values parsed from the request header.
     return CookieLib.parseCookie(header);
 
   },
@@ -112,6 +116,7 @@ const Cookies = {
   *********************************************************************/
   buildCookieOptions: function (max_age_seconds) {
 
+    // Return the session cookie defaults with the requested lifetime.
     return {
       httpOnly: false,
       secure: true,
@@ -139,6 +144,7 @@ const Cookies = {
   *********************************************************************/
   isSameSiteNoneIncompatible: function (user_agent) {
 
+    // Report incompatibility if either browser behavior requires omitting SameSite.
     return (
       _Cookies.hasWebKitSameSiteBug(user_agent) ||
       _Cookies.dropsUnrecognizedSameSiteCookies(user_agent)
@@ -159,6 +165,7 @@ const _Cookies = {
   *********************************************************************/
   hasWebKitSameSiteBug: function (user_agent) {
 
+    // Report whether the client matches an affected WebKit configuration.
     return (
       _Cookies.isIosVersion(12, user_agent) ||
       (
@@ -175,10 +182,12 @@ const _Cookies = {
   *********************************************************************/
   dropsUnrecognizedSameSiteCookies: function (user_agent) {
 
+    // Compare the UC Browser version against the first supported release.
     if (_Cookies.isUcBrowser(user_agent)) {
       return !_Cookies.isUcBrowserVersionAtLeast(12, 13, 2, user_agent);
     }
 
+    // Report whether Chromium is in the affected release range.
     return (
       _Cookies.isChromiumBased(user_agent) &&
       _Cookies.isChromiumVersionAtLeast(51, user_agent) &&
@@ -189,15 +198,23 @@ const _Cookies = {
 
 
   isIosVersion: function (major, user_agent) {
+
+    // Read the iOS version from an Apple mobile user agent.
     const regex = /\(iP.+; CPU .*OS (\d+)[_\d]*.*\) AppleWebKit\//;
     const match = user_agent.match(regex);
+
+    // Report whether the detected iOS major version matches.
     return match !== null && parseInt(match[1], 10) === major;
   },
 
 
   isMacosxVersion: function (major, minor, user_agent) {
+
+    // Extract the macOS major and minor versions from the user agent.
     const regex = /\(Macintosh;.*Mac OS X (\d+)_(\d+)[_\d]*.*\) AppleWebKit\//;
     const match = user_agent.match(regex);
+
+    // Report whether both version components match.
     return (
       match !== null &&
       parseInt(match[1], 10) === major &&
@@ -207,50 +224,69 @@ const _Cookies = {
 
 
   isSafari: function (user_agent) {
+
+    // Report Safari only when its signature is present and Chromium is absent.
     return /Version\/.* Safari\//.test(user_agent) && !_Cookies.isChromiumBased(user_agent);
   },
 
 
   isMacEmbeddedBrowser: function (user_agent) {
+
+    // Report whether the user agent matches the embedded macOS browser form.
     return /^Mozilla\/[.\d]+ \(Macintosh;.*Mac OS X [_\d]+\) AppleWebKit\/[.\d]+ \(KHTML, like Gecko\)$/.test(user_agent);
   },
 
 
   isChromiumBased: function (user_agent) {
+
+    // Report whether the client identifies itself as Chrome or Chromium.
     return /Chrom(e|ium)/.test(user_agent);
   },
 
 
   isChromiumVersionAtLeast: function (major, user_agent) {
+
+    // Extract the Chromium major version from the browser signature.
     const match = user_agent.match(/Chrom[^ /]+\/(\d+)/);
+
+    // Report whether the detected release meets the minimum version.
     return match !== null && parseInt(match[1], 10) >= major;
   },
 
 
   isUcBrowser: function (user_agent) {
+
+    // Report whether the user agent includes the UC Browser identifier.
     return /UCBrowser\//.test(user_agent);
   },
 
 
   isUcBrowserVersionAtLeast: function (major, minor, build, user_agent) {
+
+    // Extract all three components of the UC Browser version.
     const match = user_agent.match(/UCBrowser\/(\d+)\.(\d+)\.(\d+)/);
 
+    // Report no match when the user agent omits a complete version.
     if (Lib.Utils.isNull(match)) {
       return false;
     }
 
+    // Read the version components as numbers for comparison.
     const maj = parseInt(match[1], 10);
     const min = parseInt(match[2], 10);
     const bld = parseInt(match[3], 10);
 
+    // Decide by major version if the releases differ at that level.
     if (maj !== major) {
       return maj > major;
     }
 
+    // Decide by minor version when the major versions match.
     if (min !== minor) {
       return min > minor;
     }
 
+    // Report whether the build meets the threshold when both versions match.
     return bld >= build;
   }
 
