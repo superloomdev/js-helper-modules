@@ -405,12 +405,15 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // not yet removed, so list agrees with get
       const cache_codes = result.documents
         .filter(function (doc) {
+          // Exclude lock documents from the list of cached entries.
           return doc._id.indexOf(CONFIG.LOCK_ID_PREFIX) !== 0;
         })
         .filter(function (doc) {
+          // Exclude expired entries even before the store removes them.
           return !_Store.isExpired(doc, instance);
         })
         .map(function (doc) {
+          // Return the cache code without its namespace prefix.
           return _Store.stripToCacheCode(namespace, doc._id);
         });
 
@@ -665,6 +668,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     ******************************************************************/
     composeKey: function (namespace, cache_code) {
 
+      // Return the document key scoped to this namespace.
       return namespace + '\u001F' + cache_code;
 
     },
@@ -682,6 +686,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     ******************************************************************/
     composeLockKey: function (namespace, cache_code) {
 
+      // Return a distinct document key for the entry's lock.
       return CONFIG.LOCK_ID_PREFIX + namespace + '\u001F' + cache_code;
 
     },
@@ -702,16 +707,20 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     ******************************************************************/
     composeItem: function (namespace, cache_code, value, ttl_seconds, instance) {
 
+      // Identify the entry by its namespaced document key.
       const doc = {
         _id: _Store.composeKey(namespace, cache_code)
       };
 
+      // Store the payload under the configured value field.
       doc[CONFIG.VALUE_FIELD] = value;
 
+      // Add a deadline only when the caller supplied a lifetime.
       if (!Lib.Utils.isNullOrUndefined(ttl_seconds)) {
         doc[CONFIG.EXPIRY_FIELD] = new Date((instance.time + ttl_seconds) * 1000);
       }
 
+      // Return the cache document ready for storage.
       return doc;
 
     },
@@ -729,12 +738,15 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     ******************************************************************/
     composeLockItem: function (namespace, cache_code, expiry_seconds) {
 
+      // Identify the lock separately from the cached value.
       const doc = {
         _id: _Store.composeLockKey(namespace, cache_code)
       };
 
+      // Set the deadline at which the lock expires.
       doc[CONFIG.EXPIRY_FIELD] = new Date(expiry_seconds * 1000);
 
+      // Return the expiring lock document without a cache payload.
       return doc;
 
     },
@@ -755,8 +767,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     ******************************************************************/
     composePrefixFilter: function (namespace, cache_code_prefix) {
 
+      // Escape the namespace and code prefix so they match literally.
       const escaped = _Store.escapeRegex(namespace + '\u001F' + cache_code_prefix);
 
+      // Match documents whose keys begin with the requested prefix.
       return {
         _id: { $regex: new RegExp('^' + escaped) }
       };
@@ -774,8 +788,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     ******************************************************************/
     composeNamespaceFilter: function (namespace) {
 
+      // Escape the namespace and its boundary as literal text.
       const escaped = _Store.escapeRegex(namespace + '\u001F');
 
+      // Match every entry within this namespace boundary.
       return {
         _id: { $regex: new RegExp('^' + escaped) }
       };
@@ -794,6 +810,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     ******************************************************************/
     stripToCacheCode: function (namespace, full_id) {
 
+      // Return the part of the key after the namespace separator.
       return full_id.substring(namespace.length + 1);
 
     },
@@ -809,6 +826,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     ******************************************************************/
     escapeRegex: function (str) {
 
+      // Preserve caller-supplied identifiers as literal characters in filters.
       return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
     },
@@ -827,6 +845,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     ******************************************************************/
     isExpired: function (doc, instance) {
 
+      // Keep entries that were written without an expiry.
       if (Lib.Utils.isNullOrUndefined(doc[CONFIG.EXPIRY_FIELD])) {
         return false;
       }
@@ -835,6 +854,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       const expiry_seconds = Math.floor(doc[CONFIG.EXPIRY_FIELD].getTime() / 1000);
       const now_seconds = instance.time;
 
+      // Treat the entry as expired at or after its deadline.
       return expiry_seconds <= now_seconds;
 
     },
@@ -852,6 +872,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     ******************************************************************/
     logDriverFailure: function (method, driver_error) {
 
+      // Keep backend diagnostics in the debug log.
       Lib.Debug.debug('[helper-cache-store-mongodb] ' + method + ' failed', {
         type: ERRORS.SERVICE_UNAVAILABLE.type,
         driver_type: driver_error && driver_error.type,
@@ -864,6 +885,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
 
 
+  // Return the store bound to the configured collection.
   return Store;
 
 };///////////////////////////// createInterface END ////////////////////////////

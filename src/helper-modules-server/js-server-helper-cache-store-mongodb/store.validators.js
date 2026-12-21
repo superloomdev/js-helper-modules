@@ -21,9 +21,11 @@ Loader. Injects Lib and ERRORS into the module-namespace validators object.
 *********************************************************************/
 export default function loader (shared_libs, errors) {
 
+  // Wire the shared utilities and error catalog before validating configuration.
   Lib = shared_libs;
   ERRORS = errors;
 
+  // Return the validators for this adapter.
   return Validators;
 
 };
