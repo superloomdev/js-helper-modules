@@ -30,6 +30,7 @@ export default function loader (shared_libs, ERRORS) { // eslint-disable-line no
   // Inject shared dependencies
   Lib = shared_libs;
 
+  // Return the validators with their shared utilities assigned.
   return Validators;
 
 };///////////////////////////// Module-Loader END ///////////////////////////////
@@ -98,6 +99,7 @@ const Validators = {
   *********************************************************************/
   validateStoreContract: function (store) {
 
+    // List the operations every cache store must provide.
     const required = [
       'getCache',
       'setCache',
@@ -108,8 +110,10 @@ const Validators = {
       'getCacheExists'
     ];
 
+    // Check each required operation before accepting the store.
     required.forEach(function (name) {
 
+      // Reject a missing or non-callable cache operation.
       if (Lib.Utils.isNullOrUndefined(store[name]) || !Lib.Utils.isFunction(store[name])) {
         throw new Error(
           '[helper-cache] Invalid store contract: missing method `' + name + '`'
@@ -132,13 +136,16 @@ const Validators = {
   *********************************************************************/
   validateLockSupport: function (store) {
 
+    // List the additional operations needed for cache locks.
     const lockRequired = [
       'setCacheLock',
       'releaseCacheLock'
     ];
 
+    // Check that the adapter can both acquire and release a lock.
     lockRequired.forEach(function (name) {
 
+      // Reject a store that cannot perform this lock operation.
       if (Lib.Utils.isNullOrUndefined(store[name]) || !Lib.Utils.isFunction(store[name])) {
         throw new Error(
           '[helper-cache] GET_OR_FETCH_LOCK_ENABLED is true but store does not implement `' + name + '`'
@@ -161,8 +168,10 @@ const Validators = {
   *********************************************************************/
   validateIdentifiers: function (namespace, cache_code) {
 
+    // Require a valid namespace before checking the entry code.
     Validators.validateNamespace(namespace);
 
+    // Require a nonempty code to address a single entry.
     if (!Lib.Utils.isString(cache_code) || Lib.Utils.isEmptyString(cache_code)) {
       throw new TypeError('[helper-cache] cache_code is required (non-empty string)');
     }
@@ -181,6 +190,7 @@ const Validators = {
   *********************************************************************/
   validateNamespace: function (namespace) {
 
+    // Require a nonempty namespace to scope the operation.
     if (!Lib.Utils.isString(namespace) || Lib.Utils.isEmptyString(namespace)) {
       throw new TypeError('[helper-cache] namespace is required (non-empty string)');
     }
@@ -199,6 +209,7 @@ const Validators = {
   *********************************************************************/
   validateRequiredPrefix: function (cache_code_prefix) {
 
+    // Require a nonempty prefix so selective deletion cannot clear the namespace.
     if (!Lib.Utils.isString(cache_code_prefix) || Lib.Utils.isEmptyString(cache_code_prefix)) {
       throw new TypeError('[helper-cache] cache_code_prefix is required (non-empty string)');
     }
@@ -217,7 +228,9 @@ const Validators = {
   *********************************************************************/
   validateOptionalPrefix: function (cache_code_prefix) {
 
+    // Allow the listing prefix to be omitted.
     if (!Lib.Utils.isNullOrUndefined(cache_code_prefix)) {
+      // Reject a supplied prefix that cannot be used as text.
       if (!Lib.Utils.isString(cache_code_prefix)) {
         throw new TypeError('[helper-cache] cache_code_prefix must be a string when provided');
       }
@@ -237,7 +250,9 @@ const Validators = {
   *********************************************************************/
   validateOptionalTtl: function (ttl_seconds) {
 
+    // Leave the lifetime unspecified when the caller omits it.
     if (!Lib.Utils.isNullOrUndefined(ttl_seconds)) {
+      // Require a positive numeric lifetime when one is supplied.
       if (!Lib.Utils.isNumber(ttl_seconds) || ttl_seconds <= 0) {
         throw new TypeError('[helper-cache] ttl_seconds must be a positive number when provided');
       }

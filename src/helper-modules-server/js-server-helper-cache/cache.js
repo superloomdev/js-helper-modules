@@ -122,6 +122,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
 
       // Delegate to the store - no serialization in the cache module
       try {
+        // Write the value with its optional lifetime.
         const result = await store.setCache(instance, namespace, cache_code, value, ttl_seconds);
 
         // Store returned failure - translate and return
@@ -141,6 +142,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
       } catch (err) {
         // Store threw - translate and return
         Lib.Debug.debug('Cache store setCache threw', { namespace: namespace, cache_code: cache_code, error: err && err.message });
+
+        // Return a store error instead of the write exception.
         return {
           success: false,
           error: ERRORS.CACHE_STORE_UNAVAILABLE
@@ -169,6 +172,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
 
       // Delegate to the store - no deserialization in the cache module
       try {
+        // Read the entry and let the store decide whether it has expired.
         const result = await store.getCache(instance, namespace, cache_code);
 
         // Store returned failure - translate and return
@@ -190,6 +194,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
       } catch (err) {
         // Store threw - translate and return
         Lib.Debug.debug('Cache store getCache threw', { namespace: namespace, cache_code: cache_code, error: err && err.message });
+
+        // Distinguish a failed read from a cache miss.
         return {
           success: false,
           value: null,
@@ -217,6 +223,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
 
       // Delegate to the store and translate any driver failure
       try {
+        // Remove the named entry from its namespace.
         const result = await store.deleteCache(instance, namespace, cache_code);
 
         // Store returned failure - translate and return
@@ -236,6 +243,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
       } catch (err) {
         // Store threw - translate and return
         Lib.Debug.debug('Cache store deleteCache threw', { namespace: namespace, cache_code: cache_code, error: err && err.message });
+
+        // Return a store error when deletion could not complete.
         return {
           success: false,
           error: ERRORS.CACHE_STORE_UNAVAILABLE
@@ -281,12 +290,15 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
       // Programmer errors (bad args) throw synchronously - never returned as envelope
       Validators.validateIdentifiers(namespace, cache_code);
       Validators.validateOptionalTtl(ttl_seconds);
+
+      // Reject a fetcher that cannot be called on a cache miss.
       if (!Lib.Utils.isFunction(fetcher)) {
         throw new TypeError('[helper-cache] getOrFetchCache: fetcher must be a function');
       }
 
       // 1. Check the cache first
       try {
+        // Read the cache before calling the source fetcher.
         const cached = await store.getCache(instance, namespace, cache_code);
 
         // Store returned failure - translate and return
@@ -310,6 +322,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
       } catch (err) {
         // Store threw - translate and return
         Lib.Debug.debug('Cache store getCache (getOrFetchCache) threw', { namespace: namespace, cache_code: cache_code, error: err && err.message });
+
+        // Return a store error rather than treating the failed read as a miss.
         return {
           success: false,
           value: null,
@@ -324,6 +338,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
 
       // 3. Lock enabled - try to acquire
       try {
+        // Ask the store to reserve this key for a single fetcher.
         const lock_result = await store.setCacheLock(
           instance, namespace, cache_code,
           { timeout_ms: CONFIG.GET_OR_FETCH_LOCK_TIMEOUT_MS }
@@ -341,6 +356,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
 
         // 3a. We won the lock - fetch, cache, release
         if (lock_result.applied) {
+          // Fetch the value while holding the lock and release it afterward.
           try {
             return await _Cache.fetchAndStore(instance, namespace, cache_code, ttl_seconds, fetcher);
           } finally {
@@ -358,6 +374,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
       } catch (err) {
         // Store threw - translate and return
         Lib.Debug.debug('Cache store setCacheLock (getOrFetchCache) threw', { namespace: namespace, cache_code: cache_code, error: err && err.message });
+
+        // Return a store error when lock acquisition throws.
         return {
           success: false,
           value: null,
@@ -391,6 +409,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
 
       // Delegate to the store and translate any driver failure
       try {
+        // Ask whether a live entry exists without loading the payload.
         const result = await store.getCacheExists(instance, namespace, cache_code);
 
         // Store returned failure - translate and return
@@ -412,6 +431,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
       } catch (err) {
         // Store threw - translate and return
         Lib.Debug.debug('Cache store getCacheExists threw', { namespace: namespace, cache_code: cache_code, error: err && err.message });
+
+        // Return a store error rather than treating the entry as absent.
         return {
           success: false,
           exists: false,
@@ -442,6 +463,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
 
       // Delegate to the store and translate any driver failure
       try {
+        // Remove only entries with the requested prefix in this namespace.
         const result = await store.deleteCacheByPrefix(instance, namespace, cache_code_prefix);
 
         // Store returned failure - translate and return
@@ -463,6 +485,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
       } catch (err) {
         // Store threw - translate and return
         Lib.Debug.debug('Cache store deleteCacheByPrefix threw', { namespace: namespace, prefix: cache_code_prefix, error: err && err.message });
+
+        // Return a store error when the prefix delete throws.
         return {
           success: false,
           deleted_count: 0,
@@ -490,6 +514,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
 
       // Delegate to the store and translate any driver failure
       try {
+        // Remove all entries from the specified namespace.
         const result = await store.clearCache(instance, namespace);
 
         // Store returned failure - translate and return
@@ -511,6 +536,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
       } catch (err) {
         // Store threw - translate and return
         Lib.Debug.debug('Cache store clearCache threw', { namespace: namespace, error: err && err.message });
+
+        // Return a store error when the namespace could not be cleared.
         return {
           success: false,
           deleted_count: 0,
@@ -541,6 +568,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
 
       // Delegate to the store and translate any driver failure
       try {
+        // Read cache codes without loading their values.
         const result = await store.listCacheCodes(instance, namespace, cache_code_prefix);
 
         // Store returned failure - translate and return
@@ -562,6 +590,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
       } catch (err) {
         // Store threw - translate and return
         Lib.Debug.debug('Cache store listCacheCodes threw', { namespace: namespace, prefix: cache_code_prefix, error: err && err.message });
+
+        // Return a store error rather than an empty successful listing.
         return {
           success: false,
           cache_codes: [],
@@ -606,11 +636,14 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
       // Call the fetcher
       let value;
 
+      // Fetch from the source and stop before writing if it fails.
       try {
         value = await fetcher();
       } catch (err) {
         // Fetcher threw - nothing cached, return failure
         Lib.Debug.debug('Cache getOrFetchCache fetcher threw', { namespace: namespace, cache_code: cache_code, error: err && err.message });
+
+        // Return a fetcher error with no value to cache.
         return {
           success: false,
           value: null,
@@ -691,11 +724,13 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
         const jitter = Math.random() * CONFIG.GET_OR_FETCH_LOCK_RETRY_JITTER_MS;
         const sleep_ms = CONFIG.GET_OR_FETCH_LOCK_RETRY_MS + jitter;
         await new Promise(function (resolve) {
+          // Resume after the jittered retry delay.
           setTimeout(resolve, sleep_ms);
         });
 
         // 2. Check if the value has appeared in the cache
         try {
+          // Read the entry again after giving the lock holder time to populate it.
           const retry = await store.getCache(instance, namespace, cache_code);
 
           // Store returned failure - translate and return
@@ -719,6 +754,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
         } catch (err) {
           // Store threw - translate and return
           Lib.Debug.debug('Cache store getCache (getOrFetchCache retry) threw', { namespace: namespace, cache_code: cache_code, error: err && err.message });
+
+          // Stop waiting and return the store error.
           return {
             success: false,
             value: null,
@@ -730,6 +767,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
         //    If the previous lock holder crashed or was too slow, the lock
         //    has expired (its TTL passed) and our setCacheLock will succeed.
         try {
+          // Try to take over only if the store grants the lock.
           const lock_result = await store.setCacheLock(
             instance, namespace, cache_code,
             { timeout_ms: CONFIG.GET_OR_FETCH_LOCK_TIMEOUT_MS }
@@ -758,6 +796,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
               // Value appeared - release the lock and return it
               if (recheck.success === true && !Lib.Utils.isNullOrUndefined(recheck.value)) {
 
+                // Release our lock before returning the value another worker cached.
                 try {
                   await store.releaseCacheLock(instance, namespace, cache_code);
                 } catch (err) {
@@ -794,6 +833,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
         } catch (err) {
           // Store threw - translate and return
           Lib.Debug.debug('Cache store setCacheLock (getOrFetchCache retry) threw', { namespace: namespace, cache_code: cache_code, error: err && err.message });
+
+          // Stop retrying and return the store error.
           return {
             success: false,
             value: null,
