@@ -137,7 +137,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
 
       // Write to the store
       try {
+        // Append the new job without reading the queue first.
         const write_result = await store.writeRecord(instance, record);
+
+        // Report a service error if the job could not be stored.
         if (write_result.success === false) {
           Lib.Debug.debug('DistinctQueue enqueue write failed', {
             tenant_id: options.tenant_id,
@@ -150,6 +153,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
           };
         }
 
+        // Return the request ID for the stored job.
         return {
           success: true,
           request_id: request_id,
@@ -157,11 +161,14 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
         };
 
       } catch (err) {
+        // Log the thrown write failure and fall back to a service error.
         Lib.Debug.debug('DistinctQueue enqueue threw', {
           tenant_id: options.tenant_id,
           resource_id: options.resource_id,
           driver_message: err && err.message
         });
+
+        // Return the queue's service error instead of the driver exception.
         return {
           success: false,
           error: ERRORS.SERVICE_UNAVAILABLE
@@ -200,6 +207,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
       // Programmer errors (bad args) throw synchronously
       Validators.validateClaimOptions(options);
 
+      // Look up the queued jobs and consume the newest one.
       try {
 
         // Query all records for this resource
@@ -263,11 +271,14 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
         };
 
       } catch (err) {
+        // Log the thrown claim failure and return no job.
         Lib.Debug.debug('DistinctQueue claim threw', {
           tenant_id: options.tenant_id,
           resource_id: options.resource_id,
           driver_message: err && err.message
         });
+
+        // Return a service error with no claimed payload or action.
         return {
           success: false,
           payload: null,
@@ -298,6 +309,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
       // Programmer errors (bad args) throw synchronously
       Validators.validateListByPrefixOptions(options);
 
+      // Read matching jobs without consuming them.
       try {
 
         // Query store for all records matching the prefix
@@ -329,11 +341,14 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
         };
 
       } catch (err) {
+        // Log the thrown query failure and fall back to an empty result.
         Lib.Debug.debug('DistinctQueue listByPrefix threw', {
           tenant_id: options.tenant_id,
           resource_id_prefix: options.resource_id_prefix,
           driver_message: err && err.message
         });
+
+        // Distinguish the failed lookup from an empty successful list.
         return {
           success: false,
           records: [],
@@ -360,6 +375,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
     @return {Number} - Current unix timestamp in milliseconds
     *********************************************************************/
     generateDataVersion: function () {
+
+      // Return the timestamp used to order queued writes.
       return Lib.Utils.getUnixTimeInMilliSeconds();
     },
 
@@ -385,6 +402,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
     *********************************************************************/
     buildRecord: function (tenant_id, resource_id, payload, action, data_version, request_id) {
 
+      // Return the queue record with its routing and ordering fields.
       return {
         tenant_id: tenant_id,
         resource_id: resource_id,
@@ -422,6 +440,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
       // Compare each subsequent record against current winner
       for (let i = 1; i < records.length; i++) {
         const candidate = records[i];
+
+        // Prefer the newer version, breaking ties by request ID.
         if (
           candidate.data_version > winner.data_version ||
           (candidate.data_version === winner.data_version && candidate.request_id > winner.request_id)
@@ -430,6 +450,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
         }
       }
 
+      // Return the job that supersedes all others for this resource.
       return winner;
 
     },

@@ -31,6 +31,7 @@ export default function loader (shared_libs, ERRORS) { // eslint-disable-line no
   // Inject shared dependency
   Lib = shared_libs;
 
+  // Return the validators with their shared utilities assigned.
   return Validators;
 
 };///////////////////////////// Module-Loader END ///////////////////////////////
@@ -181,6 +182,7 @@ const Validators = {
   *********************************************************************/
   validateStoreContract: function (store) {
 
+    // List the store operations required to enqueue, claim, and list jobs.
     const required = [
       'writeRecord',
       'queryByResourceId',
@@ -188,8 +190,10 @@ const Validators = {
       'queryByResourceIdPrefix'
     ];
 
+    // Check each operation before the queue can accept requests.
     required.forEach(function (name) {
 
+      // Reject a missing or non-callable store operation.
       if (Lib.Utils.isNullOrUndefined(store[name]) || !Lib.Utils.isFunction(store[name])) {
         throw new Error(
           '[helper-distinct-queue] Invalid store contract: missing method `' + name + '`'
