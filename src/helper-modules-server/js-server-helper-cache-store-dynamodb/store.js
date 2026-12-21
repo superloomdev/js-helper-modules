@@ -191,11 +191,13 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
           error: null
         };
       } catch (err) {
+        // Log the malformed entry and fall back to a serialization error.
         Lib.Debug.debug('[helper-cache-store-dynamodb] getCache deserialization failed', {
           namespace: namespace,
           cache_code: cache_code,
           error: err && err.message
         });
+        // Return no value when the stored entry cannot be decoded.
         return {
           success: false,
           value: null,
@@ -226,14 +228,17 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // Serialize the value to JSON - this adapter owns serialization
       let serialized;
 
+      // Encode the cache value before writing it.
       try {
         serialized = JSON.stringify(value);
       } catch (err) {
+        // Log the encoding failure and leave the stored entry unchanged.
         Lib.Debug.debug('[helper-cache-store-dynamodb] setCache serialization failed', {
           namespace: namespace,
           cache_code: cache_code,
           error: err && err.message
         });
+        // Return the serialization error without writing to the table.
         return {
           success: false,
           error: ERRORS.SERIALIZATION_FAILED
@@ -242,6 +247,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       // Compute the expiry timestamp in Unix epoch seconds (when TTL is provided)
       let expiry_seconds;
+
+      // Calculate an expiry only when the caller requested a lifetime.
       if (!Lib.Utils.isNullOrUndefined(ttl_seconds)) {
         expiry_seconds = instance.time + ttl_seconds;
       }
@@ -357,6 +364,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // Filter out lock items - deleteCacheByPrefix operates on cache entries only,
       // not on distributed lock items which share the same partition
       const cache_items = query_result.items.filter(function (item) {
+        // Leave lock items out of the prefix delete.
         return item[CONFIG.SORT_KEY].indexOf(CONFIG.LOCK_SORT_KEY_PREFIX) !== 0;
       });
 
@@ -372,9 +380,12 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // Build the batch delete key map from the queried cache items
       const keysByTable = {};
       keysByTable[CONFIG.TABLE_NAME] = cache_items.map(function (item) {
+        // Extract the two key fields needed by the batch delete.
         const key = {};
         key[CONFIG.PARTITION_KEY] = item[CONFIG.PARTITION_KEY];
         key[CONFIG.SORT_KEY] = item[CONFIG.SORT_KEY];
+
+        // Return the key that identifies this matching entry.
         return key;
       });
 
@@ -450,6 +461,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // Filter out lock items - clearCache operates on cache entries only,
       // not on distributed lock items which share the same partition
       const cache_items = query_result.items.filter(function (item) {
+        // Preserve active lock items during namespace cleanup.
         return item[CONFIG.SORT_KEY].indexOf(CONFIG.LOCK_SORT_KEY_PREFIX) !== 0;
       });
 
@@ -465,9 +477,12 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // Build the batch delete key map from the queried cache items
       const keysByTable = {};
       keysByTable[CONFIG.TABLE_NAME] = cache_items.map(function (item) {
+        // Extract the table key for this namespace entry.
         const key = {};
         key[CONFIG.PARTITION_KEY] = item[CONFIG.PARTITION_KEY];
         key[CONFIG.SORT_KEY] = item[CONFIG.SORT_KEY];
+
+        // Return the entry key to the namespace delete batch.
         return key;
       });
 
@@ -516,6 +531,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         pkName: CONFIG.PARTITION_KEY
       };
 
+      // Narrow the namespace query when the caller supplied a prefix.
       if (cache_code_prefix) {
         query_params.skCondition = 'begins_with(' + CONFIG.SORT_KEY + ', :sk)';
         query_params.skValues = { ':sk': cache_code_prefix };
@@ -543,12 +559,15 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // sweeper has not yet removed, so list agrees with get
       const cache_codes = query_result.items
         .filter(function (item) {
+          // Exclude lock records from the list of cached entries.
           return item[CONFIG.SORT_KEY].indexOf(CONFIG.LOCK_SORT_KEY_PREFIX) !== 0;
         })
         .filter(function (item) {
+          // Exclude expired entries even if the store has not removed them.
           return !_Store.isExpired(item, instance);
         })
         .map(function (item) {
+          // Return only the public cache code from each surviving entry.
           return item[CONFIG.SORT_KEY];
         });
 
@@ -806,9 +825,13 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     @return {Object} - { [PARTITION_KEY]: namespace, [SORT_KEY]: cache_code }
     ******************************************************************/
     composeKey: function (namespace, cache_code) {
+
+      // Set the namespace and code under the configured key names.
       const key = {};
       key[CONFIG.PARTITION_KEY] = namespace;
       key[CONFIG.SORT_KEY] = cache_code;
+
+      // Return the primary key for the cached value.
       return key;
     },
 
@@ -825,9 +848,13 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     @return {Object} - { [PARTITION_KEY]: namespace, [SORT_KEY]: LOCK_SORT_KEY_PREFIX + cache_code }
     ******************************************************************/
     composeLockKey: function (namespace, cache_code) {
+
+      // Keep the lock in the same partition but under a distinct sort key.
       const key = {};
       key[CONFIG.PARTITION_KEY] = namespace;
       key[CONFIG.SORT_KEY] = CONFIG.LOCK_SORT_KEY_PREFIX + cache_code;
+
+      // Return the primary key used to acquire or release the lock.
       return key;
     },
 
@@ -845,11 +872,17 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     @return {Object} - DynamoDB item
     ******************************************************************/
     composeItem: function (namespace, cache_code, serialized_value, expiry_seconds) {
+
+      // Assemble the cache entry from its key and encoded payload.
       const item = _Store.composeKey(namespace, cache_code);
       item[CONFIG.VALUE_FIELD] = serialized_value;
+
+      // Add the deadline only for entries with a lifetime.
       if (!Lib.Utils.isNullOrUndefined(expiry_seconds)) {
         item[CONFIG.EXPIRY_FIELD] = expiry_seconds;
       }
+
+      // Return the complete entry for storage.
       return item;
     },
 
@@ -865,8 +898,12 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     @return {Object} - DynamoDB item
     ******************************************************************/
     composeLockItem: function (namespace, cache_code, expiry_seconds) {
+
+      // Give the lock its own key and a deadline for automatic release.
       const item = _Store.composeLockKey(namespace, cache_code);
       item[CONFIG.EXPIRY_FIELD] = expiry_seconds;
+
+      // Return the lock record without a cached payload.
       return item;
     },
 
@@ -883,10 +920,16 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     @return {Boolean} - true if expired, false otherwise
     ******************************************************************/
     isExpired: function (item, instance) {
+
+      // Treat entries without a deadline as live.
       if (Lib.Utils.isNullOrUndefined(item[CONFIG.EXPIRY_FIELD])) {
         return false;
       }
+
+      // Use the time associated with this request.
       const now_seconds = instance.time;
+
+      // Treat an entry at or past its deadline as expired.
       return item[CONFIG.EXPIRY_FIELD] <= now_seconds;
     },
 
@@ -902,6 +945,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     @return {void}
     ******************************************************************/
     logDriverFailure: function (method, driver_error) {
+
+      // Keep backend diagnostics out of the public error envelope.
       Lib.Debug.debug('[helper-cache-store-dynamodb] ' + method + ' failed', {
         type: ERRORS.SERVICE_UNAVAILABLE.type,
         driver_type: driver_error && driver_error.type,
@@ -913,6 +958,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
 
 
+  // Return the store bound to the configured table and key fields.
   return Store;
 
 };///////////////////////////// createInterface END ////////////////////////////
