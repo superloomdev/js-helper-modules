@@ -4,6 +4,7 @@
 // Never self-requires the error catalog or data files.
 export default function (Lib, ERRORS) { // eslint-disable-line no-unused-vars
 
+  // Define the public validators
   const Validators = {
 
     /********************************************************************
@@ -17,6 +18,7 @@ export default function (Lib, ERRORS) { // eslint-disable-line no-unused-vars
 
       // NAMESPACE must be a string if provided
       if (!Lib.Utils.isNullOrUndefined(CONFIG.NAMESPACE)) {
+        // Refuse a non-string namespace
         if (!Lib.Utils.isString(CONFIG.NAMESPACE)) {
           throw new TypeError('helper-kv-mmkv: NAMESPACE must be a string');
         }
@@ -29,6 +31,7 @@ export default function (Lib, ERRORS) { // eslint-disable-line no-unused-vars
 
       // ENCRYPTION_KEY must be a string if provided
       if (!Lib.Utils.isNullOrUndefined(CONFIG.ENCRYPTION_KEY)) {
+        // Refuse a non-string encryption key
         if (!Lib.Utils.isString(CONFIG.ENCRYPTION_KEY)) {
           throw new TypeError('helper-kv-mmkv: ENCRYPTION_KEY must be a string');
         }
@@ -38,6 +41,7 @@ export default function (Lib, ERRORS) { // eslint-disable-line no-unused-vars
 
   };
 
+  // Return the validators
   return Validators;
 
 };

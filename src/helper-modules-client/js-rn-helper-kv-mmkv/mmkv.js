@@ -67,10 +67,13 @@ export default function loader (shared_libs, config) {
   // Construct the MMKV instance with id and optional encryptionKey
   const mmkvOptions = { id: CONFIG.INSTANCE_ID };
 
+  // Add the encryption key when configured
   if (!Lib.Utils.isNullOrUndefined(CONFIG.ENCRYPTION_KEY)) {
     mmkvOptions.encryptionKey = CONFIG.ENCRYPTION_KEY;
   }
 
+
+  // Construct the engine
   const engine = new Lib.MMKV(mmkvOptions);
 
   // Mutable per-instance state (constructed engine lives here)
@@ -78,6 +81,7 @@ export default function loader (shared_libs, config) {
     engine: engine
   };
 
+  // Return the built interface
   return createInterface(Lib, CONFIG, ERRORS, Validators, state);
 
 };/////////////////////////// Module-Loader END /////////////////////////////////
@@ -118,6 +122,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       // Validate key
       const keyError = _KvMmkv.validateKey(key);
+
+      // Reject on a bad key
       if (keyError) {
 
         // Return validation error
@@ -143,6 +149,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       }
 
+      // Read and deserialize
       try {
 
         // Check key existence via contains (MMKV returns boolean)
@@ -177,6 +184,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
         } catch (parseError) {
 
+          // Log the malformed record before returning a deserialize error
           Lib.Debug.debug('helper-kv-mmkv getRecordSync failed', {
             type: ERRORS.DESERIALIZE_FAILED.type,
             message: parseError.message,
@@ -195,6 +203,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (engineError) {
 
+        // Report an engine read failure instead of treating the key as missing
         Lib.Debug.debug('helper-kv-mmkv getRecordSync failed', {
           type: ERRORS.STORAGE_READ_FAILED.type,
           message: engineError.message,
@@ -226,6 +235,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       // Validate key
       const keyError = _KvMmkv.validateKey(key);
+
+      // Reject on a bad key
       if (keyError) {
 
         // Return validation error
@@ -258,6 +269,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       }
 
+      // Write through the engine
       try {
 
         // Serialize and write the value to the MMKV engine
@@ -271,6 +283,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (engineError) {
 
+        // Log the write failure
         Lib.Debug.debug('helper-kv-mmkv writeRecordSync failed', {
           type: ERRORS.STORAGE_WRITE_FAILED.type,
           message: engineError.message,
@@ -300,6 +313,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       // Validate key
       const keyError = _KvMmkv.validateKey(key);
+
+      // Reject on a bad key
       if (keyError) {
 
         // Return validation error
@@ -321,6 +336,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       }
 
+      // Delete through the engine
       try {
 
         // Remove the key from the MMKV engine
@@ -334,6 +350,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (engineError) {
 
+        // Log the delete failure
         Lib.Debug.debug('helper-kv-mmkv deleteRecordSync failed', {
           type: ERRORS.STORAGE_DELETE_FAILED.type,
           message: engineError.message,
@@ -362,6 +379,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       // Validate key
       const keyError = _KvMmkv.validateKey(key);
+
+      // Reject on a bad key
       if (keyError) {
 
         // Return validation error
@@ -385,6 +404,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       }
 
+      // Probe the key
       try {
 
         // Check key existence via contains (MMKV returns boolean)
@@ -399,6 +419,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (engineError) {
 
+        // Report an engine failure instead of reporting the key as absent
         Lib.Debug.debug('helper-kv-mmkv getRecordExistsSync failed', {
           type: ERRORS.STORAGE_READ_FAILED.type,
           message: engineError.message,
@@ -438,6 +459,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       }
 
+      // Collect the namespaced keys
       try {
 
         // Get all keys from the MMKV engine
@@ -463,6 +485,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (engineError) {
 
+        // Log the read failure
         Lib.Debug.debug('helper-kv-mmkv getAllKeysSync failed', {
           type: ERRORS.STORAGE_READ_FAILED.type,
           message: engineError.message,
@@ -494,6 +517,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       // Validate keys argument
       const keysError = _KvMmkv.validateKeysArray(keys);
+
+      // Reject on a bad keys list
       if (keysError) {
 
         // Return validation error
@@ -505,6 +530,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       }
 
+
+      // Start an empty values map
       const values = {};
 
       // Fetch each key and build the values map
@@ -553,6 +580,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       // Validate pairs argument
       const pairsError = _KvMmkv.validatePairsObject(pairs);
+
+      // Reject on bad pairs
       if (pairsError) {
 
         // Return validation error
@@ -563,6 +592,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       }
 
+
+      // List the pair keys
       const keys = Object.keys(pairs);
 
       // Write each pair sequentially
@@ -600,6 +631,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       // Validate keys argument
       const keysError = _KvMmkv.validateKeysArray(keys);
+
+      // Reject on a bad keys list
       if (keysError) {
 
         // Return validation error
@@ -655,14 +688,17 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       }
 
+      // Clear the namespace
       try {
 
         // With empty namespace, use the engine clearAll directly
         if (CONFIG.NAMESPACE === '') { // eslint-disable-line superloom/utils-primitives -- The optional namespace can be null or undefined.
 
+          // Count the stored keys
           const allKeys = state.engine.getAllKeys();
           const count = allKeys.length;
 
+          // Clear every key
           state.engine.clearAll();
 
           // Return successful response with the cleared count
@@ -679,6 +715,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         const prefix = _KvMmkv.getNamespacePrefix();
         const keysToRemove = [];
 
+        // Find each namespaced key
         for (let i = 0; i < allKeys.length; i++) {
 
           // Check if this key belongs to our namespace
@@ -703,6 +740,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (engineError) {
 
+        // Log the delete failure
         Lib.Debug.debug('helper-kv-mmkv clearSync failed', {
           type: ERRORS.STORAGE_DELETE_FAILED.type,
           message: engineError.message,
@@ -733,6 +771,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     getRecord: async function (key) {
 
+      // Return the get result
       return KvMmkv.getRecordSync(key);
 
     },
@@ -748,6 +787,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     writeRecord: async function (key, value) {
 
+      // Return the write result
       return KvMmkv.writeRecordSync(key, value);
 
     },
@@ -762,6 +802,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     deleteRecord: async function (key) {
 
+      // Return the delete result
       return KvMmkv.deleteRecordSync(key);
 
     },
@@ -776,6 +817,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     getRecordExists: async function (key) {
 
+      // Return whether the key exists through the async API
       return KvMmkv.getRecordExistsSync(key);
 
     },
@@ -788,6 +830,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     getAllKeys: async function () {
 
+      // Return the keys result
       return KvMmkv.getAllKeysSync();
 
     },
@@ -802,6 +845,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     batchGetRecords: async function (keys) {
 
+      // Return the batch get result
       return KvMmkv.batchGetRecordsSync(keys);
 
     },
@@ -816,6 +860,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     batchWriteRecords: async function (pairs) {
 
+      // Return the batch write result
       return KvMmkv.batchWriteRecordsSync(pairs);
 
     },
@@ -830,6 +875,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     batchDeleteRecords: async function (keys) {
 
+      // Return the batch delete result
       return KvMmkv.batchDeleteRecordsSync(keys);
 
     },
@@ -842,6 +888,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     clear: async function () {
 
+      // Return the clear result
       return KvMmkv.clearSync();
 
     }
@@ -851,6 +898,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
   //////////////////////////Private Functions START//////////////////////////////
 
+  // Define the private helpers
   const _KvMmkv = {
 
     // ~~~~~~~~~~~~~~~~~~~~ Namespace Helpers ~~~~~~~~~~~~~~~~~~~~
@@ -864,10 +912,12 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     getNamespacePrefix: function () {
 
+      // Empty namespace means an empty prefix
       if (CONFIG.NAMESPACE === '') { // eslint-disable-line superloom/utils-primitives -- The optional namespace can be null or undefined.
         return '';
       }
 
+      // Return namespace with the separator
       return CONFIG.NAMESPACE + ':';
 
     },
@@ -882,6 +932,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     buildKey: function (key) {
 
+      // Qualify the user key for storage in this namespace
       return _KvMmkv.getNamespacePrefix() + key;
 
     },
@@ -896,12 +947,15 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     stripPrefix: function (storedKey) {
 
+      // Resolve the prefix
       const prefix = _KvMmkv.getNamespacePrefix();
 
+      // Return the key unchanged when unnamespaced
       if (Lib.Utils.isEmptyString(prefix)) {
         return storedKey;
       }
 
+      // Strip the prefix
       return storedKey.substring(prefix.length);
 
     },
@@ -916,12 +970,15 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     isNamespacedKey: function (storedKey) {
 
+      // Resolve the prefix
       const prefix = _KvMmkv.getNamespacePrefix();
 
+      // Accept any stored key when no namespace filter is configured
       if (Lib.Utils.isEmptyString(prefix)) {
         return true;
       }
 
+      // Report the prefix match
       return storedKey.indexOf(prefix) === 0;
 
     },
@@ -940,10 +997,12 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     validateKey: function (key) {
 
+      // Reject a bad key
       if (!Lib.Utils.isString(key) || Lib.Utils.isEmptyString(key) || key.indexOf(':') !== -1) {
         return ERRORS.INVALID_KEY;
       }
 
+      // Accept a nonempty key without the namespace separator
       return null;
 
     },
@@ -959,18 +1018,22 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     validateKeysArray: function (keys) {
 
+      // Reject a non-array
       if (!Array.isArray(keys)) {
         return ERRORS.INVALID_KEYS;
       }
 
+      // Check each key
       for (let i = 0; i < keys.length; i++) {
 
+        // Reject a bad key
         if (!Lib.Utils.isString(keys[i]) || Lib.Utils.isEmptyString(keys[i]) || keys[i].indexOf(':') !== -1) {
           return ERRORS.INVALID_KEYS;
         }
 
       }
 
+      // Accept the list after every key passes
       return null;
 
     },
@@ -986,20 +1049,26 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     validatePairsObject: function (pairs) {
 
+      // Reject a non-object or array
       if (!Lib.Utils.isObject(pairs) || Array.isArray(pairs)) {
         return ERRORS.INVALID_KEYS;
       }
 
+
+      // List the pair keys
       const keys = Object.keys(pairs);
 
+      // Check each pair key
       for (let i = 0; i < keys.length; i++) {
 
+        // Reject a bad pair key
         if (Lib.Utils.isEmptyString(keys[i]) || keys[i].indexOf(':') !== -1) {
           return ERRORS.INVALID_KEYS;
         }
 
       }
 
+      // Accept the batch after every pair key passes
       return null;
 
     }
@@ -1007,6 +1076,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
   };//////////////////////////Private Functions END//////////////////////////////
 
 
+  // Return the public interface
   return KvMmkv;
 
 };/////////////////////////// createInterface END //////////////////////////////
