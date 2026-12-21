@@ -129,6 +129,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         already_exists: result.already_exists
       });
 
+      // Confirm that the table is ready for queue operations.
       return {
         success: true,
         error: null
@@ -183,6 +184,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         };
       }
 
+      // Confirm that the queue record was persisted.
       return {
         success: true,
         error: null
@@ -228,6 +230,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // Reconstruct records from DynamoDB items
       const records = (result.items || []).map(_Store.itemToRecord);
 
+      // Return the jobs for the requested resource in queue record form.
       return {
         success: true,
         records: records,
@@ -272,6 +275,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // Reconstruct records from DynamoDB items
       const records = (result.items || []).map(_Store.itemToRecord);
 
+      // Return the jobs whose resource IDs match the requested prefix.
       return {
         success: true,
         records: records,
@@ -321,8 +325,11 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       const items = query_result.items || [];
       const keys_to_delete = [];
 
+      // Consider each stored version for deletion.
       for (const item of items) {
         const record = _Store.itemToRecord(item);
+
+        // Collect keys whose versions are at or below the cleanup boundary.
         if (record.data_version <= data_version_boundary) {
           keys_to_delete.push({ p: item.p, id: item.id });
         }
@@ -340,6 +347,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       const keysByTable = {};
       keysByTable[CONFIG.TABLE_NAME] = keys_to_delete;
 
+      // Send the selected keys to the driver in a batch.
       const delete_result = await Lib.DynamoDB.batchDeleteRecords(
         instance,
         keysByTable
@@ -354,6 +362,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         };
       }
 
+      // Log the count of matching versions removed for this resource.
       Lib.Debug.debug('DistinctQueue dynamodb deleteByDataVersionLte complete', {
         deleted_count: keys_to_delete.length,
         tenant_id: tenant_id,
@@ -361,6 +370,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         boundary: data_version_boundary
       });
 
+      // Confirm that cleanup completed for the requested version range.
       return {
         success: true,
         error: null
@@ -390,6 +400,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     @return {String} - Composite sort key
     *********************************************************************/
     composeSortKey: function (resource_id, data_version, request_id) {
+
+      // Return the resource-prefixed key identifying this particular write.
       return resource_id + CONFIG.KEY_DELIMITER + data_version + CONFIG.KEY_DELIMITER + request_id;
     },
 
@@ -403,7 +415,11 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     @return {Object} - { resource_id, data_version, request_id }
     *********************************************************************/
     parseSortKey: function (sort_key) {
+
+      // Split the stored key into its routing and write identity fields.
       const parts = sort_key.split(CONFIG.KEY_DELIMITER);
+
+      // Return the key fields with the version converted back to a number.
       return {
         resource_id: parts[0],
         data_version: parseInt(parts[1], 10),
@@ -422,6 +438,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     @return {String} - Prefix ending in the key delimiter
     *********************************************************************/
     exactResourcePrefix: function (resource_id) {
+
+      // End the prefix at the delimiter to exclude longer resource IDs.
       return resource_id + CONFIG.KEY_DELIMITER;
     },
 
@@ -441,6 +459,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     @return {Promise<Object>} - Raw driver result { success, items, error }
     *********************************************************************/
     runPrefixQuery: function (instance, tenant_id, prefix_value) {
+
+      // Return the driver's query within the tenant and requested key prefix.
       return Lib.DynamoDB.query(
         instance,
         CONFIG.TABLE_NAME,
@@ -467,7 +487,11 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     @return {Object} - Record with top-level tenant_id, resource_id, data_version, etc.
     *********************************************************************/
     itemToRecord: function (item) {
+
+      // Read the queue identity fields from the stored sort key.
       const key = _Store.parseSortKey(item.id);
+
+      // Return the queue record with its key fields restored.
       return {
         tenant_id: item.p,
         resource_id: key.resource_id,
@@ -494,6 +518,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     @return {void}
     *********************************************************************/
     logDriverFailure: function (operation, driver_error) {
+
+      // Log diagnostics without exposing driver details in the result.
       Lib.Debug.debug('DistinctQueue dynamodb ' + operation + ' failed', {
         type: ERRORS.SERVICE_UNAVAILABLE.type,
         driver_type: driver_error && driver_error.type,
@@ -504,6 +530,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
   };//////////////////////////// Private Functions END ///////////////////////////
 
+  // Return the queue store bound to the selected table.
   return Store;
 
 };/////////////////////////// createInterface END //////////////////////////////

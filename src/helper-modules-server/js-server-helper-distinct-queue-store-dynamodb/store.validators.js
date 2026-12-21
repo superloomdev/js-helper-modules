@@ -64,6 +64,7 @@ export default function loader (Lib, ERRORS) { // eslint-disable-line no-unused-
   };////////////////////////////// Public Functions END //////////////////////////
 
 
+  // Return the adapter's configuration validators.
   return Validators;
 
 };/////////////////////////// Module-Loader END ////////////////////////////////
