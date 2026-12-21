@@ -25,6 +25,7 @@ const data = {};
 
 countries.forEach(function (cc) {
 
+  // Look up the country data by code
   const upperCode = cc.toUpperCase();
   const countryData = pcc.COUNTRIES[upperCode];
 
@@ -32,6 +33,7 @@ countries.forEach(function (cc) {
   let patterns = [];
   let required = true;
 
+  // Resolve the patterns and the required flag
   if (countryData) {
 
     // Extract patterns - they are stored as strings like "/^(?:\\d{6})$/"
@@ -52,10 +54,14 @@ countries.forEach(function (cc) {
   // Subdivisions
   let subdivisions = null;
 
+  // Load the subdivision list when the country has one
   if (pcc.hasSubdivisionData(upperCode)) {
     const subs = pcc.getSubdivisions(upperCode);
+
+    // Keep the subdivisions when the list has entries
     if (subs && subs.length > 0) {
       subdivisions = subs.map(function (sub) {
+        // Return the code and name entry
         return {
           code: sub.code,
           name: sub.name
@@ -64,6 +70,7 @@ countries.forEach(function (cc) {
     }
   }
 
+  // Store the assembled data for the country
   data[cc] = {
     patterns: patterns,
     required: required,
@@ -80,9 +87,11 @@ fs.writeFileSync(outputPath, JSON.stringify(data, null, 2) + '\n');
 
 // Stats
 const withPatterns = Object.values(data).filter(function (d) {
+  // Keep countries that have patterns
   return d.patterns.length > 0;
 }).length;
 const withSubdivisions = Object.values(data).filter(function (d) {
+  // Keep countries that have subdivisions
   return d.subdivisions !== null;
 }).length;
 

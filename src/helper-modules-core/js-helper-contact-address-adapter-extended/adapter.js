@@ -43,6 +43,7 @@ const compilePattern = function (patternStr) {
   // Parse the pattern string: "/pattern/flags"
   const match = patternStr.match(/^\/(.+)\/([gimsuy]*)$/);
 
+  // Keep the compiled expression for the shared cache
   let regex;
 
   // Build RegExp from parsed pattern/flags or fall back to raw pattern
@@ -345,7 +346,9 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // Check if the subdivision code exists in the list
       const upperCode = subdivision_code.toUpperCase();
 
+      // Search the subdivision list for the code
       const found = data.subdivisions.some(function (sub) {
+        // Return whether the codes match
         return sub.code.toUpperCase() === upperCode;
       });
 
