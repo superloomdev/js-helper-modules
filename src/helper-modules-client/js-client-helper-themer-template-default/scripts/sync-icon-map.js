@@ -9,6 +9,9 @@
 //
 // Run: node scripts/sync-icon-map.js [path-to-icons.json]
 //      SUPERLOOM_ICONS_SOURCE=<path> overrides the default location.
+
+/* eslint-disable superloom/utils-primitives -- This standalone icon map script has no Lib.Utils in scope. */
+
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { resolve, dirname } from 'node:path';
