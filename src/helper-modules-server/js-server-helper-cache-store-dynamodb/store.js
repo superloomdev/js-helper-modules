@@ -346,7 +346,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       }
 
       // Short-circuit on zero matches - no delete roundtrip needed
-      if (query_result.items.length === 0) {
+      if (query_result.items.length === 0) { // eslint-disable-line superloom/utils-primitives -- the injected driver supplies items without an array check here
         return {
           success: true,
           deleted_count: 0,
@@ -361,7 +361,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       });
 
       // Short-circuit if only lock items were found
-      if (cache_items.length === 0) {
+      if (Lib.Utils.isEmptyArray(cache_items)) {
         return {
           success: true,
           deleted_count: 0,
@@ -439,7 +439,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       }
 
       // Short-circuit on zero matches - no delete roundtrip needed
-      if (query_result.items.length === 0) {
+      if (query_result.items.length === 0) { // eslint-disable-line superloom/utils-primitives -- the injected driver supplies items without an array check here
         return {
           success: true,
           deleted_count: 0,
@@ -454,7 +454,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       });
 
       // Short-circuit if only lock items were found
-      if (cache_items.length === 0) {
+      if (Lib.Utils.isEmptyArray(cache_items)) {
         return {
           success: true,
           deleted_count: 0,

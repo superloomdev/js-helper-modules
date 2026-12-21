@@ -48,7 +48,7 @@ const Validators = {
     if (
       Lib.Utils.isNullOrUndefined(config.TABLE_NAME) ||
       !Lib.Utils.isString(config.TABLE_NAME) ||
-      config.TABLE_NAME === ''
+      Lib.Utils.isEmptyString(config.TABLE_NAME)
     ) {
       throw new Error('[helper-cache-store-dynamodb] config.TABLE_NAME is required (non-empty string)');
     }
@@ -57,7 +57,7 @@ const Validators = {
     if (
       Lib.Utils.isNullOrUndefined(config.PARTITION_KEY) ||
       !Lib.Utils.isString(config.PARTITION_KEY) ||
-      config.PARTITION_KEY === ''
+      Lib.Utils.isEmptyString(config.PARTITION_KEY)
     ) {
       throw new Error('[helper-cache-store-dynamodb] config.PARTITION_KEY is required (non-empty string)');
     }
@@ -66,7 +66,7 @@ const Validators = {
     if (
       Lib.Utils.isNullOrUndefined(config.SORT_KEY) ||
       !Lib.Utils.isString(config.SORT_KEY) ||
-      config.SORT_KEY === ''
+      Lib.Utils.isEmptyString(config.SORT_KEY)
     ) {
       throw new Error('[helper-cache-store-dynamodb] config.SORT_KEY is required (non-empty string)');
     }
@@ -75,7 +75,7 @@ const Validators = {
     if (
       Lib.Utils.isNullOrUndefined(config.VALUE_FIELD) ||
       !Lib.Utils.isString(config.VALUE_FIELD) ||
-      config.VALUE_FIELD === ''
+      Lib.Utils.isEmptyString(config.VALUE_FIELD)
     ) {
       throw new Error('[helper-cache-store-dynamodb] config.VALUE_FIELD is required (non-empty string)');
     }
@@ -84,7 +84,7 @@ const Validators = {
     if (
       Lib.Utils.isNullOrUndefined(config.EXPIRY_FIELD) ||
       !Lib.Utils.isString(config.EXPIRY_FIELD) ||
-      config.EXPIRY_FIELD === ''
+      Lib.Utils.isEmptyString(config.EXPIRY_FIELD)
     ) {
       throw new Error('[helper-cache-store-dynamodb] config.EXPIRY_FIELD is required (non-empty string)');
     }
@@ -93,7 +93,7 @@ const Validators = {
     if (
       Lib.Utils.isNullOrUndefined(config.LOCK_SORT_KEY_PREFIX) ||
       !Lib.Utils.isString(config.LOCK_SORT_KEY_PREFIX) ||
-      config.LOCK_SORT_KEY_PREFIX === ''
+      Lib.Utils.isEmptyString(config.LOCK_SORT_KEY_PREFIX)
     ) {
       throw new Error('[helper-cache-store-dynamodb] config.LOCK_SORT_KEY_PREFIX is required (non-empty string)');
     }
