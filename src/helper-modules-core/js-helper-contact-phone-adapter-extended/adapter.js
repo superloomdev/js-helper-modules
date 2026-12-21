@@ -103,6 +103,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       // Get all countries from the metadata and convert to lowercase
       return Object.keys(maxMetadata.countries).map(function (code) {
+        // Return the code in lowercase
         return code.toLowerCase();
       });
 
@@ -152,6 +153,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
           // Expand array ranges into individual lengths
           if (Array.isArray(item)) {
 
+            // Push each length in the range
             for (let i = item[0]; i <= item[1]; i++) {
               lengths.push(i);
             }
@@ -175,6 +177,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       // Cap max_length at E.164 maximum
       const e164Max = 15 - callingCode.length;
+
+      // Cap the upper bound at the E.164 maximum
       if (maxLength > e164Max) {
         maxLength = e164Max;
       }
@@ -273,6 +277,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
           // Expand array ranges into individual lengths
           if (Array.isArray(item)) {
 
+            // Push each length in the range
             for (let i = item[0]; i <= item[1]; i++) {
               lengths.push(i);
             }
@@ -296,6 +301,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       // Cap at E.164
       const e164Max = 15 - callingCode.length;
+
+      // Cap the upper bound at the E.164 maximum
       if (maxLength > e164Max) {
         maxLength = e164Max;
       }
