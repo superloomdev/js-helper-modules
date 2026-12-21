@@ -398,7 +398,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       // Skip the round-trip when there is nothing to update
       const update_keys = Object.keys(updates);
-      if (update_keys.length === 0) {
+      if (Lib.Utils.isEmptyArray(update_keys)) {
         return {
           success: true,
           error: null
@@ -505,7 +505,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     deleteSessions: async function (instance, tenant_id, keys) {
 
       // Skip the round-trip when the caller provides no keys
-      if (keys.length === 0) {
+      if (keys.length === 0) { // eslint-disable-line superloom/utils-primitives -- a direct caller's keys are not type-checked before the no-op
         return {
           success: true,
           error: null
@@ -588,7 +588,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       }
 
       // Return early with 0 when no expired items were found
-      if (scan_result.items.length === 0) {
+      if (scan_result.items.length === 0) { // eslint-disable-line superloom/utils-primitives -- the injected driver supplies items without a type check here
         return {
           success: true,
           deleted_count: 0,
