@@ -152,11 +152,13 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
           error: null
         };
       } catch (err) {
+        // Log the malformed stored value and fall back to a serialization error.
         Lib.Debug.debug('[helper-cache-store-valkey] getCache deserialization failed', {
           namespace: namespace,
           cache_code: cache_code,
           error: err && err.message
         });
+        // Return no value when the stored entry cannot be decoded.
         return {
           success: false,
           value: null,
@@ -187,14 +189,17 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // Serialize the value to JSON - this adapter owns serialization
       let serialized;
 
+      // Encode the value before attempting to write it.
       try {
         serialized = JSON.stringify(value);
       } catch (err) {
+        // Log the encoding failure and leave the cache unchanged.
         Lib.Debug.debug('[helper-cache-store-valkey] setCache serialization failed', {
           namespace: namespace,
           cache_code: cache_code,
           error: err && err.message
         });
+        // Return the serialization error without writing the entry.
         return {
           success: false,
           error: ERRORS.SERIALIZATION_FAILED
@@ -402,6 +407,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       // Strip the namespace prefix from each key to recover cache_codes
       const cache_codes = scan_result.keys.map(function (full_key) {
+        // Return the cache code without its namespace prefix.
         return _Store.stripToCacheCode(namespace, full_key);
       });
 
@@ -552,6 +558,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     @return {String}
     ******************************************************************/
     keyBase: function (namespace) {
+
+      // Return the shared prefix for entries in this namespace.
       return CONFIG.KEY_PREFIX + namespace + CONFIG.KEY_SEPARATOR;
     },
 
@@ -565,6 +573,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     @return {String}
     ******************************************************************/
     composeKey: function (namespace, cache_code) {
+
+      // Return the full storage key for this cache entry.
       return _Store.keyBase(namespace) + cache_code;
     },
 
@@ -581,6 +591,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     @return {String}
     ******************************************************************/
     composeLockKey: function (namespace, cache_code) {
+
+      // Keep the lock key in a separate prefix from cached values.
       return CONFIG.LOCK_KEY_PREFIX + namespace + CONFIG.KEY_SEPARATOR + cache_code;
     },
 
@@ -596,6 +608,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     @return {String}
     ******************************************************************/
     composeScanPattern: function (namespace, cache_code_prefix) {
+
+      // Match entries in this namespace, narrowed by code prefix when supplied.
       return _Store.keyBase(namespace) + (cache_code_prefix || '') + '*';
     },
 
@@ -612,6 +626,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     @return {String}
     ******************************************************************/
     stripToCacheCode: function (namespace, full_key) {
+
+      // Recover the caller's cache code by removing the namespace prefix.
       return full_key.slice(_Store.keyBase(namespace).length);
     },
 
@@ -627,6 +643,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     @return {void}
     ******************************************************************/
     logDriverFailure: function (method, driver_error) {
+
+      // Keep the failed operation's driver diagnostics in debug logs.
       Lib.Debug.debug('[helper-cache-store-valkey] ' + method + ' failed', {
         type: ERRORS.SERVICE_UNAVAILABLE.type,
         driver_type: driver_error && driver_error.type,
@@ -638,6 +656,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
 
 
+  // Return the store with its configured key and lock prefixes.
   return Store;
 
 };///////////////////////////// createInterface END ////////////////////////////
