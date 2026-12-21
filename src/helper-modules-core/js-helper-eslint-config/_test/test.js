@@ -16,8 +16,8 @@ import * as config from 'helper-eslint-config';
 
 ////////////////////////////// Shape Tests START ///////////////////////////////
 
-test('exports exactly the keys base, browser, esm, app', () => {
-  assert.deepEqual(Object.keys(config).sort(), ['app', 'base', 'browser', 'esm']);
+test('exports exactly the keys app, base, browser', () => {
+  assert.deepEqual(Object.keys(config).sort(), ['app', 'base', 'browser']);
 });
 
 
@@ -62,24 +62,23 @@ test('base[2].languageOptions.globals.document is exactly undefined', () => {
 });
 
 
-test('esm is an array whose length is exactly 3', () => {
-  assert.equal(Array.isArray(config.esm), true);
-  assert.equal(config.esm.length, 3);
+test('base[2].plugins.superloom.rules has exactly the keys step-comments and utils-primitives', () => {
+  assert.deepEqual(
+    Object.keys(config.base[2].plugins.superloom.rules).sort(),
+    ['step-comments', 'utils-primitives']
+  );
 });
 
 
-test('esm[2].languageOptions.sourceType is exactly module', () => {
-  assert.equal(config.esm[2].languageOptions.sourceType, 'module');
+test('base[2].rules registers the two superloom rules as warn', () => {
+  assert.equal(config.base[2].rules['superloom/step-comments'], 'warn');
+  assert.equal(config.base[2].rules['superloom/utils-primitives'], 'warn');
 });
 
 
-test('esm[2].languageOptions.globals.document is exactly undefined', () => {
-  assert.equal(config.esm[2].languageOptions.globals.document, undefined);
-});
-
-
-test('esm[2].rules deep-equals base[2].rules', () => {
-  assert.deepEqual(config.esm[2].rules, config.base[2].rules);
+test('browser[2] and app[2] carry the same superloom plugin object as base[2]', () => {
+  assert.equal(config.browser[2].plugins.superloom, config.base[2].plugins.superloom);
+  assert.equal(config.app[2].plugins.superloom, config.base[2].plugins.superloom);
 });
 
 

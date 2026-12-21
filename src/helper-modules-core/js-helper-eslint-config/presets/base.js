@@ -9,13 +9,17 @@
 // Structure: Exports a flat-config array of 3 objects:
 //   [0] - Global ignores (test dirs, node_modules, .git, coverage)
 //   [1] - js.configs.recommended (baseline security and correctness rules)
-//   [2] - Language options (ecmaVersion, sourceType, Node 24 globals) plus
-//         the full rule set (code style, spacing, variables, safety)
+//   [2] - Language options (ecmaVersion, sourceType, Node 24 globals), the
+//         `superloom` plugin, and the full rule set (code style, spacing,
+//         variables, safety, the two Superloom rules)
 //
 // The rule set is split into named blocks so docs/api.md can describe each
-// block independently. NODE_GLOBALS and RULES are also attached as named
-// exports so the browser and app presets can layer on top without duplicating.
+// block independently. NODE_GLOBALS, RULES and PLUGIN are also attached as
+// named exports so the browser and app presets can layer on top without
+// duplicating.
 import js from '@eslint/js';
+import stepComments from '../rules/step-comments.js';
+import utilsPrimitives from '../rules/utils-primitives.js';
 
 
 ///////////////////////////// Node Globals START ///////////////////////////////
@@ -167,10 +171,31 @@ const RULES = {
       selector: 'MethodDefinition[key.name=/^(read|ensure|transform)[A-Z]/]',
       message: 'Use get or load instead of read, create or assert instead of ensure, format or parse instead of transform. See function-naming.md - Banned Verbs.'
     }
-  ]
+  ],
+
+  // The two Superloom rules of the plugin `superloom`. They are warnings
+  // while existing modules get their step comments and their Lib.Utils
+  // calls; they become errors after that migration.
+  'superloom/step-comments': 'warn',
+  'superloom/utils-primitives': 'warn'
 };
 
 //////////////////////////////// Rules END //////////////////////////////////////
+
+
+/////////////////////////////// Plugin START ///////////////////////////////////
+
+// The plugin `superloom`. Its rules live in `rules/` next to the presets so
+// the package needs no external plugin dependency. `browser` and `app`
+// inherit the plugin through the spread of this preset.
+const PLUGIN = {
+  rules: {
+    'step-comments': stepComments,
+    'utils-primitives': utilsPrimitives
+  }
+};
+
+//////////////////////////////// Plugin END ////////////////////////////////////
 
 
 /////////////////////////// Flat-Config Export START ///////////////////////////
@@ -194,9 +219,10 @@ export default [
   // no-cond-assign, etc.
   js.configs.recommended,
 
-  // [2] Project rules. Language options (Node 24 globals, ESM) plus
-  // the full rule set defined above. This is the block that consumers
-  // override if they need browser globals (see presets/browser.js).
+  // [2] Project rules. Language options (Node 24 globals, ESM), the
+  // `superloom` plugin, and the full rule set defined above. This is the
+  // block that consumers override if they need browser globals (see
+  // presets/browser.js).
   {
     files: ['**/*.js', '**/*.mjs', '**/*.cjs', '**/*.jsx'],
     languageOptions: {
@@ -204,6 +230,7 @@ export default [
       sourceType: 'module',
       globals: NODE_GLOBALS
     },
+    plugins: { superloom: PLUGIN },
     rules: RULES
   }
 ];
@@ -211,6 +238,7 @@ export default [
 // Named exports for preset layering. The browser preset spreads `base` and
 // adds its own globals overlay; it needs NODE_GLOBALS to avoid duplication.
 // RULES is exported for test assertions and documentation generation.
-export { NODE_GLOBALS, RULES };
+// PLUGIN holds the `superloom` plugin object that config [2] registers.
+export { NODE_GLOBALS, RULES, PLUGIN };
 
 //////////////////////////// Flat-Config Export END ////////////////////////////

@@ -26,6 +26,13 @@ Base plus browser globals (`document`, `window`, `localStorage`, `sessionStorage
 ### `app`
 ESM plus JSX plus browser globals. For application repos (`codebase-demo-client-rnw`). Phase F of the rollout plan finalizes this preset.
 
+## Plugin `superloom`
+
+Registered in `[2]` of every preset. Two rules, `warn` for now, errors after the module migration:
+
+- `superloom/step-comments` - a block, a branch or a `return` inside a function without a step comment. Message ids: `firstBlock`, `block`, `control`, `afterControl`, `returnStep`, `catchStep`, `elseIfStep`, `breakStep`, `headerBlank`.
+- `superloom/utils-primitives` - a raw empty test (`x.length === 0`, `x === ''`) instead of the `Lib.Utils` primitives. Message ids: `rawLength`, `rawEmpty`. A package without `Lib.Utils` disables it file-level: `/* eslint-disable superloom/utils-primitives -- <reason> */`.
+
 ## Consumer Pattern
 
 ```javascript

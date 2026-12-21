@@ -6,6 +6,7 @@ Every exported preset with its rule set and globals. For dependency and setup no
 
 - [Presets](#presets)
 - [Rule Blocks](#rule-blocks)
+- [Plugin `superloom`](#plugin-superloom)
 - [Globals](#globals)
 
 ---
@@ -22,7 +23,7 @@ The Node 24 ESM baseline. Every Superloom module lints against this unless it ne
 |---|---|
 | 0 | Ignores: `_test/**`, `node_modules/**`, `.git/**`, `coverage/**` |
 | 1 | `js.configs.recommended` (from `@eslint/js`) |
-| 2 | Language options (`ecmaVersion: 2022`, `sourceType: 'module'`, Node 24 globals) plus the full rule set |
+| 2 | Language options (`ecmaVersion: 2022`, `sourceType: 'module'`, Node 24 globals), the `superloom` plugin, and the full rule set |
 
 ### `browser`
 
@@ -101,6 +102,19 @@ The rule set is organized into named blocks:
 | `array-bracket-newline` | `'off'` | Array formatting stays flexible |
 | `object-curly-newline` | `'off'` | Object formatting stays flexible |
 | `object-property-newline` | `'off'` | Object formatting stays flexible |
+
+---
+
+## Plugin `superloom`
+
+Every preset registers the plugin `superloom` in its third config object. Its two rules live in `rules/` inside this package and are warnings for now; they become errors after the modules get their step comments and their `Lib.Utils` calls.
+
+| Rule | Setting | Reports | Message ids |
+|---|---|---|---|
+| `superloom/step-comments` | `'warn'` | A block, a branch or a `return` inside a function with no step comment above it | `firstBlock`, `block`, `control`, `afterControl`, `returnStep`, `catchStep`, `elseIfStep`, `breakStep`, `headerBlank` |
+| `superloom/utils-primitives` | `'warn'` | A raw test for an empty value (`x.length === 0`, `x === ''`, also on `Object.keys(x)`) instead of `Lib.Utils.isEmptyString`, `isEmptyArray` or `isEmptyObject` | `rawLength`, `rawEmpty` |
+
+A package that has no `Lib.Utils` disables the second rule file-level: `/* eslint-disable superloom/utils-primitives -- <reason> */`.
 
 ---
 

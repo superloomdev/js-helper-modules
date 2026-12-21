@@ -23,6 +23,17 @@ This module is a dev tooling package, not a runtime module. It carries the `js-h
 
 For projects not yet using Superloom, the principles are documented at [superloom.dev](https://superloom.dev).
 
+## Plugin `superloom`
+
+Every preset registers the plugin `superloom`, whose rules live in `rules/` inside this package. Both rules are warnings for now; they become errors after the modules get their step comments and their `Lib.Utils` calls.
+
+| Rule | Reports | Severity |
+|---|---|---|
+| `superloom/step-comments` | A block, a branch or a `return` inside a function with no step comment above it. Message ids: `firstBlock`, `block`, `control`, `afterControl`, `returnStep`, `catchStep`, `elseIfStep`, `breakStep`, `headerBlank` | `warn` |
+| `superloom/utils-primitives` | A raw test for an empty value instead of the `Lib.Utils` primitives `isEmptyString`, `isEmptyArray`, `isEmptyObject`. Message ids: `rawLength`, `rawEmpty` | `warn` |
+
+A package that has no `Lib.Utils` silences the second rule file-level: `/* eslint-disable superloom/utils-primitives -- <reason> */`.
+
 ## Extended Documentation
 
 Extended documentation lives alongside the source on GitHub:
