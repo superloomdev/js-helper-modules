@@ -85,6 +85,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       // @ presence check
       const atIndex = email.indexOf('@');
+
+      // Reject the address when the at sign is missing
       if (atIndex === -1) {
         return {
           valid: false,
