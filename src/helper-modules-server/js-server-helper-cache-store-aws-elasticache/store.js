@@ -287,7 +287,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       }
 
       // Short-circuit on zero matches - no delete roundtrip needed
-      if (scan_result.keys.length === 0) {
+      if (scan_result.keys.length === 0) { // eslint-disable-line superloom/utils-primitives -- the injected driver supplies keys without an array check here
         return {
           success: true,
           deleted_count: 0,
@@ -344,7 +344,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       }
 
       // Short-circuit on zero matches - no delete roundtrip needed
-      if (scan_result.keys.length === 0) {
+      if (scan_result.keys.length === 0) { // eslint-disable-line superloom/utils-primitives -- the injected driver supplies keys without an array check here
         return {
           success: true,
           deleted_count: 0,
