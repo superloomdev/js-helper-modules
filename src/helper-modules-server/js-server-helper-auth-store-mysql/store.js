@@ -257,8 +257,11 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       // Decode every raw row to canonical record shape and return the list
       const records = result.rows.map(function (row) {
+        // Return the canonical session for this stored row.
         return _Store.rowToRecord(row);
       });
+
+      // Return the full session list for the actor.
       return {
         success: true,
         records: records,
@@ -326,6 +329,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       // Skip the round-trip when there is nothing to update
       const update_keys = Object.keys(updates);
+
+      // Report a successful no-op when no columns were supplied.
       if (Lib.Utils.isEmptyArray(update_keys)) {
         return {
           success: true,
@@ -335,6 +340,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       // Guard against callers attempting to overwrite identity columns
       for (const k of update_keys) {
+        // Reject updates to columns that define the session's identity.
         if (_Store.UPDATE_IDENTITY_BLOCKLIST.indexOf(k) !== -1) {
           throw new TypeError(
             '[helper-auth-store-mysql] updateSessionActivity cannot modify identity field "' + k + '"'
@@ -344,9 +350,11 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       // Build the SET clause and positional parameter list
       const set_parts = update_keys.map(function (k) {
+        // Return an assignment with a placeholder for the new column value.
         return _Store.Q(k) + ' = ?';
       });
       const set_values = update_keys.map(function (k) {
+        // Return the encoded value to bind to this assignment.
         return _Store.toColumnValue(k, updates[k]);
       });
 
@@ -358,8 +366,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         '   AND ' + _Store.Q('actor_id')  + ' = ?' +
         '   AND ' + _Store.Q('token_key') + ' = ?';
 
+      // Bind updated values before the key that selects the session.
       const params = set_values.concat([tenant_id, actor_id, token_key]);
 
+      // Submit the partial update to the store.
       const result = await Lib.SQL.write(instance, stmt, params);
 
       // Return a service error if the driver call failed
@@ -455,6 +465,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       // Build the (actor_id = ? AND token_key = ?) OR (...) clause
       const clauses = keys.map(function () {
+        // Return one pair of key placeholders per target session.
         return '(' +
           _Store.Q('actor_id') + ' = ? AND ' +
           _Store.Q('token_key') + ' = ?' +
@@ -463,6 +474,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       // Flatten keys into the positional parameter list
       const params = [tenant_id];
+
+      // Bind each session's two key values after the tenant.
       for (const k of keys) {
         params.push(k.actor_id);
         params.push(k.token_key);
@@ -641,6 +654,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       const t = Q(CONFIG.TABLE_NAME);
       const idx_name = 'idx_' + CONFIG.TABLE_NAME + '_expires_at';
 
+      // Return the table definition with its session key and expiration index.
       return (
         'CREATE TABLE IF NOT EXISTS ' + t + ' (' +
           '  ' + Q('tenant_id')           + ' VARCHAR(64)  NOT NULL,' +
@@ -697,19 +711,23 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       const tq = Q(CONFIG.TABLE_NAME);
       const cols_quoted = COLUMNS.map(Q).join(', ');
       const placeholders = COLUMNS.map(function () {
+        // Return one bind placeholder per column.
         return '?';
       }).join(', ');
 
       // Build the ON DUPLICATE KEY UPDATE pairs for every mutable column
       const update_cols = COLUMNS.filter(function (c) {
+        // Keep columns that may change when the session already exists.
         return UPSERT_IMMUTABLE_COLUMNS.indexOf(c) === -1;
       });
       const update_parts = update_cols.map(function (c) {
+        // Quote the column used as both the target and source of the assignment.
         const q = Q(c);
         // MySQL uses VALUES(col) to reference the proposed insert value.
         return q + ' = VALUES(' + q + ')';
       });
 
+      // Return the insert with updates for mutable columns on key conflict.
       return (
         'INSERT INTO ' + tq + ' (' + cols_quoted + ') ' +
         'VALUES (' + placeholders + ') ' +
@@ -743,12 +761,14 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       // Serialize structured data as a JSON string
       if (col === 'custom_data') {
+        // Preserve a missing custom payload as SQL null.
         if (value === null) {
           return null;
         }
         return JSON.stringify(value);
       }
 
+      // Bind values from other columns unchanged.
       return value;
 
     },
@@ -779,6 +799,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       // Coerce TINYINT(1) 0/1 back to a JS boolean
       if (col === 'client_is_browser') {
+        // Decode a numeric flag as true only when the stored value is one.
         if (typeof value === 'number') {
           return value === 1;
         }
@@ -787,7 +808,9 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       // Parse the JSON envelope back to a structured object
       if (col === 'custom_data') {
+        // Decode the payload only when the store returned serialized text.
         if (typeof value === 'string') {
+          // Parse stored JSON and tolerate a corrupt payload.
           try {
             return JSON.parse(value);
           } catch (err) { // eslint-disable-line no-unused-vars
@@ -806,6 +829,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         return parseInt(value, 10);
       }
 
+      // Preserve values that need no conversion for the canonical record.
       return value;
 
     },
@@ -822,6 +846,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       // Map each column name to its encoded DB value in declaration order
       return _Store.COLUMNS.map(function (col) {
+        // Return this column's encoded bind value.
         return _Store.toColumnValue(col, record[col]);
       });
 
@@ -839,9 +864,13 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       // Decode each raw column value into its canonical type
       const record = {};
+
+      // Populate the record with the decoded value for each known column.
       for (const col of _Store.COLUMNS) {
         record[col] = _Store.fromColumnValue(col, row[col]);
       }
+
+      // Return the decoded session record.
       return record;
 
     }
@@ -856,6 +885,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
   _Store.t = _Store.Q(CONFIG.TABLE_NAME);
   _Store.upsert_sql = _Store.buildUpsertSQL();
 
+  // Return the session store with its quoted table name and statement template.
   return Store;
 
 };///////////////////////////// createInterface END /////////////////////////////
