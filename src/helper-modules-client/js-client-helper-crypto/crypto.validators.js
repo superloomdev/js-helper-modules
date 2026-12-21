@@ -53,7 +53,7 @@ const Validators = {
   validateConfig: function (config) {
 
     // BASE36_CHARSET must be a non-empty string
-    if (!Lib.Utils.isString(config.BASE36_CHARSET) || config.BASE36_CHARSET.length === 0) {
+    if (!Lib.Utils.isString(config.BASE36_CHARSET) || Lib.Utils.isEmptyString(config.BASE36_CHARSET)) {
       throw new Error(
         '[helper-crypto] CONFIG.BASE36_CHARSET must be a non-empty string'
       );
