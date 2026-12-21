@@ -89,7 +89,7 @@ const Params = {
   setArgsFromRequest: function (instance, params) {
 
     // Empty param list - return empty args immediately
-    if (Lib.Utils.isNullOrUndefined(params) || params.length === 0) {
+    if (Lib.Utils.isNullOrUndefined(params) || Lib.Utils.isEmptyArray(params)) {
       return [null, {}];
     }
 
