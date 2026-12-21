@@ -138,8 +138,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, adapter) {
       // String fields: check length bounds
       const lengths = CONFIG.FIELD_LENGTHS[field_name];
 
+      // Apply the configured bounds to string values
       if (lengths && Lib.Utils.isString(value)) {
 
+        // Check the minimum length
         if (value.length < lengths.min) {
 
           // Return too-short error
@@ -149,6 +151,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, adapter) {
           };
         }
 
+        // Check the maximum length
         if (value.length > lengths.max) {
 
           // Return too-long error
@@ -163,10 +166,13 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, adapter) {
       // Country field: check via adapter
       if (field_name === 'country') {
 
+        // Require a string country value
         Validators.assertString('value', value);
 
+        // List the countries the adapter knows
         const countries = adapter.listCountries();
 
+        // Reject a country outside the adapter list
         if (!countries.includes(value.toLowerCase())) {
 
           // Return invalid country error
@@ -187,8 +193,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, adapter) {
       // Tag field: check enum
       if (field_name === 'tag') {
 
+        // Require a string tag value
         Validators.assertString('value', value);
 
+        // Reject a tag outside the configured set
         if (!CONFIG.VALID_TAGS.includes(value)) {
 
           // Return invalid tag error
@@ -209,6 +217,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, adapter) {
       // Coordinates field: check shape and ranges
       if (field_name === 'coordinates') {
 
+        // Reject a non-object coordinates value
         if (!Lib.Utils.isObject(value)) {
 
           // Return invalid coordinates error
@@ -245,12 +254,16 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, adapter) {
       // Postal code field: delegate to adapter
       if (field_name === 'postal_code') {
 
+        // Require a string postal code value
         Validators.assertString('value', value);
 
+        // Read the country code for the postal code lookup
         const country_code = (context && context.country_code) || '';
 
+        // Delegate the postal code check to the adapter
         const result = adapter.validatePostalCode(country_code, value);
 
+        // Report a failed postal code check
         if (!result.valid) {
 
           // Map adapter reason to catalog entry
@@ -271,12 +284,16 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, adapter) {
       // Subdivision field: delegate to adapter
       if (field_name === 'subdivision') {
 
+        // Require a string subdivision value
         Validators.assertString('value', value);
 
+        // Read the country code for the subdivision lookup
         const country_code = (context && context.country_code) || '';
 
+        // Delegate the subdivision check to the adapter
         const result = adapter.validateSubdivision(country_code, value);
 
+        // Report a failed subdivision check
         if (!result.valid) {
 
           // Map adapter reason to catalog entry
@@ -401,6 +418,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, adapter) {
 
         // Trim and lowercase string fields
         if (Lib.Utils.isString(value)) {
+
+          // Normalize the country value to lowercase
           if (field_name === 'country') {
             result[field_name] = value.trim().toLowerCase();
           } else {
@@ -471,6 +490,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, adapter) {
 
   };///////////////////////////// Public Functions END //////////////////////////
 
+  // Return the public interface
   return ContactAddress;
 
 };///////////////////////////// createInterface END //////////////////////////////
