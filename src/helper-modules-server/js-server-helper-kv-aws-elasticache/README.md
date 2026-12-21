@@ -56,8 +56,8 @@ const KV = kvAwsElasticache(Lib, {
 
 ## Extended Documentation
 
-- [API reference](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-kv-aws-elasticache/docs/api.md) - 17 functions
-- [Configuration](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-kv-aws-elasticache/docs/configuration.md) - IAM auth setup, ACL, TLS, token refresh
+- [API reference](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-kv-aws-elasticache/docs/api.md) - 17 functions
+- [Configuration](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-kv-aws-elasticache/docs/configuration.md) - IAM auth setup, ACL, TLS, token refresh
 - [Superloom](https://superloom.dev)
 
 ## License

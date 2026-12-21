@@ -47,8 +47,8 @@ This module is part of a key-value family. The `Lib.KV` container slot is family
 
 Extended documentation lives alongside the source on GitHub:
 
-- [API reference](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-kv-valkey/docs/api.md) - every exported function with its signature, parameters, return shape, and worked examples
-- [Configuration](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-kv-valkey/docs/configuration.md) - all config keys, environment variables, ElastiCache setup, TLS, alternative clients
+- [API reference](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-kv-valkey/docs/api.md) - every exported function with its signature, parameters, return shape, and worked examples
+- [Configuration](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-kv-valkey/docs/configuration.md) - all config keys, environment variables, ElastiCache setup, TLS, alternative clients
 - [Superloom](https://superloom.dev) - the framework
 
 ## Adding to Your Project

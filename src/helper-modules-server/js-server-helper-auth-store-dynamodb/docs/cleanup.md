@@ -80,7 +80,7 @@ exports.handler = async function () {
 };
 ```
 
-Cross-link: the Auth parent's [`docs/runtime.md`](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-auth/docs/runtime.md) documents the per-runtime construction of `instance` in more detail.
+Cross-link: the Auth parent's [`docs/runtime.md`](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-auth/docs/runtime.md) documents the per-runtime construction of `instance` in more detail.
 
 ## Recommended Cadence
 
