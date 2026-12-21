@@ -275,8 +275,11 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       // Strip MongoDB-specific fields from every document and return the list
       const records = result.documents.map(function (doc) {
+        // Return the canonical session without database-only fields.
         return _Store.docToRecord(doc);
       });
+
+      // Return the full list of sessions for the actor.
       return {
         success: true,
         records: records,
@@ -354,6 +357,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       // Skip the round-trip when there is nothing to update
       const update_keys = Object.keys(updates);
+
+      // Report a successful no-op when no fields were supplied.
       if (Lib.Utils.isEmptyArray(update_keys)) {
         return {
           success: true,
@@ -364,6 +369,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // Guard against callers attempting to overwrite identity fields or
       // the MongoDB-specific _id and prefix attributes
       for (const k of update_keys) {
+        // Reject changes to fields that identify the stored session.
         if (_Store.UPDATE_IDENTITY_BLOCKLIST.indexOf(k) !== -1) {
           throw new TypeError(
             '[helper-auth-store-mongodb] updateSessionActivity cannot modify identity field "' + k + '"'
@@ -481,7 +487,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       // Build an $or clause with one anchored prefix regex per key
       const or_clauses = keys.map(function (k) {
+        // Build the shared prefix for documents with this session key.
         const prefix = tenant_id + '\u001F' + k.actor_id + '\u001F' + k.token_key + '\u001F';
+
+        // Return the filter that matches this session's stored document.
         return { _id: new RegExp('^' + _Store.escapeRegExp(prefix)) };
       });
 
@@ -660,8 +669,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         record.token_secret_hash
       );
 
+      // Compute the indexed value shared by the actor's sessions.
       const prefix = _Store.composeMongoActorPrefix(record.tenant_id, record.actor_id);
 
+      // Return the session record with both database lookup fields.
       return Object.assign({ _id: _id, prefix: prefix }, record);
 
     },
@@ -686,6 +697,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       const rec = Object.assign({}, doc);
       delete rec._id;
       delete rec.prefix;
+
+      // Return the canonical record without changing the source document.
       return rec;
 
     }
@@ -693,6 +706,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
   };///////////////////////////// Private Functions END ////////////////////////
 
 
+  // Return the session store bound to the configured collection.
   return Store;
 
 };///////////////////////////// createInterface END /////////////////////////////
