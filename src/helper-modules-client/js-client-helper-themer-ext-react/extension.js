@@ -67,6 +67,7 @@ export default function loader (shared_libs, config) {
     context: Lib.React.createContext(null)
   };
 
+  // Return the built interface
   return createInterface(Lib, CONFIG, ERRORS, Validators, state);
 
 };/////////////////////////// Module-Loader END /////////////////////////////////
@@ -151,6 +152,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // the input the same way the prop validator does.
       const update_layers = Lib.React.useCallback(function (layers) {
 
+        // Validate and store the layer override
         Validators.validateLayers(layers);
         setOverride({ base: propsLayersRef.current, layers: layers });
 
@@ -179,6 +181,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
           const transformed = props.transform(built, currentLayers);
 
+          // Merge the transform output
           if (transformed) {
 
             Object.assign(result, transformed);
@@ -187,6 +190,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
         }
 
+        // Return the context value
         return result;
 
       }, [props.template, currentLayers, props.platform, props.options, props.transform, update_layers]);
@@ -206,6 +210,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     useThemeController: function () {
 
+      // Return the controller context
       return Lib.React.useContext(state.context);
 
     },
@@ -219,8 +224,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     useTheme: function () {
 
+      // Read the context
       const ctx = Lib.React.useContext(state.context);
 
+      // Return the theme or null
       return ctx ? ctx.theme : null;
 
     },
@@ -234,8 +241,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     useTokens: function () {
 
+      // Read the context
       const ctx = Lib.React.useContext(state.context);
 
+      // Return the tokens or null
       return ctx ? ctx.built.tokens : null;
 
     }
@@ -244,6 +253,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
   };///////////////////////////Public Functions END//////////////////////////////
 
 
+  // Return the public interface
   return Extension;
 
 };/////////////////////////// createInterface END //////////////////////////////

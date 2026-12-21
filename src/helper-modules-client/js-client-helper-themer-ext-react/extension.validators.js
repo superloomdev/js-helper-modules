@@ -19,6 +19,7 @@ main module loader and returns a Validators object closed over them.
 *********************************************************************/
 export default function createValidators (Lib, ERRORS) {
 
+  // Define the public validators
   const Validators = {
 
 
@@ -73,6 +74,7 @@ export default function createValidators (Lib, ERRORS) {
     *********************************************************************/
     validateTemplate: function (template) {
 
+      // Reject a non-object template
       if (!Lib.Utils.isObject(template)) {
 
         _Validators.fail('template', ERRORS.MUST_BE_PLAIN_OBJECT);
@@ -89,6 +91,7 @@ export default function createValidators (Lib, ERRORS) {
     *********************************************************************/
     validateLayers: function (layers) {
 
+      // Reject a non-array layers prop
       if (!Array.isArray(layers)) {
 
         _Validators.fail('layers', ERRORS.MUST_BE_LAYER_ARRAY);
@@ -105,6 +108,7 @@ export default function createValidators (Lib, ERRORS) {
     *********************************************************************/
     validatePlatform: function (platform) {
 
+      // Reject an unknown platform
       if (!Lib.Utils.isString(platform) || (platform !== 'web' && platform !== 'native')) {
 
         _Validators.fail('platform', ERRORS.MUST_BE_PLATFORM);
@@ -122,6 +126,7 @@ export default function createValidators (Lib, ERRORS) {
     *********************************************************************/
     validateTransform: function (transform) {
 
+      // Reject a non-function transform
       if (transform !== undefined && !Lib.Utils.isFunction(transform)) {
 
         _Validators.fail('transform', ERRORS.MUST_BE_FUNCTION);
@@ -146,6 +151,7 @@ export default function createValidators (Lib, ERRORS) {
     *********************************************************************/
     fail: function (path, rule) {
 
+      // Throw the programmer error
       throw new TypeError('[helper-themer-ext-react] ' + path + ' ' + rule);
 
     }
@@ -153,6 +159,7 @@ export default function createValidators (Lib, ERRORS) {
 
   };//////////////////////////Private Functions END//////////////////////////////
 
+  // Return the public interface
   return Validators;
 
 };///////////////////////////// Module-Loader END ////////////////////////////////
