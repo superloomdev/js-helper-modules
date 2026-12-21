@@ -324,8 +324,11 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       // Strip DynamoDB-only keys from every item and return the list
       const records = result.items.map(function (item) {
+        // Return the canonical session without its database-only sort key.
         return _Store.itemToRecord(item);
       });
+
+      // Return the sessions found for this actor.
       return {
         success: true,
         records: records,
@@ -398,6 +401,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       // Skip the round-trip when there is nothing to update
       const update_keys = Object.keys(updates);
+
+      // Report a successful no-op when no fields were supplied.
       if (Lib.Utils.isEmptyArray(update_keys)) {
         return {
           success: true,
@@ -408,6 +413,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // Guard against callers attempting to overwrite identity fields or
       // the DynamoDB-specific session_key sort-key attribute
       for (const k of update_keys) {
+        // Reject changes to fields that identify the stored session.
         if (_Store.UPDATE_IDENTITY_BLOCKLIST.indexOf(k) !== -1) {
           throw new TypeError(
             '[helper-auth-store-dynamodb] updateSessionActivity cannot modify identity field "' + k + '"'
@@ -515,6 +521,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // Build the batchDeleteRecords key map for this table
       const keysByTable = {};
       keysByTable[CONFIG.TABLE_NAME] = keys.map(function (k) {
+        // Return the primary key for this session's delete request.
         return {
           tenant_id: tenant_id,
           session_key: _Store.sortKey(k.actor_id, k.token_key)
@@ -599,6 +606,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // Build the batchDelete key map from the scanned items
       const keysByTable = {};
       keysByTable[CONFIG.TABLE_NAME] = scan_result.items.map(function (item) {
+        // Return the stored primary key for this expired session.
         return { tenant_id: item.tenant_id, session_key: item.session_key };
       });
 
@@ -707,6 +715,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // Delete the DynamoDB-specific sort-key attribute from a shallow copy
       const rec = Object.assign({}, item);
       delete rec.session_key;
+
+      // Return the canonical record without changing the source item.
       return rec;
 
     }
@@ -714,6 +724,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
   };///////////////////////////// Private Functions END ////////////////////////
 
 
+  // Return the session store bound to the configured table.
   return Store;
 
 };///////////////////////////// createInterface END /////////////////////////////

@@ -29,6 +29,7 @@ export default function loader (shared_libs, errors) {
   Lib = shared_libs;
   ERRORS = errors;
 
+  // Return the configuration validators after wiring the shared dependencies.
   return Validators;
 
 };///////////////////////////// Module-Loader END ///////////////////////////////
