@@ -86,12 +86,14 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // Build a UTC date from the input components and look up the day name
       const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 
+      // Build the UTC date from the components
       const date = new Date(Date.UTC(
         Number(year),
         Number(month) - 1,
         Number(day)
       ));
 
+      // Return the day name of the date
       return days[date.getDay()];
 
     },
@@ -133,6 +135,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       const minutes = Math.floor(day_in_seconds % 3600 / 60);
       const seconds = Math.floor(day_in_seconds % 3600 % 60);
 
+      // Return the hours, minutes and seconds parts
       return [hours, minutes, seconds];
 
     },
@@ -148,9 +151,11 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     parseTime24: function (time_24h) {
 
+      // Read the hour and minute digits
       const hours = Number(time_24h.substring(0, 2));
       const mins = Number(time_24h.substring(2, 4));
 
+      // Return the seconds since midnight
       return Time.buildEpochDay(hours, mins, 0);
 
     },
@@ -187,6 +192,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     buildUnixtimeFromDate: function (date) {
 
+      // Return the epoch seconds of the Date
       return Math.floor(date.getTime() / 1000);
 
     },
@@ -201,6 +207,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     formatUnixtimeToDateString: function (unixtime) {
 
+      // Return the ISO date string
       return Time.parseUnixtimeToDate(unixtime).toISOString();
 
     },
@@ -215,6 +222,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     parseDateStringToUnixtime: function (date_string) {
 
+      // Return the epoch seconds of the date string
       return Math.floor(new Date(date_string).getTime() / 1000);
 
     },
@@ -229,6 +237,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     formatUnixtimeToUtcString: function (unixtime) {
 
+      // Return the UTC date string
       return Time.parseUnixtimeToDate(unixtime).toUTCString();
 
     },
@@ -243,6 +252,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     parseUtcStringToUnixtime: function (date_string) {
 
+      // Return the epoch seconds of the UTC string
       return Time.buildUnixtimeFromDate(new Date(date_string));
 
     },
@@ -258,14 +268,17 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     buildUnixDay: function (unixtime) {
 
+      // Convert epoch seconds to a Date for the UTC day calculation
       const date = new Date(unixtime * 1000);
 
+      // Rebuild the Date at midnight UTC
       const date_at_00 = new Date(Date.UTC(
         date.getUTCFullYear(),
         date.getUTCMonth(),
         date.getUTCDate()
       ));
 
+      // Return the unixtime at midnight
       return Math.floor(date_at_00.getTime() / 1000);
 
     },
@@ -295,6 +308,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     buildDateDataSet: function (year, month, day, hours, minutes, seconds) {
 
+      // Return the date fields as an object
       return {
         'year': year,
         'month': month,
@@ -316,6 +330,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     parseDateStringToDataSet: function (date_string) {
 
+      // Return the fields of the date string
       return {
         'year': date_string.substring(0, 4),
         'month': date_string.substring(5, 7),
@@ -338,6 +353,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     buildDataSetFromDate: function (date) {
 
+      // Return the dataset parsed from the ISO string
       return Time.parseDateStringToDataSet(date.toISOString());
 
     },
@@ -353,6 +369,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     buildDateFromDateDataSet: function (date_data) {
 
+      // Return the UTC Date of the dataset
       return new Date(Date.UTC(
         Number(date_data['year']),
         Number(date_data['month']) - 1,
@@ -374,6 +391,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     formatDateDataSetToDateString: function (date_data) {
 
+      // Return the ISO string of the dataset
       return Time.buildDateFromDateDataSet(date_data).toISOString();
 
     },
@@ -388,6 +406,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     buildUnixtimeFromDateDataSet: function (date_data) {
 
+      // Return the epoch seconds of the dataset
       return Time.buildUnixtimeFromDate(
         Time.buildDateFromDateDataSet(date_data)
       );
@@ -413,11 +432,14 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // Zero-pad single-digit minutes
       const padded_minutes = (minutes < 10) ? ('0' + minutes) : ('' + minutes);
 
+      // Format midnight as 12 AM
       if (hours === 24 || hours === 0) {
         return `12:${padded_minutes} AM`;
       } else if (hours === 12) {
+        // Return noon as 12 PM
         return `12:${padded_minutes} PM`;
       } else if (hours < 12) {
+        // Return the morning hour with AM
         return `${hours}:${padded_minutes} AM`;
       } else {
         return `${hours - 12}:${padded_minutes} PM`;
@@ -437,13 +459,16 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     formatSeconds: function (seconds) {
 
+      // Return an empty string for an empty input
       if (Lib.Utils.isEmpty(seconds)) {
         return '';
       }
 
+      // Convert the seconds into date fields
       const date_string = Time.formatUnixtimeToDateString(seconds);
       const date_data = Time.parseDateStringToDataSet(date_string);
 
+      // Return the formatted 12-hour time
       return Time.formatHourMinTo12HourTime(
         Number(date_data['hour']),
         Number(date_data['minute'])
@@ -469,6 +494,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     buildTimeWithOffset: function (unixtime, offset) {
 
+      // Return the unixtime shifted by the offset
       return unixtime + offset;
 
     },
@@ -503,6 +529,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // Collect parts into a keyed object
       const new_date_string_data = {};
       new_date_string_parts.forEach(function (item) {
+        // Store the part under its type name
         new_date_string_data[item.type] = item.value;
       });
 
@@ -534,6 +561,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     buildTimezoneTime: function (unixtime, timezone) {
 
+      // Return the unixtime shifted to the timezone
       return Time.buildTimeWithOffset(
         unixtime,
         Time.getTimezoneOffset(unixtime, timezone)
@@ -553,6 +581,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     buildTimezoneDate: function (unixtime, timezone) {
 
+      // Return a Date shifted by the timezone offset
       return new Date(
         Time.buildTimezoneTime(unixtime, timezone) * 1000
       );
@@ -575,14 +604,17 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     getLastDayOfMonth: function (year, month) {
 
+      // Build the dataset for day zero of the next month
       const date_set = Time.buildDateDataSet(
         year,
         Number(month) + 1,
         0
       );
 
+      // Convert the dataset into a Date
       const date = Time.buildDateFromDateDataSet(date_set);
 
+      // Return the last day of the month
       return Time.buildDataSetFromDate(date).day;
 
     }
