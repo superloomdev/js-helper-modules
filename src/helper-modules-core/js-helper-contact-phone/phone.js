@@ -406,7 +406,9 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, adapter) {
       // (e.g. 1 matches before shorter codes that might be substrings)
       const candidates = [];
 
+      // Collect each country with its calling code
       for (let i = 0; i < countries.length; i++) {
+        // Read the country entry
         const cc = countries[i];
 
         // Fetch metadata for this country
@@ -422,6 +424,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, adapter) {
 
       // Sort by calling code length descending for longest-prefix match
       candidates.sort(function (a, b) {
+        // Order by calling code length, longest first
         return b.calling_code.length - a.calling_code.length;
       });
 
@@ -565,6 +568,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, adapter) {
 
 
 
+  // Return the built module interface
   return ContactPhone;
 
 };///////////////////////////// createInterface END //////////////////////////////
