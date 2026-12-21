@@ -231,6 +231,16 @@ test('step-comments passes each legal construct and reports each planted finding
         '}'
       ),
 
+      // A comment on the line of the opening brace is not the start of the body
+      lines(
+        'const f = function (a, b) { // eslint-disable-line no-unused-vars',
+        '',
+        '  // Return the first value',
+        '  return a;',
+        '',
+        '};'
+      ),
+
       // A block comment is a step comment, and an empty body has no block
       lines(
         'function f (a) {',
@@ -462,6 +472,18 @@ test('step-comments passes each legal construct and reports each planted finding
           '  return a;',
           '',
           '}'
+        ),
+        errors: [{ messageId: 'headerBlank', line: 2 }]
+      },
+
+      // A comment on the line of the opening brace does not stand for the blank line
+      {
+        code: lines(
+          'const f = function (a, b) { // eslint-disable-line no-unused-vars',
+          '  // Return the first value',
+          '  return a;',
+          '',
+          '};'
         ),
         errors: [{ messageId: 'headerBlank', line: 2 }]
       },

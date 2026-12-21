@@ -26,7 +26,8 @@
 // also of a `case` with braces, are statements of the body around it.
 //
 // "Above" means the line directly above the statement. A directive comment
-// for ESLint (`eslint-disable-next-line`) is not a step comment.
+// for ESLint (`eslint-disable-next-line`) is not a step comment. A comment on
+// the line of the opening brace of a function is not a line of the body.
 
 /* eslint-disable superloom/utils-primitives -- this package has no Lib.Utils: it has no runtime dependency */
 
@@ -102,6 +103,21 @@ export default {
 
       // A directive starts with the word eslint
       return /^\s*eslint[- ]/.test(comment.value);
+
+    };
+
+
+    /********************************************************************
+    Tell if a token is a comment.
+
+    @param {Object} token - Token or comment
+
+    @return {Boolean} - true for a line comment or a block comment
+    *********************************************************************/
+    const isComment = function (token) {
+
+      // The parser gives a comment one of these two types
+      return token.type === 'Line' || token.type === 'Block';
 
     };
 
@@ -338,7 +354,12 @@ export default {
 
       // Find the first comment or statement of the body
       const is_unit = isUnitFunction(node);
-      const first = source.getTokenAfter(source.getFirstToken(node.body), { includeComments: true });
+      let first = source.getTokenAfter(source.getFirstToken(node.body), { includeComments: true });
+
+      // A comment on the line of the opening brace belongs to that line, not to the body
+      while (isComment(first) && first.loc.start.line === node.body.loc.start.line) {
+        first = source.getTokenAfter(first, { includeComments: true });
+      }
 
       // The body of a declared or assigned function starts with one blank line
       if (is_unit && first.loc.start.line - node.body.loc.start.line < 2) {
