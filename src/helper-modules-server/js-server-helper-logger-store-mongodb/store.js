@@ -331,7 +331,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       }
 
       // Optional action filter
-      if (query.actions && query.actions.length > 0) {
+      if (query.actions && query.actions.length > 0) { // eslint-disable-line superloom/utils-primitives -- a direct store caller can supply an array-like actions value
         filter.action = query.actions.length === 1
           ? query.actions[0]
           : { $in: query.actions };
