@@ -23,7 +23,7 @@ export default function (Lib, ERRORS) { // eslint-disable-line no-unused-vars
       }
 
       // INSTANCE_ID must be a non-empty string
-      if (!Lib.Utils.isString(CONFIG.INSTANCE_ID) || CONFIG.INSTANCE_ID.length === 0) {
+      if (!Lib.Utils.isString(CONFIG.INSTANCE_ID) || Lib.Utils.isEmptyString(CONFIG.INSTANCE_ID)) {
         throw new TypeError('helper-kv-mmkv: INSTANCE_ID must be a non-empty string');
       }
 
