@@ -110,6 +110,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         { name: 'logger_entity_idx' }
       );
 
+      // Stop setup if the entity index could not be created.
       if (entity_result && entity_result.success === false) {
         Lib.Debug.debug('Logger mongodb setupNewStore (entity index) failed', {
           type: ERRORS.SERVICE_UNAVAILABLE.type,
@@ -130,6 +131,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         { name: 'logger_actor_idx' }
       );
 
+      // Stop setup if the actor index could not be created.
       if (actor_result && actor_result.success === false) {
         Lib.Debug.debug('Logger mongodb setupNewStore (actor index) failed', {
           type: ERRORS.SERVICE_UNAVAILABLE.type,
@@ -151,6 +153,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         { name: 'logger_ttl_idx', expireAfterSeconds: 0, sparse: true }
       );
 
+      // Report a setup failure if the expiration index could not be created.
       if (ttl_result && ttl_result.success === false) {
         Lib.Debug.debug('Logger mongodb setupNewStore (ttl index) failed', {
           type: ERRORS.SERVICE_UNAVAILABLE.type,
@@ -232,6 +235,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     getLogsByEntity: async function (instance, query) {
 
+      // Return the requested page of entries for the entity.
       return await _Store.listByIndex(instance, query, 'entity');
 
     },
@@ -248,6 +252,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     getLogsByActor: async function (instance, query) {
 
+      // Return the requested page of entries for the actor.
       return await _Store.listByIndex(instance, query, 'actor');
 
     },
@@ -322,6 +327,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // Build the base filter from the index key
       const filter = { tenant_id: query.tenant_id || '' };
 
+      // Add the selector for the requested index to the tenant filter.
       if (type === 'entity') {
         filter.entity_type = query.entity_type;
         filter.entity_id = query.entity_id;
@@ -342,10 +348,15 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         (query.start_time_ms !== null && query.start_time_ms !== undefined) ||
         (query.end_time_ms !== null && query.end_time_ms !== undefined)
       ) {
+        // Add a timestamp filter only when at least one bound is supplied.
         filter.created_at_ms = {};
+
+        // Include rows at the lower time bound.
         if (query.start_time_ms !== null && query.start_time_ms !== undefined) {
           filter.created_at_ms.$gte = query.start_time_ms;
         }
+
+        // Include rows at the upper time bound.
         if (query.end_time_ms !== null && query.end_time_ms !== undefined) {
           filter.created_at_ms.$lte = query.end_time_ms;
         }
@@ -359,6 +370,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // Fetch limit+1 rows to detect if there is a next page
       const limit = (query.limit || 50) + 1;
 
+      // Fetch matching rows from newest to oldest.
       const result = await Lib.MongoDB.query(
         instance,
         CONFIG.COLLECTION_NAME,
@@ -393,6 +405,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       return {
         success: true,
         records: page.map(function (doc) {
+          // Return the public record without internal document fields.
           return _Store.documentToRecord(doc);
         }),
         next_cursor: next_cursor,
@@ -412,6 +425,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     recordToDocument: function (record) {
 
+      // Map canonical record fields to the document using the sort key as its ID.
       const doc = {
         _id: record.sort_key,
         tenant_id: record.tenant_id,
@@ -434,6 +448,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         doc._ttl = new Date(record.expires_at * 1000);
       }
 
+      // Return the document with an expiration date for expiring records only.
       return doc;
 
     },
@@ -472,6 +487,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
   };///////////////////////////// Private Functions END //////////////////////////
 
 
+  // Return the store interface bound to the configured collection.
   return Store;
 
 };/////////////////////////// createInterface END //////////////////////////////
