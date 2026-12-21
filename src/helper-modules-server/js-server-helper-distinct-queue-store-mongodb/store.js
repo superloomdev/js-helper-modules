@@ -109,6 +109,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         type: 'SETUP_COMPLETE'
       });
 
+      // Report that the store needs no additional indexes for its lookups.
       return {
         success: true,
         error: null
@@ -161,6 +162,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         };
       }
 
+      // Confirm that the job was written to the collection.
       return {
         success: true,
         error: null
@@ -211,6 +213,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // Reconstruct records from _id subdocument to match expected shape
       const records = (result.documents || []).map(_Store.docToRecord);
 
+      // Return the jobs for the requested resource in queue record form.
       return {
         success: true,
         records: records,
@@ -266,6 +269,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // Reconstruct records from _id subdocument to match expected shape
       const records = (result.documents || []).map(_Store.docToRecord);
 
+      // Return the jobs whose resource IDs match the requested prefix.
       return {
         success: true,
         records: records,
@@ -319,6 +323,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         };
       }
 
+      // Confirm that cleanup removed the matching versions.
       return {
         success: true,
         error: null
@@ -346,6 +351,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     @return {Object} - { t, r, d, s }
     *********************************************************************/
     composeId: function (tenant_id, resource_id, data_version, request_id) {
+
+      // Return the key containing the routing fields and the write identity.
       return { t: tenant_id, r: resource_id, d: data_version, s: request_id };
     },
 
@@ -360,6 +367,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     @return {Object} - Record with top-level tenant_id, resource_id, data_version, etc.
     *********************************************************************/
     docToRecord: function (doc) {
+
+      // Return the queue record with the routing fields restored from the key.
       return {
         tenant_id: doc._id.t,
         resource_id: doc._id.r,
@@ -373,6 +382,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
   };//////////////////////////// Private Functions END ///////////////////////////
 
+  // Return the queue store bound to the selected collection.
   return Store;
 
 };/////////////////////////// createInterface END //////////////////////////////
