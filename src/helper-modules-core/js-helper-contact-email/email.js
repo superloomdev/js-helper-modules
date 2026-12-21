@@ -365,6 +365,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, adapter) {
 
 
 
+  // Return the built module interface
   return ContactEmail;
 
 };///////////////////////////// createInterface END //////////////////////////////
