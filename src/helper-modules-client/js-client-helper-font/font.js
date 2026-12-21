@@ -65,11 +65,14 @@ export default function loader (shared_libs, config) {
   // Seed role mappings from config (if provided)
   if (CONFIG.ROLES && Lib.Utils.isObject(CONFIG.ROLES)) {
     const roleKeys = Object.keys(CONFIG.ROLES);
+
+    // Copy each configured role
     for (let r = 0; r < roleKeys.length; r++) {
       state.roles[roleKeys[r]] = CONFIG.ROLES[roleKeys[r]];
     }
   }
 
+  // Return the built interface
   return createInterface(Lib, CONFIG, ERRORS, Validators, state);
 
 };/////////////////////////// Module-Loader END ///////////////////////////////
@@ -118,6 +121,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       // Validate manifest shape
       const manifestError = Validators.validateManifest(manifest);
+
+      // Reject on a bad manifest
       if (manifestError) {
 
         return {
@@ -136,11 +141,14 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Process each family in the manifest
       const familyNames = Object.keys(manifest);
 
+      // Register each family
       for (let i = 0; i < familyNames.length; i++) {
 
         // Validate the family name
         const familyName = familyNames[i];
         const nameError = Validators.validateFamilyName(familyName);
+
+        // Reject on a bad family name
         if (nameError) {
 
           return {
@@ -184,6 +192,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       // Validate the roles mapping
       const rolesError = Validators.validateRoles(roles);
+
+      // Reject on bad roles
       if (rolesError) {
 
         return {
@@ -195,6 +205,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       // Merge role mappings into the registry
       const roleKeys = Object.keys(roles);
+
+      // Merge each role
       for (let i = 0; i < roleKeys.length; i++) {
         state.roles[roleKeys[i]] = roles[roleKeys[i]];
       }
@@ -225,6 +237,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       // Validate token
       const tokenError = Validators.validateToken(token);
+
+      // Reject on a bad token
       if (tokenError) {
 
         return {
@@ -289,6 +303,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       // Validate family name
       const nameError = Validators.validateFamilyName(name);
+
+      // Reject on a bad family name
       if (nameError) {
 
         return {
@@ -301,6 +317,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       // Validate URL
       const urlError = Validators.validateUrl(url);
+
+      // Reject on a bad URL
       if (urlError) {
 
         return {
@@ -313,6 +331,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       // Validate weight
       const weightError = Validators.validateWeight(weight);
+
+      // Reject on a bad weight
       if (weightError) {
 
         return {
@@ -325,6 +345,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       // Validate style
       const styleError = Validators.validateStyle(style);
+
+      // Reject on a bad style
       if (styleError) {
 
         return {
@@ -338,6 +360,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Build the @font-face CSS string
       const css = _Font.buildFontFaceCss(name, url, weight, style);
 
+      // Return the built CSS
       return {
         success: true,
         css: css,
@@ -364,10 +387,13 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Object.prototype setter.
       const manifest = {};
 
+      // List the registered family names
       const familyNames = Object.keys(state.families);
 
+      // Copy each family
       for (let i = 0; i < familyNames.length; i++) {
 
+        // Read the family and its styles
         const familyName = familyNames[i];
         const family = state.families[familyName];
         const styleKeys = Object.keys(family.styles);
@@ -375,15 +401,18 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         // Only include families with actual style entries
         if (!Lib.Utils.isEmptyArray(styleKeys)) {
 
+          // Start the manifest entry
           const familyEntry = { styles: {} };
           _Font.assignOwn(manifest, familyName, familyEntry);
 
           // Copy each style entry into the manifest
           for (let j = 0; j < styleKeys.length; j++) {
 
+            // Read the style entry
             const styleKey = styleKeys[j];
             const entry = family.styles[styleKey];
 
+            // Copy the style into the manifest
             familyEntry.styles[styleKey] = {
               url: entry.url || null,
               path: entry.path || null,
@@ -515,6 +544,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       // Validate both arguments as non-empty strings (programmer error)
       Validators.assertFamilyName(family_name, 'registerPlatformName');
+
+      // Require a nonempty platform family name
       if (!Lib.Utils.isString(platform_name) || Lib.Utils.isEmptyString(platform_name)) {
         throw new TypeError(
           '[helper-font] registerPlatformName: platform_name must be a non-empty string'
@@ -594,11 +625,14 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
         const styleKeys = Object.keys(entry.styles);
 
+        // Register each style
         for (let i = 0; i < styleKeys.length; i++) {
 
+          // Read the style entry
           const styleKey = styleKeys[i];
           const styleEntry = entry.styles[styleKey];
 
+          // Register the style
           _Font.registerStyle(familyName, styleKey, styleEntry);
 
         }
@@ -609,6 +643,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         const weight = entry.weight || '400';
         const styleKey = weight;
 
+        // Register the flat entry
         _Font.registerStyle(familyName, styleKey, {
           url: entry.url,
           path: entry.path,
@@ -635,6 +670,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       // Validate that at least one source is present
       const sourceError = Validators.validateStyleEntry(styleEntry);
+
+      // Throw when no source is present
       if (sourceError) {
         throw new TypeError('[helper-font] registerStyle: styleEntry must have at least one source field');
       }
@@ -703,7 +740,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Drop control characters below U+0020 (cannot appear in a CSS string).
       // Use charCodeAt instead of a control-character regex to satisfy lint.
       let filtered = '';
+
+      // Filter out code units below U+0020
       for (let c = 0; c < escaped.length; c++) {
+        // Append the code unit when it is outside the filtered range
         if (escaped.charCodeAt(c) >= 0x20) {
           filtered += escaped.charAt(c);
         }
@@ -776,6 +816,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
   };////////////////////////// Private Functions END ////////////////////////////
 
+  // Return the public interface
   return Font;
 
 };/////////////////////////// createInterface END //////////////////////////////

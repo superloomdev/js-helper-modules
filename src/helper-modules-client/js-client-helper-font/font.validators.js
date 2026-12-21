@@ -4,6 +4,7 @@
 // Never self-requires the error catalog or data files.
 export default function (Lib, ERRORS) {
 
+  // Define the public validators
   const Validators = {
 
     /********************************************************************
@@ -66,12 +67,16 @@ export default function (Lib, ERRORS) {
       // Walk every family in the manifest
       const familyNames = Object.keys(manifest);
 
+      // Check each family
       for (let i = 0; i < familyNames.length; i++) {
 
+        // Read the family name
         const familyName = familyNames[i];
 
         // Validate the family name
         const nameError = Validators.validateFamilyName(familyName);
+
+        // Propagate a bad family name
         if (nameError) {
 
           return nameError;
@@ -86,13 +91,17 @@ export default function (Lib, ERRORS) {
 
           const styleKeys = Object.keys(entry.styles);
 
+          // Check each style entry
           for (let j = 0; j < styleKeys.length; j++) {
 
+            // Read the style entry
             const styleEntry = entry.styles[styleKeys[j]];
 
             // A style entry with no source is a programmer error: throw.
             // This matches the message registerStyle throws today.
             const sourceError = Validators.validateStyleEntry(styleEntry);
+
+            // Throw on a missing source
             if (sourceError) {
               throw new TypeError('[helper-font] registerStyle: styleEntry must have at least one source field');
             }
@@ -103,6 +112,8 @@ export default function (Lib, ERRORS) {
 
           // Handle a flat entry as a single style: validate it has a source
           const sourceError = Validators.validateStyleEntry(entry);
+
+          // Throw on a missing source
           if (sourceError) {
             throw new TypeError('[helper-font] registerStyle: styleEntry must have at least one source field');
           }
@@ -230,6 +241,7 @@ export default function (Lib, ERRORS) {
       // leading/trailing/double spaces, are rejected.
       const parts = weight.split(' ');
 
+      // Require one weight or the two endpoints of a range
       if (parts.length < 1 || parts.length > 2) {
         return ERRORS.INVALID_WEIGHT;
       }
@@ -241,8 +253,10 @@ export default function (Lib, ERRORS) {
       const keywordPattern = /^(?:normal|bold|lighter|bolder)$/;
       const integerPattern = /^(?:1000|[1-9][0-9]{0,2})$/;
 
+      // Check each part
       for (let i = 0; i < parts.length; i++) {
 
+        // Reject an empty or unknown part
         if (Lib.Utils.isEmptyString(parts[i]) || (!keywordPattern.test(parts[i]) && !integerPattern.test(parts[i]))) {
           return ERRORS.INVALID_WEIGHT;
         }
@@ -335,6 +349,7 @@ export default function (Lib, ERRORS) {
 
   };
 
+  // Return the validators
   return Validators;
 
 };
