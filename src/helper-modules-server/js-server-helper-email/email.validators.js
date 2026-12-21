@@ -29,6 +29,7 @@ export default function loader (Lib, errors) {
 
 function Validators (Lib, errors) { // eslint-disable-line no-unused-vars
 
+  // Return the validation methods bound to the shared utilities.
   return {
 
     /********************************************************************
@@ -46,6 +47,7 @@ function Validators (Lib, errors) { // eslint-disable-line no-unused-vars
 
       // DEFAULT_MESSAGE_TYPE must be 'transactional' or 'promotional' if set
       if (!Lib.Utils.isNullOrUndefined(config.DEFAULT_MESSAGE_TYPE)) {
+        // Reject an explicit default that has no supported header policy.
         if (config.DEFAULT_MESSAGE_TYPE !== 'transactional' && config.DEFAULT_MESSAGE_TYPE !== 'promotional') {
           throw new TypeError('[helper-email] DEFAULT_MESSAGE_TYPE must be "transactional" or "promotional"');
         }

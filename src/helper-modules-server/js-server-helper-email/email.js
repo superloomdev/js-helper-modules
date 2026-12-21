@@ -101,6 +101,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, adapter) {
       // Validate message - programmer error throws TypeError
       _Email.validateMessage(message);
 
+      // Start timing message preparation and delivery.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
       // Normalize recipients to arrays
@@ -112,6 +113,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, adapter) {
       // Delegate to the transport adapter for delivery
       let result;
 
+      // Send through the configured transport and translate thrown failures.
       try {
         result = await adapter.send(instance, normalized_message);
       } catch (adapter_error) {
@@ -121,8 +123,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, adapter) {
           message: adapter_error && adapter_error.message
         });
 
+        // Record the elapsed time even when the transport throws.
         Lib.Debug.performanceAuditLog('End', 'Email sendEmail', start_ms);
 
+        // Report the failed delivery without a message ID.
         return {
           success: false,
           message_id: null,
@@ -133,6 +137,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, adapter) {
 
       }
 
+      // Record delivery time before forwarding the adapter result.
       Lib.Debug.performanceAuditLog('End', 'Email sendEmail', start_ms);
 
       // Return adapter result envelope
@@ -182,6 +187,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, adapter) {
         throw new TypeError('[helper-email] buildPromotionalHeaders requires a non-empty string unsubscribe_url');
       }
 
+      // Require the email-based unsubscribe destination as well.
       if (!Lib.Utils.isString(unsubscribe_email) || Lib.Utils.isEmptyString(unsubscribe_email)) {
         throw new TypeError('[helper-email] buildPromotionalHeaders requires a non-empty string unsubscribe_email');
       }
@@ -279,9 +285,11 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, adapter) {
       // Decode the email from URL-safe base64
       let decoded_email;
 
+      // Decode the address before validating the token.
       try {
         decoded_email = Lib.Crypto.base64ToString(Lib.Crypto.urlDecodeBase64(parts[0]));
       } catch {
+        // Reject malformed token data without returning an address.
         return {
           success: false,
           email: null,
@@ -349,6 +357,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, adapter) {
       const has_cc = Lib.Utils.isString(message.cc) && !Lib.Utils.isEmptyString(message.cc);
       const has_bcc = Lib.Utils.isString(message.bcc) && !Lib.Utils.isEmptyString(message.bcc);
       const has_array_recipients = Array.isArray(message.to) || Array.isArray(message.cc) || Array.isArray(message.bcc);
+
+      // Reject a message without any recipient input.
       if (!has_to && !has_cc && !has_bcc && !has_array_recipients) {
         throw new TypeError('[helper-email] at least one recipient (to, cc, or bcc) is required');
       }
@@ -362,6 +372,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, adapter) {
       const has_text = Lib.Utils.isString(message.text) && !Lib.Utils.isEmptyString(message.text);
       const has_html = Lib.Utils.isString(message.html) && !Lib.Utils.isEmptyString(message.html);
       const has_attachments = Array.isArray(message.attachments) && !Lib.Utils.isEmptyArray(message.attachments);
+
+      // Require a body or an attachment so the message is not empty.
       if (!has_text && !has_html && !has_attachments) {
         throw new TypeError('[helper-email] at least one body (text or html) or attachments are required');
       }
@@ -384,6 +396,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, adapter) {
 
       // Apply default from address if not set
       if (Lib.Utils.isNullOrUndefined(normalized.from) || !Lib.Utils.isString(normalized.from) || Lib.Utils.isEmptyString(normalized.from)) {
+        // Use the configured sender only when it was supplied.
         if (!Lib.Utils.isNullOrUndefined(CONFIG.DEFAULT_FROM) && !Lib.Utils.isEmptyString(CONFIG.DEFAULT_FROM)) {
           normalized.from = CONFIG.DEFAULT_FROM;
         }
@@ -456,15 +469,19 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, adapter) {
       // Build deliverability headers based on message type
       let deliverability_headers;
 
+      // Require unsubscribe headers for promotional messages.
       if (message.message_type === 'promotional') {
 
         // Promotional messages require unsubscribe URL and email
         const has_unsub_url = Lib.Utils.isString(message.unsubscribe_url) && !Lib.Utils.isEmptyString(message.unsubscribe_url);
         const has_unsub_email = Lib.Utils.isString(message.unsubscribe_email) && !Lib.Utils.isEmptyString(message.unsubscribe_email);
+
+        // Reject a promotional message that omits either unsubscribe destination.
         if (!has_unsub_url || !has_unsub_email) {
           throw new TypeError('[helper-email] promotional messages require unsubscribe_url and unsubscribe_email');
         }
 
+        // Build the unsubscribe headers from the two verified destinations.
         deliverability_headers = Email.buildPromotionalHeaders(
           message.unsubscribe_url,
           message.unsubscribe_email
