@@ -225,7 +225,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
         }
 
         // Return null payload when queue is empty for this resource
-        if (!query_result.records || query_result.records.length === 0) {
+        if (!query_result.records || query_result.records.length === 0) { // eslint-disable-line superloom/utils-primitives -- the injected store supplies records without an array check here
           return {
             success: true,
             payload: null,
