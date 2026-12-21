@@ -57,6 +57,7 @@ const Validators = {
 
     // Check for unknown keys
     for (const key of Object.keys(config)) {
+      // Reject keys the loader does not recognize.
       if (!knownKeys.has(key)) {
         throw new TypeError('Unknown config key: ' + key + '. Known keys: ' + Array.from(knownKeys).join(', '));
       }
@@ -69,6 +70,7 @@ const Validators = {
 
     // PORT must be a Number in range 1-65535 if present
     if (config.PORT !== undefined) {
+      // Reject a port outside the allowed numeric range.
       if (!Lib.Utils.isNumber(config.PORT) || config.PORT < 1 || config.PORT > 65535) {
         throw new TypeError('PORT must be a Number between 1 and 65535');
       }
@@ -76,6 +78,7 @@ const Validators = {
 
     // DB must be a Number in range 0-15 if present
     if (config.DB !== undefined) {
+      // Reject a database selection outside the supported numeric range.
       if (!Lib.Utils.isNumber(config.DB) || config.DB < 0 || config.DB > 15) {
         throw new TypeError('DB must be a Number between 0 and 15');
       }
@@ -128,6 +131,7 @@ const Validators = {
 
     // TOKEN_REFRESH_MARGIN_SECONDS must be a positive Number if present
     if (config.TOKEN_REFRESH_MARGIN_SECONDS !== undefined) {
+      // Require a positive lead time for refreshing the credential.
       if (!Lib.Utils.isNumber(config.TOKEN_REFRESH_MARGIN_SECONDS) || config.TOKEN_REFRESH_MARGIN_SECONDS <= 0) {
         throw new TypeError('TOKEN_REFRESH_MARGIN_SECONDS must be a positive Number');
       }
@@ -145,6 +149,7 @@ const Validators = {
 
     // CONNECT_TIMEOUT_MS must be a positive Number if present
     if (config.CONNECT_TIMEOUT_MS !== undefined) {
+      // Require a positive duration for opening a connection.
       if (!Lib.Utils.isNumber(config.CONNECT_TIMEOUT_MS) || config.CONNECT_TIMEOUT_MS <= 0) {
         throw new TypeError('CONNECT_TIMEOUT_MS must be a positive Number');
       }
@@ -152,6 +157,7 @@ const Validators = {
 
     // COMMAND_TIMEOUT_MS must be a positive Number if present
     if (config.COMMAND_TIMEOUT_MS !== undefined) {
+      // Require a positive time limit for an individual command.
       if (!Lib.Utils.isNumber(config.COMMAND_TIMEOUT_MS) || config.COMMAND_TIMEOUT_MS <= 0) {
         throw new TypeError('COMMAND_TIMEOUT_MS must be a positive Number');
       }
@@ -159,6 +165,7 @@ const Validators = {
 
     // SCAN_PAGE_SIZE must be a positive Number if present
     if (config.SCAN_PAGE_SIZE !== undefined) {
+      // Require a positive size for the scan page hint.
       if (!Lib.Utils.isNumber(config.SCAN_PAGE_SIZE) || config.SCAN_PAGE_SIZE <= 0) {
         throw new TypeError('SCAN_PAGE_SIZE must be a positive Number');
       }
@@ -166,9 +173,11 @@ const Validators = {
 
     // If IAM_USER_ID is set, CACHE_NAME and KEY and SECRET must also be set
     if (config.IAM_USER_ID) {
+      // Require the cache name when connecting with IAM.
       if (!config.CACHE_NAME) {
         throw new TypeError('CACHE_NAME is required when IAM_USER_ID is set (used in SigV4 token signing)');
       }
+      // Require both credentials used to sign the connection request.
       if (!config.KEY || !config.SECRET) {
         throw new TypeError('KEY and SECRET are required when IAM_USER_ID is set');
       }

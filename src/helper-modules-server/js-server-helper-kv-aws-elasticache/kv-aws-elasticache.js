@@ -97,6 +97,7 @@ export default function loader (shared_libs, config) {
     iamTokenExpiresAt: 0
   };
 
+  // Return a key-value interface with its own lazy connection state.
   return createInterface(Lib, CONFIG, ERRORS, Validators, state);
 
 };///////////////////////////// Module-Loader END ///////////////////////////////
@@ -135,8 +136,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     close: async function (instance) { // eslint-disable-line no-unused-vars
 
+      // Start timing the connection shutdown.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Close any live connection and translate shutdown errors.
       try {
 
         // Close ioredis client if it exists
@@ -145,6 +148,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           state.client = null;
         }
 
+        // Record the elapsed time for shutdown.
         Lib.Debug.performanceAuditLog('End', 'KV close', start_ms);
 
         // Return successful response
@@ -155,6 +159,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the shutdown failure and fall back to a connection error.
         Lib.Debug.debug('KV close failed', {
           type: ERRORS.KV_CONNECTION_FAILED.type,
           message: error.message,
@@ -184,13 +189,16 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure ioredis client is initialized
       await _KV.initIfNot(instance);
 
+      // Start timing the reachability check.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Check whether the server responds and translate connection errors.
       try {
 
         // Execute PING command
         await state.client.ping();
 
+        // Record the round-trip time for the reachability check.
         Lib.Debug.performanceAuditLog('End', 'KV ping', start_ms);
 
         // Return successful response
@@ -201,6 +209,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the failed reachability check and return a connection error.
         Lib.Debug.debug('KV ping failed', {
           type: ERRORS.KV_CONNECTION_FAILED.type,
           message: error.message,
@@ -235,20 +244,27 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure ioredis client is initialized
       await _KV.initIfNot(instance);
 
+      // Start timing the single-key write.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Prepare and write the value, translating any driver failure.
       try {
 
         // Serialize value if JSON mode is enabled
         let stored = value;
+
+        // Encode the value only when JSON storage is enabled.
         if (CONFIG.SERIALIZE_JSON) {
+          // Catch invalid JSON input before contacting the server.
           try {
             stored = JSON.stringify(value);
           } catch (serializeError) {
+            // Log the encoding failure and skip the write.
             Lib.Debug.debug('KV set serialization failed', {
               type: ERRORS.KV_SERIALIZATION_FAILED.type,
               message: serializeError.message
             });
+            // Return the serialization error without storing a value.
             return {
               success: false,
               error: ERRORS.KV_SERIALIZATION_FAILED
@@ -266,6 +282,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           await state.client.set(prefixedKey, stored);
         }
 
+        // Record the time spent setting the key.
         Lib.Debug.performanceAuditLog('End', 'KV set', start_ms);
 
         // Return successful response
@@ -276,6 +293,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the driver failure and fall back to a command error.
         Lib.Debug.debug('KV set failed', {
           type: ERRORS.KV_COMMAND_FAILED.type,
           message: error.message,
@@ -317,20 +335,27 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure ioredis client is initialized
       await _KV.initIfNot(instance);
 
+      // Start timing the conditional write.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Attempt the write only if the key is absent.
       try {
 
         // Serialize value if JSON mode is enabled
         let stored = value;
+
+        // Prepare JSON for storage when that mode is enabled.
         if (CONFIG.SERIALIZE_JSON) {
+          // Catch serialization errors before attempting the conditional write.
           try {
             stored = JSON.stringify(value);
           } catch (serializeError) {
+            // Log the encoding failure and leave the key untouched.
             Lib.Debug.debug('KV setIfNotExists serialization failed', {
               type: ERRORS.KV_SERIALIZATION_FAILED.type,
               message: serializeError.message
             });
+            // Report a serialization error with no applied write.
             return {
               success: false,
               applied: false,
@@ -347,12 +372,15 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         // the write because the key already existed. null is a normal
         // outcome, not a thrown error.
         let reply;
+
+        // Include the expiry only when the caller supplied one.
         if (ttl_seconds !== undefined && ttl_seconds !== null) {
           reply = await state.client.set(prefixedKey, stored, 'EX', ttl_seconds, 'NX');
         } else {
           reply = await state.client.set(prefixedKey, stored, 'NX');
         }
 
+        // Record the elapsed time whether the write applied or not.
         Lib.Debug.performanceAuditLog('End', 'KV setIfNotExists', start_ms);
 
         // Return successful response - applied is true only when the key was set
@@ -364,6 +392,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the failed command and report no applied write.
         Lib.Debug.debug('KV setIfNotExists failed', {
           type: ERRORS.KV_COMMAND_FAILED.type,
           message: error.message,
@@ -395,8 +424,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure ioredis client is initialized
       await _KV.initIfNot(instance);
 
+      // Start timing the single-key read.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Fetch and decode the stored value, translating driver errors.
       try {
 
         // Build the prefixed key
@@ -405,6 +436,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         // Execute GET command
         const raw = await state.client.get(prefixedKey);
 
+        // Record the lookup time before interpreting the response.
         Lib.Debug.performanceAuditLog('End', 'KV get', start_ms);
 
         // Key absent - return null
@@ -418,14 +450,19 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
         // Deserialize value if JSON mode is enabled
         let value = raw;
+
+        // Decode the stored bytes only in JSON mode.
         if (CONFIG.SERIALIZE_JSON) {
+          // Catch malformed data separately from a failed read command.
           try {
             value = JSON.parse(raw);
           } catch (parseError) {
+            // Log the decode error and fall back to no value.
             Lib.Debug.debug('KV get deserialization failed', {
               type: ERRORS.KV_SERIALIZATION_FAILED.type,
               message: parseError.message
             });
+            // Return the serialization error without exposing invalid data.
             return {
               success: false,
               value: null,
@@ -443,6 +480,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the read failure and return a command error with no value.
         Lib.Debug.debug('KV get failed', {
           type: ERRORS.KV_COMMAND_FAILED.type,
           message: error.message,
@@ -474,8 +512,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure ioredis client is initialized
       await _KV.initIfNot(instance);
 
+      // Start timing the single-key removal.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Remove the namespaced key and translate driver failures.
       try {
 
         // Build the prefixed key
@@ -484,6 +524,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         // Execute DEL command
         const deleted_count = await state.client.del(prefixedKey);
 
+        // Record the time spent removing the key.
         Lib.Debug.performanceAuditLog('End', 'KV delete', start_ms);
 
         // Return successful response with count
@@ -495,6 +536,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the failed delete and report no reliable count.
         Lib.Debug.debug('KV delete failed', {
           type: ERRORS.KV_COMMAND_FAILED.type,
           message: error.message,
@@ -526,8 +568,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure ioredis client is initialized
       await _KV.initIfNot(instance);
 
+      // Start timing the existence check.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Check the namespaced key without fetching its value.
       try {
 
         // Build the prefixed key
@@ -536,6 +580,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         // Execute EXISTS command
         const count = await state.client.exists(prefixedKey);
 
+        // Record the time spent checking key existence.
         Lib.Debug.performanceAuditLog('End', 'KV getKeyExists', start_ms);
 
         // Return successful response with exists boolean
@@ -547,6 +592,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the failed check and return the command error.
         Lib.Debug.debug('KV getKeyExists failed', {
           type: ERRORS.KV_COMMAND_FAILED.type,
           message: error.message,
@@ -581,6 +627,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       // Empty input is a no-op success without contacting the engine
       const keys = Object.keys(entries || {});
+
+      // Skip the batch write and connection setup when there are no keys.
       if (Lib.Utils.isEmptyArray(keys)) {
         return {
           success: true,
@@ -591,30 +639,41 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure ioredis client is initialized
       await _KV.initIfNot(instance);
 
+      // Start timing the batch write.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Prepare every value before submitting the batch.
       try {
 
         // Serialize all values first - if any fails, write nothing
         const pairs = [];
+
+        // Build alternating keys and values in the order the batch expects.
         for (let i = 0; i < keys.length; i++) {
+          // Read the entry for this key before any optional encoding.
           const key = keys[i];
           let stored = entries[key];
+
+          // Encode this entry only for JSON storage.
           if (CONFIG.SERIALIZE_JSON) {
+            // Catch an unencodable entry before any batch writes.
             try {
               stored = JSON.stringify(entries[key]);
             } catch (serializeError) {
+              // Identify the bad entry and fall back to rejecting the batch.
               Lib.Debug.debug('KV setMany serialization failed', {
                 type: ERRORS.KV_SERIALIZATION_FAILED.type,
                 message: serializeError.message,
                 key: key
               });
+              // Return the encoding error without writing any keys.
               return {
                 success: false,
                 error: ERRORS.KV_SERIALIZATION_FAILED
               };
             }
           }
+          // Append the namespaced key and prepared value to the batch.
           pairs.push(_KV.prefixKey(key), stored);
         }
 
@@ -622,14 +681,19 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         if (ttl_seconds !== undefined && ttl_seconds !== null) {
           // MSET does not support EX, so use pipeline of SET commands
           const pipeline = state.client.pipeline();
+
+          // Queue one write with the shared expiry for each pair.
           for (let i = 0; i < pairs.length; i += 2) {
             pipeline.set(pairs[i], pairs[i + 1], 'EX', ttl_seconds);
           }
+
+          // Submit the queued writes to the server.
           await pipeline.exec();
         } else {
           await state.client.mset.apply(state.client, pairs);
         }
 
+        // Record the elapsed time for the batch write.
         Lib.Debug.performanceAuditLog('End', 'KV setMany', start_ms);
 
         // Return successful response
@@ -640,6 +704,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the batch failure and fall back to a command error.
         Lib.Debug.debug('KV setMany failed', {
           type: ERRORS.KV_COMMAND_FAILED.type,
           message: error.message,
@@ -680,8 +745,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure ioredis client is initialized
       await _KV.initIfNot(instance);
 
+      // Start timing the multi-key read.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Fetch the requested values together and preserve their input order.
       try {
 
         // Build prefixed keys
@@ -690,24 +757,32 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         // Execute MGET command
         const rawValues = await state.client.mget.apply(state.client, prefixedKeys);
 
+        // Record the query time before decoding the values.
         Lib.Debug.performanceAuditLog('End', 'KV getMany', start_ms);
 
         // Deserialize values if JSON mode is enabled
         // If any one element fails to parse, the whole call fails
         const values = new Array(rawValues.length);
+
+        // Decode the result array only in JSON mode.
         if (CONFIG.SERIALIZE_JSON) {
+          // Fill one output slot for every requested key.
           for (let i = 0; i < rawValues.length; i++) {
+            // Preserve the missing-key marker instead of parsing it.
             if (rawValues[i] === null) {
               values[i] = null;
             } else {
+              // Parse the stored value or fail the batch on malformed data.
               try {
                 values[i] = JSON.parse(rawValues[i]);
               } catch (parseError) {
+                // Identify the unparseable slot without returning a partial list.
                 Lib.Debug.debug('KV getMany deserialization failed', {
                   type: ERRORS.KV_SERIALIZATION_FAILED.type,
                   message: parseError.message,
                   index: i
                 });
+                // Return the encoding error with no decoded values.
                 return {
                   success: false,
                   values: null,
@@ -717,6 +792,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
             }
           }
         } else {
+          // Copy the raw values when decoding is disabled.
           for (let i = 0; i < rawValues.length; i++) {
             values[i] = rawValues[i];
           }
@@ -731,6 +807,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the failed batch read and return no values.
         Lib.Debug.debug('KV getMany failed', {
           type: ERRORS.KV_COMMAND_FAILED.type,
           message: error.message,
@@ -771,8 +848,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure ioredis client is initialized
       await _KV.initIfNot(instance);
 
+      // Start timing the multi-key removal.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Remove the namespaced keys together and translate driver failures.
       try {
 
         // Build prefixed keys
@@ -781,6 +860,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         // Execute DEL command with all keys
         const deleted_count = await state.client.del.apply(state.client, prefixedKeys);
 
+        // Record the elapsed time for the bulk delete.
         Lib.Debug.performanceAuditLog('End', 'KV deleteMany', start_ms);
 
         // Return successful response with count
@@ -792,6 +872,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the failed batch delete and report no reliable count.
         Lib.Debug.debug('KV deleteMany failed', {
           type: ERRORS.KV_COMMAND_FAILED.type,
           message: error.message,
@@ -828,8 +909,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure ioredis client is initialized
       await _KV.initIfNot(instance);
 
+      // Start timing the full key scan.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Collect all matching keys or return a command error.
       try {
 
         // Build the prefixed pattern for matching
@@ -839,6 +922,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         const allKeys = [];
         let cursor = '0';
 
+        // Fetch pages until the server reports that the scan is complete.
         do {
 
           // Execute SCAN command with COUNT hint
@@ -854,6 +938,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
         } while (cursor !== '0');
 
+        // Record the combined duration of all scan pages.
         Lib.Debug.performanceAuditLog('End', 'KV scan', start_ms);
 
         // Strip prefix from every returned key
@@ -868,6 +953,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the failed scan and return no partial key list.
         Lib.Debug.debug('KV scan failed', {
           type: ERRORS.KV_COMMAND_FAILED.type,
           message: error.message,
@@ -903,20 +989,27 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure ioredis client is initialized
       await _KV.initIfNot(instance);
 
+      // Start timing the hash field write.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Prepare the field value and write it to the namespaced hash.
       try {
 
         // Serialize value if JSON mode is enabled
         let stored = value;
+
+        // Encode the field value only when JSON storage is enabled.
         if (CONFIG.SERIALIZE_JSON) {
+          // Catch encoding failures before changing the hash.
           try {
             stored = JSON.stringify(value);
           } catch (serializeError) {
+            // Log the encoding failure and leave the hash untouched.
             Lib.Debug.debug('KV setHashField serialization failed', {
               type: ERRORS.KV_SERIALIZATION_FAILED.type,
               message: serializeError.message
             });
+            // Return the serialization error without setting the field.
             return {
               success: false,
               error: ERRORS.KV_SERIALIZATION_FAILED
@@ -930,6 +1023,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         // Execute HSET command
         await state.client.hset(prefixedKey, field, stored);
 
+        // Record the duration of the field write.
         Lib.Debug.performanceAuditLog('End', 'KV setHashField', start_ms);
 
         // Return successful response
@@ -940,6 +1034,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the write failure and fall back to a command error.
         Lib.Debug.debug('KV setHashField failed', {
           type: ERRORS.KV_COMMAND_FAILED.type,
           message: error.message,
@@ -971,8 +1066,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure ioredis client is initialized
       await _KV.initIfNot(instance);
 
+      // Start timing the hash field lookup.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Fetch and decode just the requested field.
       try {
 
         // Build the prefixed key (field is never prefixed)
@@ -981,6 +1078,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         // Execute HGET command
         const raw = await state.client.hget(prefixedKey, field);
 
+        // Record the field lookup time before decoding its value.
         Lib.Debug.performanceAuditLog('End', 'KV getHashField', start_ms);
 
         // Key or field absent - return null
@@ -994,14 +1092,19 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
         // Deserialize value if JSON mode is enabled
         let value = raw;
+
+        // Decode the field only when JSON storage is enabled.
         if (CONFIG.SERIALIZE_JSON) {
+          // Catch a malformed field separately from a failed lookup.
           try {
             value = JSON.parse(raw);
           } catch (parseError) {
+            // Log the decode failure and fall back to no field value.
             Lib.Debug.debug('KV getHashField deserialization failed', {
               type: ERRORS.KV_SERIALIZATION_FAILED.type,
               message: parseError.message
             });
+            // Return the serialization error rather than the malformed value.
             return {
               success: false,
               value: null,
@@ -1019,6 +1122,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the failed field lookup and return a command error.
         Lib.Debug.debug('KV getHashField failed', {
           type: ERRORS.KV_COMMAND_FAILED.type,
           message: error.message,
@@ -1051,8 +1155,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure ioredis client is initialized
       await _KV.initIfNot(instance);
 
+      // Start timing the full hash lookup.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Load every field from the namespaced hash.
       try {
 
         // Build the prefixed key
@@ -1061,6 +1167,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         // Execute HGETALL command
         const rawFields = await state.client.hgetall(prefixedKey);
 
+        // Record the lookup time before decoding any fields.
         Lib.Debug.performanceAuditLog('End', 'KV getHashFields', start_ms);
 
         // Key absent - return empty object
@@ -1075,18 +1182,26 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         // Deserialize field values if JSON mode is enabled
         // If any one field fails to parse, the whole call fails
         const fields = {};
+
+        // Decode field values only when the hash uses JSON storage.
         if (CONFIG.SERIALIZE_JSON) {
           const fieldNames = Object.keys(rawFields);
+
+          // Populate the output with each decoded field.
           for (let i = 0; i < fieldNames.length; i++) {
             const fieldName = fieldNames[i];
+
+            // Stop instead of returning a partial hash if decoding fails.
             try {
               fields[fieldName] = JSON.parse(rawFields[fieldName]);
             } catch (parseError) {
+              // Log which field could not be decoded and discard the partial hash.
               Lib.Debug.debug('KV getHashFields deserialization failed', {
                 type: ERRORS.KV_SERIALIZATION_FAILED.type,
                 message: parseError.message,
                 field: fieldName
               });
+              // Return the serialization error without any fields.
               return {
                 success: false,
                 fields: null,
@@ -1107,6 +1222,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the hash lookup failure and return no fields.
         Lib.Debug.debug('KV getHashFields failed', {
           type: ERRORS.KV_COMMAND_FAILED.type,
           message: error.message,
@@ -1140,8 +1256,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure ioredis client is initialized
       await _KV.initIfNot(instance);
 
+      // Start timing the field removal.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Remove just the named field from the hash.
       try {
 
         // Build the prefixed key (field is never prefixed)
@@ -1150,6 +1268,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         // Execute HDEL command
         const deleted_count = await state.client.hdel(prefixedKey, field);
 
+        // Record the duration of the field removal.
         Lib.Debug.performanceAuditLog('End', 'KV deleteHashField', start_ms);
 
         // Return successful response with count
@@ -1161,6 +1280,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the removal failure and return no reliable count.
         Lib.Debug.debug('KV deleteHashField failed', {
           type: ERRORS.KV_COMMAND_FAILED.type,
           message: error.message,
@@ -1196,8 +1316,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure ioredis client is initialized
       await _KV.initIfNot(instance);
 
+      // Start timing the expiry update.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Ask the server to apply the deadline to the namespaced key.
       try {
 
         // Build the prefixed key
@@ -1206,6 +1328,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         // Execute EXPIRE command (returns 1 if applied, 0 if key absent)
         const result = await state.client.expire(prefixedKey, ttl_seconds);
 
+        // Record the expiry command time before reporting its outcome.
         Lib.Debug.performanceAuditLog('End', 'KV setExpire', start_ms);
 
         // Return successful response with applied flag
@@ -1217,6 +1340,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the failed update and report that expiry was not applied.
         Lib.Debug.debug('KV setExpire failed', {
           type: ERRORS.KV_COMMAND_FAILED.type,
           message: error.message,
@@ -1250,8 +1374,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure ioredis client is initialized
       await _KV.initIfNot(instance);
 
+      // Start timing the remaining-lifetime lookup.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Read the key lifetime and normalize the server's response.
       try {
 
         // Build the prefixed key
@@ -1260,10 +1386,13 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         // Execute TTL command (returns seconds, -1 for no expiry, -2 for absent)
         const rawTtl = await state.client.ttl(prefixedKey);
 
+        // Record the time spent reading the remaining lifetime.
         Lib.Debug.performanceAuditLog('End', 'KV getTtl', start_ms);
 
         // Map engine sentinels to null - never return -1 or -2
         let ttl_seconds = rawTtl;
+
+        // Return no lifetime for either an absent key or a key with no expiry.
         if (rawTtl === -1 || rawTtl === -2) {
           ttl_seconds = null;
         }
@@ -1277,6 +1406,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the lookup failure and return no lifetime.
         Lib.Debug.debug('KV getTtl failed', {
           type: ERRORS.KV_COMMAND_FAILED.type,
           message: error.message,
@@ -1312,8 +1442,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure ioredis client is initialized
       await _KV.initIfNot(instance);
 
+      // Start timing the counter update.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Apply the requested increment in one server operation.
       try {
 
         // Build the prefixed key
@@ -1321,12 +1453,15 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
         // Execute INCR or INCRBY depending on the amount
         let value;
+
+        // Use the single-step command when the increment defaults to one.
         if (by === undefined || by === 1) {
           value = await state.client.incr(prefixedKey);
         } else {
           value = await state.client.incrby(prefixedKey, by);
         }
 
+        // Record the duration of the counter update.
         Lib.Debug.performanceAuditLog('End', 'KV increment', start_ms);
 
         // Return successful response with value
@@ -1338,6 +1473,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the command failure and return no counter value.
         Lib.Debug.debug('KV increment failed', {
           type: ERRORS.KV_COMMAND_FAILED.type,
           message: error.message,
@@ -1434,6 +1570,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         query.ResourceType = 'ServerlessCache';
       }
 
+      // Assemble the request to sign for the configured cache.
       const request = {
         method: 'GET',
         protocol: 'http:',
@@ -1456,6 +1593,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       const now = Date.now();
       const expiresAt = now + (tokenTtlSeconds - CONFIG.TOKEN_REFRESH_MARGIN_SECONDS) * 1000;
 
+      // Log the cache and refresh deadline without logging the token.
       Lib.Debug.info('KV ElastiCache IAM token generated', {
         cacheName: CONFIG.CACHE_NAME,
         userId: CONFIG.IAM_USER_ID,
@@ -1463,6 +1601,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         expiresAt: new Date(expiresAt).toISOString()
       });
 
+      // Return the new credential and the deadline for replacing it.
       return {
         token: token,
         expiresAt: expiresAt
@@ -1482,6 +1621,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       // Check if the cached token is still valid
       const now = Date.now();
+
+      // Reuse the cached token until it reaches the refresh deadline.
       if (state.iamToken && now < state.iamTokenExpiresAt) {
         return {
           token: state.iamToken,
@@ -1496,6 +1637,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       state.iamToken = result.token;
       state.iamTokenExpiresAt = result.expiresAt;
 
+      // Return the credential now stored in the cache.
       return result;
 
     },
@@ -1518,6 +1660,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Adapters must be loaded before client creation
       _KV.loadAdapter();
 
+      // Start timing the lazy connection setup.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
       // Build ioredis client options
@@ -1538,11 +1681,14 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // If IAM auth is configured, generate a token and use it as password
       if (CONFIG.IAM_USER_ID && !CONFIG.ENDPOINT) {
 
+        // Obtain a valid credential before opening the connection.
         const tokenResult = await _KV.getIamToken();
 
+        // Configure authentication for the requested cache user.
         options.password = tokenResult.token;
         options.username = CONFIG.IAM_USER_ID;
 
+        // Log the connection target without including the credential.
         Lib.Debug.info('KV ElastiCache initializing with IAM auth', {
           host: CONFIG.HOST,
           port: CONFIG.PORT,
@@ -1571,6 +1717,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // every request on a runtime that must not be left holding handles.
       Lib.Instance.addProcessCleanupRoutine(instance, KV.close);
 
+      // Record the setup time after the connection becomes ready.
       Lib.Debug.performanceAuditLog('End', 'KV Client', start_ms);
 
     },
@@ -1586,10 +1733,12 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     prefixKey: function (key) {
 
+      // Add the namespace only when one is configured.
       if (CONFIG.KEY_PREFIX) {
         return CONFIG.KEY_PREFIX + key;
       }
 
+      // Preserve the original key when there is no namespace.
       return key;
 
     },
@@ -1606,10 +1755,12 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     stripPrefix: function (prefixedKey) {
 
+      // Strip only this instance's namespace from a returned key.
       if (CONFIG.KEY_PREFIX && prefixedKey.startsWith(CONFIG.KEY_PREFIX)) {
         return prefixedKey.slice(CONFIG.KEY_PREFIX.length);
       }
 
+      // Preserve keys that do not carry this instance's prefix.
       return prefixedKey;
 
     }
