@@ -68,6 +68,7 @@ export default function loader (shared_libs, config) {
   // Expose generateUtilities from the utilities part
   Styler.generateUtilities = Parts.utilities.generateUtilities;
 
+  // Return the Styler interface
   return Styler;
 
 };/////////////////////////// Module-Loader END ////////////////////////////////
@@ -102,6 +103,7 @@ const Styler = { // Public derivation interface accessible by other modules
     // Run every swatch rule (ref or operation) against the resolved values
     const Color = {};
     Object.keys(swatches).forEach(function (token) {
+      // Resolve the token through its rule
       Color[token] = _Styler.applyColorRule(swatches[token], values);
     });
 
@@ -132,11 +134,15 @@ const Styler = { // Public derivation interface accessible by other modules
 
     // Build each named scale from its seed values per its declared type
     Object.keys(scales).forEach(function (scale_name) {
+      // Read the scale definition
       const scale = scales[scale_name];
       let built;
+
+      // Build the scale by its declared type
       if (scale.type === 'modular') {
         built = Parts.scale.modular(values[scale.base], values[scale.ratio], scale.steps);
       } else if (scale.type === 'linear') {
+        // Build a linear scale from the configured unit
         built = Parts.scale.linear(values[scale.unit], scale.steps);
       } else {
         throw _Styler.fail(ERRORS.SCALE_TYPE_UNKNOWN, '("' + scale.type + '")');
@@ -149,9 +155,11 @@ const Styler = { // Public derivation interface accessible by other modules
 
     // Copy scalar constants straight through (e.g. lineHeightRatio)
     (dimension_template.constants || []).forEach(function (key) {
+      // Copy the constant value through
       out[key] = values[key];
     });
 
+    // Return the derived dimension map
     return out;
 
   },
@@ -180,6 +188,7 @@ const Styler = { // Public derivation interface accessible by other modules
     const family = {};
     let previous = null;
     roles.forEach(function (role) {
+      // Resolve the role family with fallback
       const name = values[role + 'Family'];
       const resolved = !_Styler.isEmpty(name) ? name : (previous || 'System');
       family[role] = resolved;
@@ -193,6 +202,7 @@ const Styler = { // Public derivation interface accessible by other modules
     const semibold = provided.semibold || provided.medium || '600';
     const bold = provided.bold || provided.semibold || '700';
 
+    // Return the assembled font object
     return {
       family: family,
       weight: { regular: regular, medium: medium, semibold: semibold, bold: bold }
@@ -250,6 +260,7 @@ const Styler = { // Public derivation interface accessible by other modules
     // Emit a debug summary of the assembled theme
     _Styler.logAssembly(Color, Dimension);
 
+    // Return the assembled theme parts
     return { Color: Color, Dimension: Dimension, Font: Font };
 
   },
@@ -334,14 +345,18 @@ const _Styler = { // Private helpers accessible within this module only
 
     // Otherwise look up the named color operation in the colorOps part
     const operation = Parts.colorOps[rule.operation];
+
+    // Refuse an unknown operation name
     if (typeof operation !== 'function') {
       throw _Styler.fail(ERRORS.OPERATION_UNKNOWN, '("' + rule.operation + '")');
     }
 
     // Resolve each argument, then run the operation
     const args = (rule.args || []).map(function (arg) {
+      // Return the resolved argument value
       return _Styler.resolveColorArg(arg, values);
     });
+    // Return the operation result
     return operation.apply(null, args);
 
   },
@@ -379,6 +394,7 @@ const _Styler = { // Private helpers accessible within this module only
     // Append optional detail, then carry the stable code
     const error = new Error(detail ? err.message + ' ' + detail : err.message);
     error.code = err.code;
+    // Return the coded error
     return error;
 
   },

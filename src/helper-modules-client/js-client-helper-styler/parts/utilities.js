@@ -47,6 +47,7 @@ export default function loader (shared_libs, config, errors) {
   CONFIG = config;
   ERRORS = errors;
 
+  // Return the Utilities interface
   return Utilities;
 
 };/////////////////////////// Module-Loader END ////////////////////////////////
@@ -73,10 +74,12 @@ const Utilities = { // Utility-style generator accessible by the orchestrator
     const Dimension = theme.Dimension;
     const Font = theme.Font;
 
+    // Start the utility style map
     const styles = {};
 
     // Font sizes (+ derived line-height)
     Object.keys(Dimension.fontSize).forEach(function (size_step) {
+      // Write the size and line-height styles
       const size = Dimension.fontSize[size_step];
       styles['font_size_' + size_step] = {
         fontSize: size,
@@ -86,6 +89,8 @@ const Utilities = { // Utility-style generator accessible by the orchestrator
 
     // Font colors - one `font_<token>` per known text color present
     FONT_COLOR_TOKENS.forEach(function (token) {
+
+      // Write the color style when the token exists
       if (Color[token] !== undefined) {
         styles['font_' + token.toLowerCase()] = { color: Color[token] };
       }
@@ -93,6 +98,7 @@ const Utilities = { // Utility-style generator accessible by the orchestrator
 
     // Font weights (bound to the primary family)
     Object.keys(Font.weight).forEach(function (weight_name) {
+      // Write the weight style bound to the primary family
       styles['font_weight_' + weight_name] = {
         fontWeight: Font.weight[weight_name],
         fontFamily: Font.family.primary
@@ -106,6 +112,8 @@ const Utilities = { // Utility-style generator accessible by the orchestrator
 
     // Backgrounds - one `background_<token>` per known surface color present
     BACKGROUND_TOKENS.forEach(function (token) {
+
+      // Write the background style when the token exists
       if (Color[token] !== undefined) {
         styles['background_' + token.toLowerCase()] = { backgroundColor: Color[token] };
       }
@@ -118,18 +126,22 @@ const Utilities = { // Utility-style generator accessible by the orchestrator
 
     // Radii - one `br_<step>` per radius step
     Object.keys(Dimension.radius).forEach(function (radius_step) {
+      // Write the radius style for the step
       styles['br_' + radius_step] = { borderRadius: Dimension.radius[radius_step] };
     });
 
     // Spacing - one padding + margin utility per token per logical side
     Object.keys(Dimension.space).forEach(function (space_step) {
+      // Read the spacing value for the step
       const value = Dimension.space[space_step];
       SPACING_SIDES.forEach(function (side) {
+        // Write the padding and margin styles for the side
         styles['p_' + side + '_' + space_step] = _Utilities.paddingFor(side, value);
         styles['m_' + side + '_' + space_step] = _Utilities.marginFor(side, value);
       });
     });
 
+    // Return the generated utility map
     return styles;
 
   }

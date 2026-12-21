@@ -47,6 +47,7 @@ const ERRORS = {
 
 // Freeze each entry and the catalog so codes/messages cannot be mutated.
 Object.keys(ERRORS).forEach(function (key) {
+  // Freeze the entry
   Object.freeze(ERRORS[key]);
 });
 

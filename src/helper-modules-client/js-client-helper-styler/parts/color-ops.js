@@ -29,6 +29,7 @@ export default function loader (shared_libs, config, errors) {
   CONFIG = config;
   ERRORS = errors;
 
+  // Return the ColorOps interface
   return ColorOps;
 
 };/////////////////////////// Module-Loader END ////////////////////////////////
@@ -133,6 +134,7 @@ const ColorOps = { // Named color primitives accessible by the orchestrator
 
     // Weight the channels by human luminance sensitivity
     const channels = _ColorOps.parseHex(hex);
+    // Return the weighted luminance sum
     return 0.299 * channels.r + 0.587 * channels.g + 0.114 * channels.b;
 
   },
@@ -243,6 +245,7 @@ const _ColorOps = { // Hex parsing / serialization helpers, module-only
     // Expand 3-digit shorthand ('#abc' -> 'aabbcc')
     const full = raw.length === 3
       ? raw.split('').map(function (channel) {
+        // Return the channel digit doubled
         return channel + channel;
       }).join('')
       : raw;
@@ -268,6 +271,8 @@ const _ColorOps = { // Hex parsing / serialization helpers, module-only
 
     // Clamp and pad one channel to a 2-digit hex string
     const part = function (value) {
+
+      // Return the channel as a two-digit hex part
       return _ColorOps.clamp255(value).toString(16).padStart(2, '0');
     };
 

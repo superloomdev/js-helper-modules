@@ -29,6 +29,7 @@ export default function loader (shared_libs, config, errors) {
   CONFIG = config;
   ERRORS = errors;
 
+  // Return the Scale interface
   return Scale;
 
 };/////////////////////////// Module-Loader END ////////////////////////////////
@@ -54,9 +55,11 @@ const Scale = { // Named scale builders accessible by the orchestrator
     // Raise base by the ratio to each step's exponent, rounded to a whole number
     const out = {};
     Object.keys(steps).forEach(function (step_name) {
+      // Write the rounded step value
       out[step_name] = _Scale.round(base * Math.pow(ratio, steps[step_name]), 0);
     });
 
+    // Return the step value map
     return out;
 
   },
@@ -76,9 +79,11 @@ const Scale = { // Named scale builders accessible by the orchestrator
     // Multiply the unit by each step's multiplier
     const out = {};
     Object.keys(steps).forEach(function (step_name) {
+      // Write the multiplied step value
       out[step_name] = unit * steps[step_name];
     });
 
+    // Return the step value map
     return out;
 
   }
@@ -104,6 +109,7 @@ const _Scale = { // Numeric helpers, module-only
 
     // Scale up, round, then scale back down by the requested precision
     const factor = Math.pow(10, decimals || 0);
+    // Return the rescaled rounded value
     return Math.round(value * factor) / factor;
 
   }
