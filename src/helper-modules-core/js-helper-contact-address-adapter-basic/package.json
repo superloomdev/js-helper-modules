@@ -37,6 +37,6 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "generate": "node scripts/generate-postal-data.js",
-    "test": "node --test _test/test.js"
+    "test": "cd _test && npm test"
   }
 }
