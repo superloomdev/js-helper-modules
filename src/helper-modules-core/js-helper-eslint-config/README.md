@@ -38,8 +38,8 @@ A package that has no `Lib.Utils` silences the second rule file-level: `/* eslin
 
 Extended documentation lives alongside the source on GitHub:
 
-- [API reference](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-core/js-helper-eslint-config/docs/api.md) - every exported preset with its rule set and globals
-- [Configuration](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-core/js-helper-eslint-config/docs/configuration.md) - peer dependencies, consumer setup, preset assignment
+- [API reference](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-core/js-helper-eslint-config/docs/api.md) - every exported preset with its rule set and globals
+- [Configuration](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-core/js-helper-eslint-config/docs/configuration.md) - peer dependencies, consumer setup, preset assignment
 
 ## Adding to Your Project
 

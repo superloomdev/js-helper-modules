@@ -1,6 +1,6 @@
 # Configuration. `helper-eslint-config`
 
-Peer dependencies, consumer setup, and preset assignment. For the rule reference see [API Reference](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-core/js-helper-eslint-config/docs/api.md).
+Peer dependencies, consumer setup, and preset assignment. For the rule reference see [API Reference](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-core/js-helper-eslint-config/docs/api.md).
 
 This is a dev tooling package, not a runtime module. It has no loader pattern, no config keys, and no service dependency. The page exists for shape consistency with other Superloom modules.
 

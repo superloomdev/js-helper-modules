@@ -1,6 +1,6 @@
 # API Reference. `helper-eslint-config`
 
-Every exported preset with its rule set and globals. For dependency and setup notes see [Configuration](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-core/js-helper-eslint-config/docs/configuration.md).
+Every exported preset with its rule set and globals. For dependency and setup notes see [Configuration](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-core/js-helper-eslint-config/docs/configuration.md).
 
 ## On This Page
 
