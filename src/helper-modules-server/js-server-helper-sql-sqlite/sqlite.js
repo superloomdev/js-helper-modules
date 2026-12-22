@@ -135,7 +135,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       const rows = res.rows;
 
       // 0 rows -> result is null
-      if (rows.length === 0) {
+      if (Lib.Utils.isEmptyArray(rows)) {
         return {
           success: true,
           result: null,
@@ -275,7 +275,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       return {
         success: true,
-        value: keys.length > 0 ? result.row[keys[0]] : null,
+        value: !Lib.Utils.isEmptyArray(keys) ? result.row[keys[0]] : null,
         error: null
       };
 
@@ -324,7 +324,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // No-op on null/undefined or empty array
       if (
         Lib.Utils.isNullOrUndefined(sql) ||
-        (Array.isArray(sql) && sql.length === 0)
+        (Array.isArray(sql) && Lib.Utils.isEmptyArray(sql))
       ) {
         return {
           success: true,
@@ -642,7 +642,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       Lib.Instance.addProcessCleanupRoutine(instance, SQLite.close);
 
       // Apply PRAGMAs. WAL makes no sense for :memory: so skip there.
-      const is_memory = CONFIG.FILE === ':memory:' || CONFIG.FILE === '';
+      const is_memory = CONFIG.FILE === ':memory:' || CONFIG.FILE === ''; // eslint-disable-line superloom/utils-primitives -- The unchecked config can be a non-string.
       if (!is_memory && !options.readOnly && CONFIG.JOURNAL_MODE) {
         state.db.exec('PRAGMA journal_mode = ' + _SQLite.escapePragmaValue(CONFIG.JOURNAL_MODE));
       }
@@ -925,7 +925,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     translatePlaceholders: function (sql, params) {
 
       // Fast path: no params, nothing to translate
-      if (!params || params.length === 0) {
+      if (!params || params.length === 0) { // eslint-disable-line superloom/utils-primitives -- Unchecked params can be a string or another value with length.
         return { sql: sql, params: [] };
       }
 
@@ -1114,7 +1114,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     normalizeRows: function (rows) {
 
-      if (!Array.isArray(rows) || rows.length === 0) {
+      if (!Array.isArray(rows) || Lib.Utils.isEmptyArray(rows)) {
         return rows || [];
       }
 
@@ -1174,7 +1174,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
           if (shape.has_returning && !['SELECT', 'WITH', 'PRAGMA', 'EXPLAIN'].includes(shape.first_word)) {
             affected_rows = rows.length;
-            if (rows.length > 0 && Object.prototype.hasOwnProperty.call(rows[0], 'id')) {
+            if (!Lib.Utils.isEmptyArray(rows) && Object.prototype.hasOwnProperty.call(rows[0], 'id')) {
               insert_id = _SQLite.narrowInteger(rows[0].id);
             }
           }
@@ -1314,7 +1314,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
             const rows = _SQLite.normalizeRows(prepared.all(...bind));
             let insert_id = null;
             if (shape.has_returning && !['SELECT', 'WITH', 'PRAGMA', 'EXPLAIN'].includes(shape.first_word)) {
-              if (rows.length > 0 && Object.prototype.hasOwnProperty.call(rows[0], 'id')) {
+              if (!Lib.Utils.isEmptyArray(rows) && Object.prototype.hasOwnProperty.call(rows[0], 'id')) {
                 insert_id = _SQLite.narrowInteger(rows[0].id);
               }
             }
