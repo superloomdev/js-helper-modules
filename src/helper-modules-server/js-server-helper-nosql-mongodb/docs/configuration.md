@@ -154,7 +154,7 @@ The module ships two test tiers:
 cd _test && npm install && npm test
 ```
 
-`pretest` starts a MongoDB 7 container as a single-node replica set; `posttest` stops and removes the container and volume (the image is cached). No manual `docker compose up` is needed and starting it manually will conflict with `pretest`.
+`npm test` runs `scripts/docker-test.js`, which starts a MongoDB container as a single-node replica set on a free host port, runs the tests and stops the container. No manual `docker compose up` is needed.
 
 ### Integration (Real Cluster)
 

@@ -190,7 +190,7 @@ The module ships two test tiers:
 cd _test && npm install && npm test
 ```
 
-`pretest` starts the DynamoDB Local container on port `8000`; `posttest` stops and removes the container and volume (the image is cached). No manual `docker compose up` is needed and starting it manually will conflict with `pretest`.
+`npm test` runs `scripts/docker-test.js`, which starts the DynamoDB Local container on a free host port, runs the tests and stops the container. No manual `docker compose up` is needed.
 
 Full setup guide: [DynamoDB Local Setup](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-nosql-aws-dynamodb/_test/ops/00-local-testing/dynamodb-local-setup.md).
 

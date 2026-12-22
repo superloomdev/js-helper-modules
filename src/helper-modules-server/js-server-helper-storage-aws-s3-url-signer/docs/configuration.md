@@ -241,6 +241,6 @@ cd _test && npm install && npm test
 
 The integration tier connects to a real AWS S3 bucket using credentials from `__dev__/secrets/`. The credentials must have the IAM actions listed in [Credentials and IAM Permissions](#credentials-and-iam-permissions) on the test bucket ARN. It is opt-in because it costs money (request and storage pricing for any objects the test side-effects create) and writes real data.
 
-Full setup guide: [AWS S3 Integration Setup](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-storage-aws-s3-url-signer/_test/ops/01-integration-testing/aws-s3-integration-setup.md).
+Full setup guide: [AWS S3 Integration Setup](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-storage-aws-s3/_test/ops/01-integration-testing/aws-s3-integration-setup.md), in the companion `storage-aws-s3` module.
 
 For the framework-wide testing architecture see [Module Testing](https://github.com/superloomdev/superloom/blob/main/docs/testing/module-testing.md).
