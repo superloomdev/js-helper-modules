@@ -58,6 +58,7 @@ export default function loader (shared_libs, config) {
     client: null
   };
 
+  // Expose the admin operations for this client instance.
   return createInterface(Lib, CONFIG, ERRORS, Validators, state);
 
 };///////////////////////////// Module-Loader END ///////////////////////////////
@@ -110,13 +111,16 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure DynamoDB admin client is initialized
       await _DynamoDBAdmin.initIfNot(instance);
 
+      // Measure the table creation through its service response.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Create the requested table or translate a service failure.
       try {
 
         // Transform caller-friendly attribute definitions into AWS SDK format
         const attribute_definitions = options.attribute_definitions.map(function (a) {
 
+          // Return the service name and type for this attribute.
           return { AttributeName: a.name, AttributeType: a.type };
 
         });
@@ -124,6 +128,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         // Transform caller-friendly key schema into AWS SDK format
         const key_schema = options.key_schema.map(function (k) {
 
+          // Return the service name and role for this key.
           return { AttributeName: k.name, KeyType: k.type };
 
         });
@@ -141,10 +146,12 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
           service_params.GlobalSecondaryIndexes = options.global_secondary_indexes.map(function (gsi) {
 
+            // Return the definition of this secondary index.
             return {
               IndexName: gsi.name,
               KeySchema: gsi.key_schema.map(function (k) {
 
+                // Return the service name and role for this index key.
                 return { AttributeName: k.name, KeyType: k.type };
 
               }),
@@ -166,6 +173,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         const command = new DynamoDBCommands.CreateTableCommand(service_params);
         await state.client.send(command);
 
+        // Record the duration of the completed table creation.
         Lib.Debug.performanceAuditLog('End', 'DynamoDBAdmin createTable', start_ms);
 
         // Return successful response with created flag
@@ -180,6 +188,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         // DynamoDB returns ResourceInUseException when the table already exists
         if (error.name === 'ResourceInUseException') {
 
+          // Record the existing-table outcome as a completed request.
           Lib.Debug.performanceAuditLog('End', 'DynamoDBAdmin createTable', start_ms);
 
           // Table already exists - idempotent success without creating
@@ -191,6 +200,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
         }
 
+        // Log an unexpected create failure before returning a stable error.
         Lib.Debug.debug('DynamoDBAdmin createTable failed', {
           type: ERRORS.ADMIN_OPERATION_FAILED.type,
           table: options.table_name,
@@ -230,6 +240,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure DynamoDB admin client is initialized
       await _DynamoDBAdmin.initIfNot(instance);
 
+      // Measure the wait until the table becomes active.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
       // Determine timeout: explicit override or config default
@@ -238,6 +249,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Calculate deadline as a Unix timestamp for comparison
       const deadline = Math.floor(Date.now() / 1000) + timeout_seconds;
 
+      // Poll until the table becomes active or the deadline expires.
       try {
 
         // Poll DescribeTable until ACTIVE or timeout
@@ -250,6 +262,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           // Check if table has reached ACTIVE state
           const table_status = response.Table.TableStatus;
 
+          // Return when the table can accept requests.
           if (table_status === 'ACTIVE') {
 
             Lib.Debug.performanceAuditLog('End', 'DynamoDBAdmin waitForTableActive', start_ms);
@@ -266,6 +279,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           // Check if timeout has expired
           const now = Math.floor(Date.now() / 1000);
 
+          // Stop polling when the configured deadline expires.
           if (now >= deadline) {
 
             Lib.Debug.debug('DynamoDBAdmin waitForTableActive timeout', {
@@ -286,6 +300,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           // Sleep 2 seconds before next poll to avoid throttling
           await new Promise(function (resolve) {
 
+            // Delay the next status read without blocking the process.
             global.setTimeout(resolve, 2000);
 
           });
@@ -294,6 +309,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the polling failure before returning a stable error.
         Lib.Debug.debug('DynamoDBAdmin waitForTableActive failed', {
           type: ERRORS.ADMIN_OPERATION_FAILED.type,
           table: options.table_name,
@@ -335,8 +351,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure DynamoDB admin client is initialized
       await _DynamoDBAdmin.initIfNot(instance);
 
+      // Measure the TTL update through its service response.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Inspect existing TTL before enabling the requested attribute.
       try {
 
         // Check current TTL configuration before modifying
@@ -391,6 +409,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         });
         await state.client.send(update_command);
 
+        // Record the duration of the completed TTL update.
         Lib.Debug.performanceAuditLog('End', 'DynamoDBAdmin enableTtl', start_ms);
 
         // Return successful response with enabled flag
@@ -402,6 +421,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the TTL failure before returning a stable error.
         Lib.Debug.debug('DynamoDBAdmin enableTtl failed', {
           type: ERRORS.ADMIN_OPERATION_FAILED.type,
           table: options.table_name,
@@ -440,14 +460,17 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure DynamoDB admin client is initialized
       await _DynamoDBAdmin.initIfNot(instance);
 
+      // Measure table deletion through its service response.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Delete the table or handle a missing table.
       try {
 
         // Execute DeleteTable command
         const command = new DynamoDBCommands.DeleteTableCommand({ TableName: options.table_name });
         await state.client.send(command);
 
+        // Record the duration of the completed table deletion.
         Lib.Debug.performanceAuditLog('End', 'DynamoDBAdmin deleteTable', start_ms);
 
         // Return successful response with deleted flag
@@ -462,6 +485,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         // DynamoDB returns ResourceNotFoundException when the table does not exist
         if (error.name === 'ResourceNotFoundException') {
 
+          // Record the already-absent table as a completed request.
           Lib.Debug.performanceAuditLog('End', 'DynamoDBAdmin deleteTable', start_ms);
 
           // Table does not exist - idempotent success without deleting
@@ -473,6 +497,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
         }
 
+        // Log unexpected deletion failures before returning a stable error.
         Lib.Debug.debug('DynamoDBAdmin deleteTable failed', {
           type: ERRORS.ADMIN_OPERATION_FAILED.type,
           table: options.table_name,
@@ -511,8 +536,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure DynamoDB admin client is initialized
       await _DynamoDBAdmin.initIfNot(instance);
 
+      // Measure the table lookup through its service response.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Read and normalize the table details or report a failure.
       try {
 
         // Execute DescribeTable command
@@ -526,6 +553,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           status: table.TableStatus,
           key_schema: table.KeySchema.map(function (k) {
 
+            // Return this key's public name and role.
             return { name: k.AttributeName, type: k.KeyType };
 
           }),
@@ -534,6 +562,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           creation_date: table.CreationDateTime || null
         };
 
+        // Record the duration of the completed table lookup.
         Lib.Debug.performanceAuditLog('End', 'DynamoDBAdmin describeTable', start_ms);
 
         // Return successful response with normalized table description
@@ -545,6 +574,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the lookup failure before returning a stable error.
         Lib.Debug.debug('DynamoDBAdmin describeTable failed', {
           type: ERRORS.ADMIN_OPERATION_FAILED.type,
           table: options.table_name,
@@ -579,8 +609,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     ping: async function (instance) {
 
+      // Measure the complete connection health check.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Check service reachability or return a connection error.
       try {
 
         // Initialize inside try: a failed connection is an operational
@@ -591,6 +623,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         const command = new DynamoDBCommands.ListTablesCommand({ Limit: 1 });
         await state.client.send(command);
 
+        // Record the duration of the successful health check.
         Lib.Debug.performanceAuditLog('End', 'DynamoDBAdmin ping', start_ms);
 
         // Return successful response - connection alive, credentials valid
@@ -602,6 +635,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log failed health checks before returning a stable error.
         Lib.Debug.debug('DynamoDBAdmin ping failed', {
           type: ERRORS.ADMIN_CONNECTION_FAILED.type,
           message: error.message,
@@ -632,8 +666,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     close: async function (instance) { // eslint-disable-line no-unused-vars
 
+      // Measure the connection teardown.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Release an existing client or report a teardown error.
       try {
 
         // Destroy only if a client was ever created (idempotent on repeat calls)
@@ -646,6 +682,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
         }
 
+        // Record the duration of the completed teardown.
         Lib.Debug.performanceAuditLog('End', 'DynamoDBAdmin close', start_ms);
 
         // Return successful response
@@ -656,6 +693,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the teardown failure before returning a stable error.
         Lib.Debug.debug('DynamoDBAdmin close failed', {
           type: ERRORS.ADMIN_CONNECTION_FAILED.type,
           message: error.message,
@@ -690,7 +728,9 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     loadAdapter: function () {
 
       // DynamoDBClient class (shared across instances)
+      // Load the shared SDK command constructors only on first use.
       if (Lib.Utils.isNullOrUndefined(DynamoDBClient)) {
+        // Retain the SDK client and commands for later instances.
         const sdk = require('@aws-sdk/client-dynamodb');
         DynamoDBClient = sdk.DynamoDBClient;
         DynamoDBCommands = {
@@ -716,6 +756,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     initIfNot: async function (instance) {
 
       // Already built
+      // Reuse this instance's existing admin client.
       if (!Lib.Utils.isNullOrUndefined(state.client)) {
         return;
       }
@@ -723,6 +764,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Adapter must be loaded before client creation
       _DynamoDBAdmin.loadAdapter();
 
+      // Start measuring the admin client setup.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
       // Build client options with region
@@ -755,6 +797,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // every request on a runtime that must not be left holding handles.
       Lib.Instance.addProcessCleanupRoutine(instance, DynamoDBAdmin.close);
 
+      // Record the completed client setup and its connection settings.
       Lib.Debug.performanceAuditLog('End', 'DynamoDBAdmin Client', start_ms);
       Lib.Debug.info('DynamoDBAdmin Client Initialized', {
         region: CONFIG.AWS_REGION,
