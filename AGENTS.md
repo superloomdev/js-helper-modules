@@ -11,7 +11,7 @@ From a module's `_test/` directory:
 
 - `npm install && npm test` - clean install and test against the published artifact. The `test` script starts the memory guard, and the guard runs the script `test:raw`
 
-Start a test only from `_test/`. In 40 modules the `test` script of the module root starts `node --test` with no guard. It becomes `cd _test && npm test` when those modules are published again.
+Start a test from `_test/`. The `test` script of each module root is `cd _test && npm test`, so a test from the module root starts the same guarded run.
 
 Always delete `node_modules` and `package-lock.json` before testing. Packages are pinned at 1.0.0; npm keeps stale copies otherwise.
 
