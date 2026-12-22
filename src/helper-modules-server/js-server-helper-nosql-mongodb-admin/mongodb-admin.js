@@ -58,6 +58,7 @@ export default function loader (shared_libs, config) {
     db: null
   };
 
+  // Expose this instance's collection and index operations.
   return createInterface(Lib, CONFIG, ERRORS, Validators, state);
 
 };///////////////////////////// Module-Loader END ///////////////////////////////
@@ -106,13 +107,16 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure MongoDB admin client is initialized
       await _MongoDBAdmin.initIfNot(instance);
 
+      // Measure collection creation through its driver response.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Create the collection or handle an existing one.
       try {
 
         // Check if collection already exists
         const collections = await state.db.listCollections({ name: options.collection_name }).toArray();
 
+        // Report an existing collection as an idempotent success.
         if (!Lib.Utils.isEmptyArray(collections)) {
 
           Lib.Debug.performanceAuditLog('End', 'MongoDBAdmin createCollection', start_ms);
@@ -129,6 +133,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         // Execute createCollection command with optional collection options
         await state.db.createCollection(options.collection_name, options.collection_options || {});
 
+        // Record the duration of the completed collection creation.
         Lib.Debug.performanceAuditLog('End', 'MongoDBAdmin createCollection', start_ms);
 
         // Return successful response with created flag
@@ -140,6 +145,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log creation failures before returning a stable error.
         Lib.Debug.debug('MongoDBAdmin createCollection failed', {
           type: ERRORS.ADMIN_OPERATION_FAILED.type,
           collection: options.collection_name,
@@ -178,13 +184,16 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure MongoDB admin client is initialized
       await _MongoDBAdmin.initIfNot(instance);
 
+      // Measure collection deletion through its driver response.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Drop the collection or handle an absent one.
       try {
 
         // Check if collection exists before attempting to delete
         const collections = await state.db.listCollections({ name: options.collection_name }).toArray();
 
+        // Report an absent collection as an idempotent success.
         if (Lib.Utils.isEmptyArray(collections)) {
 
           Lib.Debug.performanceAuditLog('End', 'MongoDBAdmin deleteCollection', start_ms);
@@ -201,6 +210,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         // Execute dropCollection command via native driver
         await state.db.dropCollection(options.collection_name);
 
+        // Record the duration of the completed collection deletion.
         Lib.Debug.performanceAuditLog('End', 'MongoDBAdmin deleteCollection', start_ms);
 
         // Return successful response with dropped flag
@@ -212,6 +222,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log deletion failures before returning a stable error.
         Lib.Debug.debug('MongoDBAdmin deleteCollection failed', {
           type: ERRORS.ADMIN_OPERATION_FAILED.type,
           collection: options.collection_name,
@@ -256,8 +267,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure MongoDB admin client is initialized
       await _MongoDBAdmin.initIfNot(instance);
 
+      // Measure index creation across every requested index.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Create or verify the indexes, translating driver failures.
       try {
 
         // Track which index names were newly created vs already present
@@ -277,6 +290,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           // pairs joined by underscores, e.g. { email: 1 } -> 'email_1')
           const expected_name = index_options.name || Object.keys(keys).map(function (key) {
 
+            // Return this key's name and sort direction.
             return key + '_' + keys[key];
 
           }).join('_');
@@ -286,6 +300,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           const existing_indexes = await state.db.collection(options.collection_name).listIndexes().toArray();
           const already_exists = existing_indexes.some(function (idx) {
 
+            // Match an existing index by its expected name.
             return idx.name === expected_name;
 
           });
@@ -305,6 +320,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
         }
 
+        // Record the duration of the completed index batch.
         Lib.Debug.performanceAuditLog('End', 'MongoDBAdmin createIndexes', start_ms);
 
         // Return successful response with created and skipped index names
@@ -316,6 +332,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log index failures before returning a stable error.
         Lib.Debug.debug('MongoDBAdmin createIndexes failed', {
           type: ERRORS.ADMIN_OPERATION_FAILED.type,
           collection: options.collection_name,
@@ -358,8 +375,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure MongoDB admin client is initialized
       await _MongoDBAdmin.initIfNot(instance);
 
+      // Measure TTL index setup through its driver response.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Inspect existing indexes before making a change.
       try {
 
         // Bind the target collection once for all index operations below
@@ -376,14 +395,17 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         // Scan every index for a TTL marker (expireAfterSeconds)
         for (let i = 0; i < existing_indexes.length; i++) {
 
+          // Check this index for a TTL expiration setting.
           const idx = existing_indexes[i];
 
+          // Inspect only indexes that expire documents.
           if (idx.expireAfterSeconds !== undefined) {
 
             // Found an existing TTL index. Record the field it covers.
             const keys = Object.keys(idx.key);
             existing_ttl_field = keys[0];
 
+            // Report an existing TTL index on the requested field.
             if (keys[0] === options.field_name) {
 
               Lib.Debug.performanceAuditLog('End', 'MongoDBAdmin enableTtlIndex', start_ms);
@@ -433,6 +455,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           }
         );
 
+        // Record the duration of the completed TTL setup.
         Lib.Debug.performanceAuditLog('End', 'MongoDBAdmin enableTtlIndex', start_ms);
 
         // Return successful response with enabled flag
@@ -444,6 +467,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log TTL setup failures before returning a stable error.
         Lib.Debug.debug('MongoDBAdmin enableTtlIndex failed', {
           type: ERRORS.ADMIN_OPERATION_FAILED.type,
           collection: options.collection_name,
@@ -481,13 +505,16 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure MongoDB admin client is initialized
       await _MongoDBAdmin.initIfNot(instance);
 
+      // Measure the index lookup through its driver response.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // List the collection indexes or report a driver failure.
       try {
 
         // Execute listIndexes command and collect full index documents
         const indexes = await state.db.collection(options.collection_name).listIndexes().toArray();
 
+        // Record the duration of the completed index lookup.
         Lib.Debug.performanceAuditLog('End', 'MongoDBAdmin listIndexes', start_ms);
 
         // Return successful response with index documents
@@ -499,6 +526,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log index lookup failures before returning a stable error.
         Lib.Debug.debug('MongoDBAdmin listIndexes failed', {
           type: ERRORS.ADMIN_OPERATION_FAILED.type,
           collection: options.collection_name,
@@ -532,8 +560,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     ping: async function (instance) {
 
+      // Measure the complete connection health check.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Ping the service or return a connection error.
       try {
 
         // Initialize inside try: a failed connection is an operational
@@ -543,6 +573,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         // Execute ping command against the admin-bound database
         await state.db.command({ ping: 1 });
 
+        // Record the duration of the successful health check.
         Lib.Debug.performanceAuditLog('End', 'MongoDBAdmin ping', start_ms);
 
         // Return successful response - connection alive, credentials valid
@@ -554,6 +585,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log failed health checks before returning a stable error.
         Lib.Debug.debug('MongoDBAdmin ping failed', {
           type: ERRORS.ADMIN_CONNECTION_FAILED.type,
           message: error.message,
@@ -582,8 +614,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     close: async function (instance) { // eslint-disable-line no-unused-vars
 
+      // Measure the connection teardown.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Release an existing client or report a teardown failure.
       try {
 
         // Close only if a client was ever created (idempotent on repeat calls)
@@ -597,6 +631,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
         }
 
+        // Record the duration of the completed teardown.
         Lib.Debug.performanceAuditLog('End', 'MongoDBAdmin close', start_ms);
 
         // Return successful response
@@ -607,6 +642,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log teardown failures before returning a stable error.
         Lib.Debug.debug('MongoDBAdmin close failed', {
           type: ERRORS.ADMIN_CONNECTION_FAILED.type,
           message: error.message,
@@ -641,6 +677,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     loadAdapter: function () {
 
       // MongoClient class (shared across instances)
+      // Load the shared driver only on first use.
       if (Lib.Utils.isNullOrUndefined(MongoClient)) {
         MongoClient = require('mongodb').MongoClient;
       }
@@ -658,6 +695,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     initIfNot: async function (instance) {
 
       // Already built
+      // Reuse this instance's connected admin client.
       if (!Lib.Utils.isNullOrUndefined(state.client)) {
         return;
       }
@@ -665,6 +703,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Adapter must be loaded before client creation
       _MongoDBAdmin.loadAdapter();
 
+      // Start measuring the admin connection setup.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
       // Build MongoClient with admin connection options
@@ -684,6 +723,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // every request on a runtime that must not be left holding handles.
       Lib.Instance.addProcessCleanupRoutine(instance, MongoDBAdmin.close);
 
+      // Record the completed connection and selected database.
       Lib.Debug.performanceAuditLog('End', 'MongoDBAdmin Client', start_ms);
       Lib.Debug.info('MongoDBAdmin Client Initialized', {
         database: CONFIG.DATABASE_NAME
