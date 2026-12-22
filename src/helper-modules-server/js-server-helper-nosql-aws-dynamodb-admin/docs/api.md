@@ -1,6 +1,6 @@
 # API Reference. `js-server-helper-nosql-aws-dynamodb-admin`
 
-Every exported function with its signature, parameters, return shape, semantics, and examples. For configuration keys and runtime patterns see [Configuration](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-nosql-aws-dynamodb-admin/docs/configuration.md).
+Every exported function with its signature, parameters, return shape, semantics, and examples. For configuration keys and runtime patterns see [Configuration](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-nosql-aws-dynamodb-admin/docs/configuration.md).
 
 ## On This Page
 

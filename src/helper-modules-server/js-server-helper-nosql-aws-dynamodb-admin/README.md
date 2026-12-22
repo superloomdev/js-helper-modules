@@ -45,8 +45,8 @@ If you are not yet using Superloom, the principles are documented at [superloom.
 
 Extended documentation lives alongside the source on GitHub:
 
-- [API reference](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-nosql-aws-dynamodb-admin/docs/api.md) - every exported function with its signature, parameters, return shape, and worked examples
-- [Configuration](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-nosql-aws-dynamodb-admin/docs/configuration.md) - all config keys, environment variables, credential separation, required IAM policies
+- [API reference](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-nosql-aws-dynamodb-admin/docs/api.md) - every exported function with its signature, parameters, return shape, and worked examples
+- [Configuration](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-nosql-aws-dynamodb-admin/docs/configuration.md) - all config keys, environment variables, credential separation, required IAM policies
 - [Superloom](https://superloom.dev) - the framework
 
 ## Adding to Your Project
@@ -61,7 +61,7 @@ This module bundles one runtime npm package:
 
 - **`@aws-sdk/client-dynamodb`** (AWS SDK v3). DynamoDB client for control-plane commands (CreateTable, DeleteTable, DescribeTable, UpdateTimeToLive, DescribeTimeToLive, ListTables). Used because the AWS SDK handles request signing, retry logic, and endpoint resolution that cannot be reimplemented in-house
 
-It expects three peer modules in the `Lib` container (Utils, Debug, Instance). For the full dependency breakdown, see [`docs/configuration.md`](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-nosql-aws-dynamodb-admin/docs/configuration.md).
+It expects three peer modules in the `Lib` container (Utils, Debug, Instance). For the full dependency breakdown, see [`docs/configuration.md`](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-nosql-aws-dynamodb-admin/docs/configuration.md).
 
 ## Testing Status
 
@@ -70,7 +70,7 @@ It expects three peer modules in the `Lib` container (Utils, Debug, Instance). F
 | Emulated | DynamoDB Local in Docker | [![Test](https://github.com/superloomdev/js-helper-modules/actions/workflows/ci-publish-helper-modules.yml/badge.svg?branch=main)](https://github.com/superloomdev/js-helper-modules/actions/workflows/ci-publish-helper-modules.yml) |
 | Integration | Real AWS DynamoDB | ![Integration Tests](https://img.shields.io/badge/Integration_Tests-not_yet_tested-lightgrey) |
 
-The emulated tier runs DynamoDB Local on a free host port, so parallel local runs never collide. Test runtime details live in [Configuration - Testing Tiers](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-nosql-aws-dynamodb-admin/docs/configuration.md#testing-tiers).
+The emulated tier runs DynamoDB Local on a free host port, so parallel local runs never collide. Test runtime details live in [Configuration - Testing Tiers](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-nosql-aws-dynamodb-admin/docs/configuration.md#testing-tiers).
 
 ## License
 

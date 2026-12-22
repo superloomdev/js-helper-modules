@@ -1,6 +1,6 @@
 # Configuration. `js-server-helper-sql-postgres`
 
-Every loader option, every environment variable, dependency expectations, and the runtime patterns that combine them. For the function reference see [API Reference](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-sql-postgres/docs/api.md).
+Every loader option, every environment variable, dependency expectations, and the runtime patterns that combine them. For the function reference see [API Reference](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-sql-postgres/docs/api.md).
 
 The page is split into two halves: a **reference** block (what you can set) at the top, and a **patterns** block (worked examples that combine those settings) at the bottom.
 
@@ -41,7 +41,7 @@ Lib.SqlDB = sqlPostgres(Lib, {
 Loader call semantics:
 
 - The first argument is the `Lib` container. The module reads `Lib.Utils` and `Lib.Debug` from it (see [Peer Dependencies](#peer-dependencies-injected)).
-- The second argument is the config override. Whatever you pass is merged on top of the module's defaults (see [postgres.config.js](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-sql-postgres/postgres.config.js)). Missing keys fall back to defaults.
+- The second argument is the config override. Whatever you pass is merged on top of the module's defaults (see [postgres.config.js](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-sql-postgres/postgres.config.js)). Missing keys fall back to defaults.
 - The pool is **not** created at loader time. It is created lazily on the first query. This keeps cold-start fast in serverless deployments.
 
 ---
@@ -204,7 +204,7 @@ cd _test && npm install && npm test
 
 `npm test` runs `scripts/docker-test.js`, which starts the Postgres container of `docker-compose.yml` on a free host port, runs the tests and stops the container. No manual `docker compose up` is needed.
 
-Full setup guide: [Postgres Local Setup](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-sql-postgres/_test/ops/00-local-testing/postgres-local-setup.md).
+Full setup guide: [Postgres Local Setup](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-sql-postgres/_test/ops/00-local-testing/postgres-local-setup.md).
 
 ### Integration (Real Database)
 
@@ -215,6 +215,6 @@ cd _test && npm install && npm test
 
 The integration tier connects to a real Postgres-compatible database (any managed PostgreSQL 15+ service or self-hosted instance) using credentials from `__dev__/secrets/`. It is opt-in because it costs money and writes real data.
 
-Full setup guide: [Postgres Integration Setup](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-sql-postgres/_test/ops/01-integration-testing/postgres-integration-setup.md).
+Full setup guide: [Postgres Integration Setup](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-sql-postgres/_test/ops/01-integration-testing/postgres-integration-setup.md).
 
 For the framework-wide testing architecture see [Module Testing](https://github.com/superloomdev/superloom/blob/main/docs/testing/module-testing.md).

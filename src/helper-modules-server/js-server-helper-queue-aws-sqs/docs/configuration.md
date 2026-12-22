@@ -1,6 +1,6 @@
 # Configuration. `js-server-helper-queue-aws-sqs`
 
-Every loader option, every environment variable, credentials and IAM expectations, and the runtime patterns that combine them. For the function reference see [API Reference](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-queue-aws-sqs/docs/api.md).
+Every loader option, every environment variable, credentials and IAM expectations, and the runtime patterns that combine them. For the function reference see [API Reference](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-queue-aws-sqs/docs/api.md).
 
 The page is split into two halves: a **reference** block (what you can set) at the top, and a **patterns** block (worked examples that combine those settings) at the bottom.
 
@@ -44,7 +44,7 @@ Lib.SQS = queueAwsSqs(Lib, {
 Loader call semantics:
 
 - The first argument is the `Lib` container. The module reads `Lib.Utils`, `Lib.Debug`, and `Lib.Instance` from it (see [Peer Dependencies](#peer-dependencies-injected)).
-- The second argument is the config override. Whatever you pass is merged on top of the module's defaults (see [sqs.config.js](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-queue-aws-sqs/sqs.config.js)).
+- The second argument is the config override. Whatever you pass is merged on top of the module's defaults (see [sqs.config.js](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-queue-aws-sqs/sqs.config.js)).
 - The SDK client is **not** created at loader time. It is created lazily on the first call. This keeps cold-start fast in serverless deployments where many invocations skip queue access entirely.
 
 ---
@@ -273,7 +273,7 @@ cd _test && npm install && npm test
 
 `npm test` runs `scripts/docker-test.js`, which starts an ElasticMQ container on a free host port, runs the tests and stops the container. No manual `docker compose up` is needed.
 
-Full setup guide: [ElasticMQ Local Setup](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-queue-aws-sqs/_test/ops/00-local-testing/elasticmq-local-setup.md).
+Full setup guide: [ElasticMQ Local Setup](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-queue-aws-sqs/_test/ops/00-local-testing/elasticmq-local-setup.md).
 
 ### Integration (Real AWS SQS)
 
@@ -284,6 +284,6 @@ cd _test && npm install && npm test
 
 The integration tier connects to a real AWS SQS queue using credentials from `__dev__/secrets/`. The credentials must have the IAM actions listed in [Credentials and IAM Permissions](#credentials-and-iam-permissions) on the test queue ARN. It is opt-in because it costs money (request pricing on the queue) and writes real messages.
 
-Full setup guide: [AWS SQS Integration Setup](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-queue-aws-sqs/_test/ops/01-integration-testing/aws-sqs-integration-setup.md).
+Full setup guide: [AWS SQS Integration Setup](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-queue-aws-sqs/_test/ops/01-integration-testing/aws-sqs-integration-setup.md).
 
 For the framework-wide testing architecture see [Module Testing](https://github.com/superloomdev/superloom/blob/main/docs/testing/module-testing.md).

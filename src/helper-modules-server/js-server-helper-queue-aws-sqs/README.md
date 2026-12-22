@@ -40,8 +40,8 @@ If you are not yet using Superloom, the principles are documented at [superloom.
 ## Extended Documentation
 Extended documentation lives alongside the source on GitHub:
 
-- [API reference](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-queue-aws-sqs/docs/api.md) - every exported function with its signature, parameters, return shape, and worked examples
-- [Configuration](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-queue-aws-sqs/docs/configuration.md) - all config keys, environment variables, IAM permissions, ElasticMQ emulator setup, FIFO queue notes, multi-region setup
+- [API reference](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-queue-aws-sqs/docs/api.md) - every exported function with its signature, parameters, return shape, and worked examples
+- [Configuration](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-queue-aws-sqs/docs/configuration.md) - all config keys, environment variables, IAM permissions, ElasticMQ emulator setup, FIFO queue notes, multi-region setup
 - [Superloom](https://superloom.dev) - the framework
 
 ## Adding to Your Project
@@ -65,7 +65,7 @@ It expects three peer modules in the `Lib` container (Utils, Debug, Instance). F
 | Emulated | ElasticMQ in Docker (SQS-compatible) | [![Test](https://github.com/superloomdev/js-helper-modules/actions/workflows/ci-publish-helper-modules.yml/badge.svg?branch=main)](https://github.com/superloomdev/js-helper-modules/actions/workflows/ci-publish-helper-modules.yml) |
 | Integration | Real AWS SQS (sandbox queue) | ![Integration Tests](https://img.shields.io/badge/Integration_Tests-not_yet_tested-lightgrey) |
 
-Test runtime details (Docker lifecycle, environment variables, integration setup) live in [Configuration → Testing Tiers](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-queue-aws-sqs/docs/configuration.md#testing-tiers).
+Test runtime details (Docker lifecycle, environment variables, integration setup) live in [Configuration → Testing Tiers](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-queue-aws-sqs/docs/configuration.md#testing-tiers).
 
 ## License
 

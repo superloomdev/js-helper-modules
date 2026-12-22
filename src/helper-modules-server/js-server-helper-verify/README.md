@@ -43,11 +43,11 @@ Five storage adapters are available, each a separate package. A project installs
 
 | Adapter | Backend |
 |---|---|
-| [`helper-verify-store-sqlite`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-verify-store-sqlite) | SQLite (embedded, in-process) |
-| [`helper-verify-store-postgres`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-verify-store-postgres) | PostgreSQL |
-| [`helper-verify-store-mysql`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-verify-store-mysql) | MySQL or MariaDB |
-| [`helper-verify-store-mongodb`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-verify-store-mongodb) | MongoDB |
-| [`helper-verify-store-dynamodb`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-verify-store-dynamodb) | AWS DynamoDB |
+| [`helper-verify-store-sqlite`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-verify-store-sqlite) | SQLite (embedded, in-process) |
+| [`helper-verify-store-postgres`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-verify-store-postgres) | PostgreSQL |
+| [`helper-verify-store-mysql`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-verify-store-mysql) | MySQL or MariaDB |
+| [`helper-verify-store-mongodb`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-verify-store-mongodb) | MongoDB |
+| [`helper-verify-store-dynamodb`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-verify-store-dynamodb) | AWS DynamoDB |
 
 **Each application selects the adapter that matches its own database.** A Postgres-backed app uses `verify-store-postgres`, a MongoDB app uses `verify-store-mongodb`, and so on. The verify module's calling shape is identical across all five backends, so the choice is operational, not application-code.
 

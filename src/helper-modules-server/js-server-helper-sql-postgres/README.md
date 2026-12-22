@@ -37,8 +37,8 @@ The pool is opened lazily on the first query and shared for the process lifetime
 
 This module is part of a family of database helpers that share the same calling shape. Switch by changing the loader line. The rest of your code keeps working.
 
-- [`@superloomdev/js-server-helper-sql-mysql`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-sql-mysql) - MySQL
-- [`@superloomdev/js-server-helper-sql-sqlite`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-sql-sqlite) - SQLite (offline / embedded)
+- [`@superloomdev/js-server-helper-sql-mysql`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-sql-mysql) - MySQL
+- [`@superloomdev/js-server-helper-sql-sqlite`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-sql-sqlite) - SQLite (offline / embedded)
 
 ## Aligned with Superloom Philosophy
 
@@ -49,8 +49,8 @@ If you are not yet using Superloom, the principles are documented at [superloom.
 ## Extended Documentation
 Extended documentation lives alongside the source on GitHub:
 
-- [API reference](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-sql-postgres/docs/api.md) - every exported function with its signature, parameters, return shape, and worked examples
-- [Configuration](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-sql-postgres/docs/configuration.md) - all config keys, environment variables, multi-database setup, SSL, connection-pool tuning
+- [API reference](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-sql-postgres/docs/api.md) - every exported function with its signature, parameters, return shape, and worked examples
+- [Configuration](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-sql-postgres/docs/configuration.md) - all config keys, environment variables, multi-database setup, SSL, connection-pool tuning
 - [Superloom](https://superloom.dev) - the framework
 
 ## Adding to Your Project
@@ -74,7 +74,7 @@ It expects three peer modules in the `Lib` container (Utils, Debug, Instance). F
 | Emulated | Postgres 17 in Docker | [![Test](https://github.com/superloomdev/js-helper-modules/actions/workflows/ci-publish-helper-modules.yml/badge.svg?branch=main)](https://github.com/superloomdev/js-helper-modules/actions/workflows/ci-publish-helper-modules.yml) |
 | Integration | Real PostgreSQL 15+ instance | ![Integration Tests](https://img.shields.io/badge/Integration_Tests-not_yet_tested-lightgrey) |
 
-Test runtime details (Docker lifecycle, environment variables, integration setup) live in [Configuration → Testing Tiers](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-sql-postgres/docs/configuration.md#testing-tiers).
+Test runtime details (Docker lifecycle, environment variables, integration setup) live in [Configuration → Testing Tiers](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-sql-postgres/docs/configuration.md#testing-tiers).
 
 ## License
 

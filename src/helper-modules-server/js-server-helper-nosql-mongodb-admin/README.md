@@ -45,8 +45,8 @@ If you are not yet using Superloom, the principles are documented at [superloom.
 
 Extended documentation lives alongside the source on GitHub:
 
-- [API reference](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-nosql-mongodb-admin/docs/api.md) - every exported function with its signature, parameters, return shape, and worked examples
-- [Configuration](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-nosql-mongodb-admin/docs/configuration.md) - all config keys, environment variables, credential separation, required MongoDB roles
+- [API reference](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-nosql-mongodb-admin/docs/api.md) - every exported function with its signature, parameters, return shape, and worked examples
+- [Configuration](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-nosql-mongodb-admin/docs/configuration.md) - all config keys, environment variables, credential separation, required MongoDB roles
 - [Superloom](https://superloom.dev) - the framework
 
 ## Adding to Your Project
@@ -61,7 +61,7 @@ This module bundles one runtime npm package:
 
 - **`mongodb`** (mongodb). MongoDB driver for admin commands (createCollection, createIndex, listIndexes, deleteCollection). Used because the MongoDB wire protocol is proprietary and undocumented; the driver encodes connection pooling and replica-set topology awareness that cannot be reimplemented in-house
 
-It expects three peer modules in the `Lib` container (Utils, Debug, Instance). For the full dependency breakdown, see [`docs/configuration.md`](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-nosql-mongodb-admin/docs/configuration.md).
+It expects three peer modules in the `Lib` container (Utils, Debug, Instance). For the full dependency breakdown, see [`docs/configuration.md`](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-nosql-mongodb-admin/docs/configuration.md).
 
 ## Testing Status
 
@@ -70,7 +70,7 @@ It expects three peer modules in the `Lib` container (Utils, Debug, Instance). F
 | Emulated | MongoDB 8 single-node replica set in Docker | [![Test](https://github.com/superloomdev/js-helper-modules/actions/workflows/ci-publish-helper-modules.yml/badge.svg?branch=main)](https://github.com/superloomdev/js-helper-modules/actions/workflows/ci-publish-helper-modules.yml) |
 | Integration | Real MongoDB cluster (Atlas or self-hosted) | ![Integration Tests](https://img.shields.io/badge/Integration_Tests-not_yet_tested-lightgrey) |
 
-The emulated tier runs as a single-node replica set on a free host port, so parallel local runs never collide. Test runtime details live in [Configuration - Testing Tiers](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-nosql-mongodb-admin/docs/configuration.md#testing-tiers).
+The emulated tier runs as a single-node replica set on a free host port, so parallel local runs never collide. Test runtime details live in [Configuration - Testing Tiers](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-nosql-mongodb-admin/docs/configuration.md#testing-tiers).
 
 ## License
 

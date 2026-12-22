@@ -1,6 +1,6 @@
 # API Reference. `js-server-helper-queue-aws-sqs`
 
-Every exported function on the public interface, with parameters, return shape, and worked examples. For configuration, environment variables, IAM permissions, and runtime patterns see [Configuration](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-queue-aws-sqs/docs/configuration.md).
+Every exported function on the public interface, with parameters, return shape, and worked examples. For configuration, environment variables, IAM permissions, and runtime patterns see [Configuration](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-queue-aws-sqs/docs/configuration.md).
 
 ## On This Page
 
@@ -29,7 +29,7 @@ Every function is async and resolves with an object. None of them throw on opera
 
 Branch on `result.success`. On failure, `result.error.type` is a stable string you can branch on; `result.error.message` is human-readable. The error catalog has three types: `QUEUE_SEND_FAILED`, `QUEUE_RECEIVE_FAILED`, `QUEUE_DELETE_FAILED`.
 
-The first argument to every function is **`instance`**, an object that carries request-level context (notably `instance.time_ms`, the start timestamp of the request). It is the value returned by `Lib.Instance.initialize()` from the [`@superloomdev/js-server-helper-instance`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-instance) module. The SQS module reads `instance.time_ms` once per call and routes it into the per-operation performance log line.
+The first argument to every function is **`instance`**, an object that carries request-level context (notably `instance.time_ms`, the start timestamp of the request). It is the value returned by `Lib.Instance.initialize()` from the [`@superloomdev/js-server-helper-instance`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-instance) module. The SQS module reads `instance.time_ms` once per call and routes it into the per-operation performance log line.
 
 Message bodies are **automatically JSON-stringified** on `send` and **automatically JSON-parsed** on `receive`. If the parse fails (the body is not JSON), the original string is returned. You almost never have to think about serialization.
 
@@ -268,4 +268,4 @@ The module is a factory. Each loader call returns an independent public interfac
 
 There is no `close()` function. The SQS client manages its own HTTP connection pool internally and does not need explicit teardown at process exit.
 
-For multi-region or multi-account use cases, load the module multiple times. See [Configuration → Multi-Region / Multi-Account Setup](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-queue-aws-sqs/docs/configuration.md#multi-region--multi-account-setup).
+For multi-region or multi-account use cases, load the module multiple times. See [Configuration → Multi-Region / Multi-Account Setup](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-queue-aws-sqs/docs/configuration.md#multi-region--multi-account-setup).
