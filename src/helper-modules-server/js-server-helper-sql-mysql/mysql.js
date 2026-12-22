@@ -126,7 +126,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       const rows = res.rows;
 
       // 0 rows -> result is null
-      if (rows.length === 0) {
+      if (Lib.Utils.isEmptyArray(rows)) {
         return {
           success: true,
           result: null,
@@ -272,7 +272,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       return {
         success: true,
-        value: keys.length > 0 ? result.row[keys[0]] : null,
+        value: !Lib.Utils.isEmptyArray(keys) ? result.row[keys[0]] : null,
         error: null
       };
 
@@ -318,7 +318,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // No-op on null/undefined or empty array
       if (
         Lib.Utils.isNullOrUndefined(sql) ||
-        (Array.isArray(sql) && sql.length === 0)
+        (Array.isArray(sql) && Lib.Utils.isEmptyArray(sql))
       ) {
         return {
           success: true,
