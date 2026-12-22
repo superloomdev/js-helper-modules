@@ -424,7 +424,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       }
 
       // Construct URL from prefix if configured
-      if (!Lib.Utils.isNullOrUndefined(CONFIG.QUEUE_URL_PREFIX) && CONFIG.QUEUE_URL_PREFIX !== '') {
+      if (!Lib.Utils.isNullOrUndefined(CONFIG.QUEUE_URL_PREFIX) && !Lib.Utils.isEmptyString(CONFIG.QUEUE_URL_PREFIX)) {
         const url = CONFIG.QUEUE_URL_PREFIX + queue_name;
         state.queue_urls[queue_name] = url;
         return url;
