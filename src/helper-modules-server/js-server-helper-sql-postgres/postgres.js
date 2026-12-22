@@ -127,7 +127,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       const rows = res.rows;
 
       // 0 rows -> result is null
-      if (rows.length === 0) {
+      if (Lib.Utils.isEmptyArray(rows)) {
         return {
           success: true,
           result: null,
@@ -267,7 +267,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       return {
         success: true,
-        value: keys.length > 0 ? result.row[keys[0]] : null,
+        value: !Lib.Utils.isEmptyArray(keys) ? result.row[keys[0]] : null,
         error: null
       };
 
@@ -318,7 +318,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // No-op on null/undefined or empty array
       if (
         Lib.Utils.isNullOrUndefined(sql) ||
-        (Array.isArray(sql) && sql.length === 0)
+        (Array.isArray(sql) && Lib.Utils.isEmptyArray(sql))
       ) {
         return {
           success: true,
@@ -958,7 +958,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     translatePlaceholders: function (sql, params) {
 
       // Fast path: no params, nothing to translate
-      if (!params || params.length === 0) {
+      if (!params || Lib.Utils.isEmptyArray(params)) {
         return { sql: sql, params: [] };
       }
 
@@ -1053,7 +1053,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     extractInsertId: function (result) {
 
-      if (!result || !Array.isArray(result.rows) || result.rows.length === 0) {
+      if (!result || !Array.isArray(result.rows) || Lib.Utils.isEmptyArray(result.rows)) {
         return null;
       }
 
