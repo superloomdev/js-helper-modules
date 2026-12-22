@@ -124,6 +124,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       const entity_idx = _Store.buildCreateEntityIndexSQL();
       const entity_result = await Lib.SQL.write(instance, entity_idx);
 
+      // Report a failed entity index before continuing setup.
       if (entity_result.success === false) {
         Lib.Debug.debug('Logger sqlite setupNewStore (entity index) failed', {
           type: ERRORS.SERVICE_UNAVAILABLE.type,
@@ -140,6 +141,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       const actor_idx = _Store.buildCreateActorIndexSQL();
       const actor_result = await Lib.SQL.write(instance, actor_idx);
 
+      // Report a failed actor index before continuing setup.
       if (actor_result.success === false) {
         Lib.Debug.debug('Logger sqlite setupNewStore (actor index) failed', {
           type: ERRORS.SERVICE_UNAVAILABLE.type,
@@ -156,6 +158,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       const ttl_idx = _Store.buildCreateTTLIndexSQL();
       const ttl_result = await Lib.SQL.write(instance, ttl_idx);
 
+      // Return a service error if the expiry index could not be created.
       if (ttl_result.success === false) {
         Lib.Debug.debug('Logger sqlite setupNewStore (ttl index) failed', {
           type: ERRORS.SERVICE_UNAVAILABLE.type,
@@ -190,6 +193,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     addLog: async function (instance, record) {
 
+      // Convert the log record to positional row values.
       const params = _Store.recordToRow(record);
       const result = await Lib.SQL.write(instance, insert_sql, params);
 
@@ -206,6 +210,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         };
       }
 
+
+      // Confirm the log record was written.
       return {
         success: true,
         error: null
@@ -228,6 +234,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     getLogsByEntity: async function (instance, query) {
 
+      // Build and run the tenant-scoped entity query.
       const { sql, params } = _Store.buildListSQL('entity', query);
       const result = await Lib.SQL.getRows(instance, sql, params);
 
@@ -253,9 +260,11 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       const page = has_more ? rows.slice(0, limit) : rows;
       const next_cursor = has_more ? page[page.length - 1].sort_key : null;
 
+      // Return the entity page and its continuation cursor.
       return {
         success: true,
         records: page.map(function (row) {
+          // Decode the selected entity row.
           return _Store.rowToRecord(row);
         }),
         next_cursor: next_cursor,
@@ -276,6 +285,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     getLogsByActor: async function (instance, query) {
 
+      // Build and run the tenant-scoped actor query.
       const { sql, params } = _Store.buildListSQL('actor', query);
       const result = await Lib.SQL.getRows(instance, sql, params);
 
@@ -301,9 +311,11 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       const page = has_more ? rows.slice(0, limit) : rows;
       const next_cursor = has_more ? page[page.length - 1].sort_key : null;
 
+      // Return the actor page and its continuation cursor.
       return {
         success: true,
         records: page.map(function (row) {
+          // Decode the selected actor row.
           return _Store.rowToRecord(row);
         }),
         next_cursor: next_cursor,
@@ -336,6 +348,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         '   AND ' + _Store.Q('expires_at') + ' <= ?'
       );
 
+      // Delete logs using the expiration cutoff.
       const result = await Lib.SQL.write(instance, sql, [now_sec]);
 
       // Return a service error if the delete failed
@@ -352,6 +365,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         };
       }
 
+      // Return the number of expired logs removed.
       return {
         success: true,
         deleted_count: result.affected_rows || 0,
@@ -418,9 +432,11 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     buildCreateTableSQL: function () {
 
+      // Quote the configured table name.
       const Q = _Store.Q;
       const t = Q(CONFIG.TABLE_NAME);
 
+      // Return the idempotent log table definition.
       return (
         'CREATE TABLE IF NOT EXISTS ' + t + ' (' +
           '  ' + Q('tenant_id')         + ' TEXT NOT NULL DEFAULT \'\',' +
@@ -451,10 +467,12 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     buildCreateEntityIndexSQL: function () {
 
+      // Derive the entity index name from the configured table.
       const Q = _Store.Q;
       const t = CONFIG.TABLE_NAME;
       const idx = Q('idx_' + t + '_entity');
 
+      // Return the index definition for entity lookups.
       return (
         'CREATE INDEX IF NOT EXISTS ' + idx +
         ' ON ' + Q(t) + ' (' +
@@ -476,10 +494,12 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     buildCreateActorIndexSQL: function () {
 
+      // Derive the actor index name from the configured table.
       const Q = _Store.Q;
       const t = CONFIG.TABLE_NAME;
       const idx = Q('idx_' + t + '_actor');
 
+      // Return the index definition for actor lookups.
       return (
         'CREATE INDEX IF NOT EXISTS ' + idx +
         ' ON ' + Q(t) + ' (' +
@@ -500,10 +520,12 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     buildCreateTTLIndexSQL: function () {
 
+      // Derive the expiry index name from the configured table.
       const Q = _Store.Q;
       const t = CONFIG.TABLE_NAME;
       const idx = Q('idx_' + t + '_expires_at');
 
+      // Return the index definition for expiration scans.
       return (
         'CREATE INDEX IF NOT EXISTS ' + idx +
         ' ON ' + Q(t) + ' (' + Q('expires_at') + ')'
@@ -519,13 +541,16 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     buildInsertSQL: function () {
 
+      // Build the quoted column list and positional placeholders.
       const Q = _Store.Q;
       const t = Q(CONFIG.TABLE_NAME);
       const cols = _Store.COLUMNS.map(Q).join(', ');
       const placeholders = _Store.COLUMNS.map(function () {
+        // Reserve one bind parameter for this column.
         return '?';
       }).join(', ');
 
+      // Return the insert template for the log row.
       return 'INSERT INTO ' + t + ' (' + cols + ') VALUES (' + placeholders + ')';
 
     },
@@ -543,6 +568,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     buildListSQL: function (mode, query) {
 
+      // Initialize the table name and query accumulators.
       const Q = _Store.Q;
       const t = Q(CONFIG.TABLE_NAME);
       const parts = [];
@@ -554,11 +580,13 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       // Key filter depends on mode
       if (mode === 'entity') {
+        // Bind the entity type and ID for this page.
         parts.push(Q('entity_type') + ' = ?');
         params.push(query.entity_type);
         parts.push(Q('entity_id') + ' = ?');
         params.push(query.entity_id);
       } else {
+        // Bind the actor type and ID for this page.
         parts.push(Q('actor_type') + ' = ?');
         params.push(query.actor_type);
         parts.push(Q('actor_id') + ' = ?');
@@ -567,10 +595,14 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       // Optional action filter (IN list)
       if (query.actions && query.actions.length > 0) { // eslint-disable-line superloom/utils-primitives -- The caller-provided actions filter has not been checked as an array.
+        // Reserve one bind parameter per requested action.
         const placeholders = query.actions.map(function () {
+          // Return the positional marker for this action.
           return '?';
         }).join(', ');
         parts.push(Q('action') + ' IN (' + placeholders + ')');
+
+        // Bind the action values in placeholder order.
         for (let i = 0; i < query.actions.length; i++) {
           params.push(query.actions[i]);
         }
@@ -581,6 +613,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         parts.push(Q('created_at_ms') + ' >= ?');
         params.push(query.start_time_ms);
       }
+
+      // Apply an upper time bound when the caller provides one.
       if (query.end_time_ms !== null && query.end_time_ms !== undefined) {
         parts.push(Q('created_at_ms') + ' <= ?');
         params.push(query.end_time_ms);
@@ -595,6 +629,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // Fetch one extra row to detect if there is a next page
       const limit = (query.limit || 50) + 1;
 
+      // Compose the filtered query in descending cursor order.
       const sql = (
         'SELECT * FROM ' + t +
         ' WHERE ' + parts.join(' AND ') +
@@ -602,6 +637,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         ' LIMIT ' + limit
       );
 
+      // Return the list query and its bind values.
       return {
         sql: sql,
         params: params
@@ -627,12 +663,14 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       // Serialize structured data as a JSON string
       if (col === 'data') {
+        // Preserve absent structured data as SQL null.
         if (value === null) {
           return null;
         }
         return JSON.stringify(value);
       }
 
+      // Pass through non-JSON columns without conversion.
       return value;
 
     },
@@ -655,16 +693,20 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       // Parse the JSON envelope back to a structured object
       if (col === 'data') {
+        // Decode structured data when stored as a string.
         if (typeof value === 'string') {
+          // Treat malformed stored JSON as absent data.
           try {
             return JSON.parse(value);
           } catch (err) { // eslint-disable-line no-unused-vars
+            // Return null if stored data is not valid JSON.
             return null;
           }
         }
         return value;
       }
 
+      // Pass through non-JSON columns as read.
       return value;
 
     },
@@ -681,6 +723,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       // Map each column name to its encoded DB value in declaration order
       return _Store.COLUMNS.map(function (col) {
+        // Convert the next record field to its SQL representation.
         return _Store.toColumnValue(col, record[col]);
       });
 
@@ -698,10 +741,14 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       // Decode each raw column value into its canonical type
       const record = {};
+
+      // Decode each column into the canonical log record.
       for (let i = 0; i < _Store.COLUMNS.length; i++) {
         const col = _Store.COLUMNS[i];
         record[col] = _Store.fromColumnValue(col, row[col]);
       }
+
+      // Return the reconstructed log record.
       return record;
 
     }
@@ -712,6 +759,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
   // Precompute the INSERT statement once per instance
   const insert_sql = _Store.buildInsertSQL();
 
+  // Expose the initialized logging store.
   return Store;
 
 };///////////////////////////// createInterface END /////////////////////////////

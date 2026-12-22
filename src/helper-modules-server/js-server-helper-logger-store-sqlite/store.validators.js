@@ -25,9 +25,11 @@ Validators object.
 *********************************************************************/
 export default function loader (shared_libs, errors) {
 
+  // Bind the shared dependencies for validation.
   Lib = shared_libs;
   ERRORS = errors;
 
+  // Return the configured logging validators.
   return Validators;
 
 };///////////////////////////// Module-Loader END ///////////////////////////////
