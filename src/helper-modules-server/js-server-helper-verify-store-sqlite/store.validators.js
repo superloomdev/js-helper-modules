@@ -26,6 +26,7 @@ export default function loader (shared_libs, errors) {
   Lib = shared_libs;
   ERRORS = errors;
 
+  // Return the validators bound to the shared dependencies.
   return Validators;
 
 };

@@ -418,6 +418,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       const t = Q(CONFIG.TABLE_NAME);
       const idx = Q(CONFIG.TABLE_NAME + '_expires_at_idx');
 
+      // Return the table and expiry-index definitions.
       return [
         'CREATE TABLE IF NOT EXISTS ' + t + ' (' +
         '  "namespace"      TEXT    NOT NULL,' +
@@ -447,6 +448,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       // Build the quoted table name then emit the full UPSERT template
       const t = _Store.Q(CONFIG.TABLE_NAME);
+
+      // Return the statement that inserts or replaces the record.
       return (
         'INSERT INTO ' + t +
         ' ("namespace", "id", "code", "fail_count", "created_at", "expires_at")' +
@@ -468,6 +471,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
   _Store.ddl = _Store.buildDDL();
   _Store.upsert_sql = _Store.buildUpsertSQL();
 
+  // Expose the initialized verification store.
   return Store;
 
 };///////////////////////////// createInterface END /////////////////////////////
