@@ -1,6 +1,7 @@
 # Note: README.md, ROBOTS.md, and docs/ are intentionally NOT excluded.
 # The npm registry renders README.md on the package page and README.md links
-# to docs/ and ROBOTS.md — excluding them would break those links for consumers.
+# to docs/ - excluding docs/ would break those links for consumers.
+# ROBOTS.md ships for AI agents. README.md does not link to it.
 
 # Engineering decision journal (internal contributor notes, not for package consumers)
 THOUGHTS.md
