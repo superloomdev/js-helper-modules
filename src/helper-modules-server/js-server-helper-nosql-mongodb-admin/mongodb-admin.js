@@ -113,7 +113,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         // Check if collection already exists
         const collections = await state.db.listCollections({ name: options.collection_name }).toArray();
 
-        if (collections.length > 0) {
+        if (!Lib.Utils.isEmptyArray(collections)) {
 
           Lib.Debug.performanceAuditLog('End', 'MongoDBAdmin createCollection', start_ms);
 
@@ -185,7 +185,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         // Check if collection exists before attempting to delete
         const collections = await state.db.listCollections({ name: options.collection_name }).toArray();
 
-        if (collections.length === 0) {
+        if (Lib.Utils.isEmptyArray(collections)) {
 
           Lib.Debug.performanceAuditLog('End', 'MongoDBAdmin deleteCollection', start_ms);
 

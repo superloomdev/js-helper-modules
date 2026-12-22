@@ -50,7 +50,7 @@ const Validators = {
   *********************************************************************/
   validateConfig: function (config) {
 
-    if (Lib.Utils.isNullOrUndefined(config.CONNECTION_STRING) || config.CONNECTION_STRING === '') {
+    if (Lib.Utils.isNullOrUndefined(config.CONNECTION_STRING) || Lib.Utils.isEmptyString(config.CONNECTION_STRING)) {
       throw new TypeError('mongodb-admin: CONNECTION_STRING is required');
     }
 
@@ -58,7 +58,7 @@ const Validators = {
       throw new TypeError('mongodb-admin: CONNECTION_STRING must be a string');
     }
 
-    if (Lib.Utils.isNullOrUndefined(config.DATABASE_NAME) || config.DATABASE_NAME === '') {
+    if (Lib.Utils.isNullOrUndefined(config.DATABASE_NAME) || Lib.Utils.isEmptyString(config.DATABASE_NAME)) {
       throw new TypeError('mongodb-admin: DATABASE_NAME is required');
     }
 
@@ -88,7 +88,7 @@ const Validators = {
       throw new TypeError('mongodb-admin: createCollection requires options');
     }
 
-    if (Lib.Utils.isNullOrUndefined(options.collection_name) || options.collection_name === '') {
+    if (Lib.Utils.isNullOrUndefined(options.collection_name) || Lib.Utils.isEmptyString(options.collection_name)) {
       throw new TypeError('mongodb-admin: createCollection requires options.collection_name');
     }
 
@@ -112,11 +112,11 @@ const Validators = {
       throw new TypeError('mongodb-admin: createIndexes requires options');
     }
 
-    if (Lib.Utils.isNullOrUndefined(options.collection_name) || options.collection_name === '') {
+    if (Lib.Utils.isNullOrUndefined(options.collection_name) || Lib.Utils.isEmptyString(options.collection_name)) {
       throw new TypeError('mongodb-admin: createIndexes requires options.collection_name');
     }
 
-    if (Lib.Utils.isNullOrUndefined(options.indexes) || !Array.isArray(options.indexes) || options.indexes.length === 0) {
+    if (Lib.Utils.isNullOrUndefined(options.indexes) || !Array.isArray(options.indexes) || Lib.Utils.isEmptyArray(options.indexes)) {
       throw new TypeError('mongodb-admin: createIndexes requires options.indexes as a non-empty array');
     }
 
@@ -136,11 +136,11 @@ const Validators = {
       throw new TypeError('mongodb-admin: enableTtlIndex requires options');
     }
 
-    if (Lib.Utils.isNullOrUndefined(options.collection_name) || options.collection_name === '') {
+    if (Lib.Utils.isNullOrUndefined(options.collection_name) || Lib.Utils.isEmptyString(options.collection_name)) {
       throw new TypeError('mongodb-admin: enableTtlIndex requires options.collection_name');
     }
 
-    if (Lib.Utils.isNullOrUndefined(options.field_name) || options.field_name === '') {
+    if (Lib.Utils.isNullOrUndefined(options.field_name) || Lib.Utils.isEmptyString(options.field_name)) {
       throw new TypeError('mongodb-admin: enableTtlIndex requires options.field_name');
     }
 
@@ -164,7 +164,7 @@ const Validators = {
       throw new TypeError('mongodb-admin: deleteCollection requires options');
     }
 
-    if (Lib.Utils.isNullOrUndefined(options.collection_name) || options.collection_name === '') {
+    if (Lib.Utils.isNullOrUndefined(options.collection_name) || Lib.Utils.isEmptyString(options.collection_name)) {
       throw new TypeError('mongodb-admin: deleteCollection requires options.collection_name');
     }
 
@@ -188,7 +188,7 @@ const Validators = {
       throw new TypeError('mongodb-admin: listIndexes requires options');
     }
 
-    if (Lib.Utils.isNullOrUndefined(options.collection_name) || options.collection_name === '') {
+    if (Lib.Utils.isNullOrUndefined(options.collection_name) || Lib.Utils.isEmptyString(options.collection_name)) {
       throw new TypeError('mongodb-admin: listIndexes requires options.collection_name');
     }
 
