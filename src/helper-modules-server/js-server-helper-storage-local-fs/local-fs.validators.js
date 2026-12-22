@@ -29,6 +29,7 @@ export default function loader (Lib, errors) {
 
 function Validators (Lib, errors) { // eslint-disable-line no-unused-vars
 
+  // Provide the config validation entry point to the loader.
   return {
 
     /********************************************************************

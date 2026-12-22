@@ -100,11 +100,13 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // Validate inputs - programmer error throws TypeError
       _LocalFs.validateFilePath(bucket, key);
 
+      // Start measuring the write before resolving its destination.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
       // Resolve the full file path with path safety
       const full_path = _LocalFs.resolvePath(bucket, key);
 
+      // Write the file or translate a filesystem failure.
       try {
 
         // Ensure parent directories exist
@@ -114,6 +116,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         // Write the file content
         await nodeFs.writeFile(full_path, body);
 
+        // Record the duration of the completed write.
         Lib.Debug.performanceAuditLog('End', 'LocalFs uploadFile', start_ms);
 
         // Return success envelope
@@ -125,12 +128,14 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       } catch (error) {
 
+        // Log the filesystem failure before returning a stable write error.
         Lib.Debug.debug('LocalFs uploadFile failed', {
           type: ERRORS.LOCAL_FS_WRITE_FAILED.type,
           message: error.message,
           stack: error.stack
         });
 
+        // Record the duration of the failed write.
         Lib.Debug.performanceAuditLog('End', 'LocalFs uploadFile', start_ms);
 
         // Return error envelope
@@ -161,10 +166,12 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         throw new TypeError('[helper-storage-local-fs] uploadFiles requires an array of file descriptors');
       }
 
+      // Start measuring the batch upload.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
       // Fire all uploads in parallel and collect per-file outcomes
       const results = await Promise.all(files.map(function (file) {
+        // Return this file's upload result for the aggregate response.
         return LocalFs.uploadFile(
           instance,
           file.bucket,
@@ -176,13 +183,16 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         );
       }));
 
+      // Record the duration of the completed batch upload.
       Lib.Debug.performanceAuditLog('End', 'LocalFs uploadFiles', start_ms);
 
       // Return aggregate result
       const all_success = results.every(function (r) {
+        // Count the batch as successful only when this upload succeeded.
         return r.success;
       });
 
+      // Return every upload outcome and the batch-level status.
       return {
         success: all_success,
         results: results,
@@ -213,16 +223,19 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         output_as_string = true;
       }
 
+      // Start measuring the read before resolving the requested path.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
       // Resolve the full file path with path safety
       const full_path = _LocalFs.resolvePath(bucket, key);
 
+      // Read the file or translate a filesystem failure.
       try {
 
         // Read the file content
         const content = await nodeFs.readFile(full_path, output_as_string ? 'utf8' : null);
 
+        // Record the duration of the completed read.
         Lib.Debug.performanceAuditLog('End', 'LocalFs getFile', start_ms);
 
         // Return success envelope with file content
@@ -234,12 +247,14 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       } catch (error) {
 
+        // Log the filesystem failure before returning a stable read error.
         Lib.Debug.debug('LocalFs getFile failed', {
           type: ERRORS.LOCAL_FS_READ_FAILED.type,
           message: error.message,
           stack: error.stack
         });
 
+        // Record the duration of the failed read.
         Lib.Debug.performanceAuditLog('End', 'LocalFs getFile', start_ms);
 
         // Return error envelope
@@ -268,16 +283,19 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // Validate inputs - programmer error throws TypeError
       _LocalFs.validateFilePath(bucket, key);
 
+      // Start measuring the delete before resolving the requested path.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
       // Resolve the full file path with path safety
       const full_path = _LocalFs.resolvePath(bucket, key);
 
+      // Remove the file or translate a filesystem failure.
       try {
 
         // Delete the file
         await nodeFs.unlink(full_path);
 
+        // Record the duration of the completed delete.
         Lib.Debug.performanceAuditLog('End', 'LocalFs deleteFile', start_ms);
 
         // Return success envelope
@@ -289,12 +307,14 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       } catch (error) {
 
+        // Log the filesystem failure before returning a stable delete error.
         Lib.Debug.debug('LocalFs deleteFile failed', {
           type: ERRORS.LOCAL_FS_DELETE_FAILED.type,
           message: error.message,
           stack: error.stack
         });
 
+        // Record the duration of the failed delete.
         Lib.Debug.performanceAuditLog('End', 'LocalFs deleteFile', start_ms);
 
         // Return error envelope
@@ -330,20 +350,25 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         throw new TypeError('[helper-storage-local-fs] deleteFiles requires an array of keys');
       }
 
+      // Start measuring the batch delete.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
       // Delete all files in parallel and collect outcomes
       const results = await Promise.all(keys.map(function (key) {
+        // Return this file's deletion result for the aggregate response.
         return LocalFs.deleteFile(instance, bucket, key);
       }));
 
+      // Record the duration of the completed batch delete.
       Lib.Debug.performanceAuditLog('End', 'LocalFs deleteFiles', start_ms);
 
       // Count successful deletions
       const deleted_count = results.filter(function (r) {
+        // Include only files that were removed.
         return r.success;
       }).length;
 
+      // Return the number removed and an error if any delete failed.
       return {
         success: deleted_count === keys.length,
         deleted_count: deleted_count,
@@ -371,12 +396,14 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       _LocalFs.validateFilePath(source_bucket, source_key);
       _LocalFs.validateFilePath(dest_bucket, dest_key);
 
+      // Start measuring the copy before resolving both paths.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
       // Resolve source and destination paths
       const source_path = _LocalFs.resolvePath(source_bucket, source_key);
       const dest_path = _LocalFs.resolvePath(dest_bucket, dest_key);
 
+      // Copy the file or translate a filesystem failure.
       try {
 
         // Ensure destination parent directories exist
@@ -386,6 +413,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         // Copy the file
         await nodeFs.copyFile(source_path, dest_path);
 
+        // Record the duration of the completed copy.
         Lib.Debug.performanceAuditLog('End', 'LocalFs copyFile', start_ms);
 
         // Return success envelope
@@ -397,12 +425,14 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       } catch (error) {
 
+        // Log the filesystem failure before returning a stable copy error.
         Lib.Debug.debug('LocalFs copyFile failed', {
           type: ERRORS.LOCAL_FS_COPY_FAILED.type,
           message: error.message,
           stack: error.stack
         });
 
+        // Record the duration of the failed copy.
         Lib.Debug.performanceAuditLog('End', 'LocalFs copyFile', start_ms);
 
         // Return error envelope
@@ -435,12 +465,14 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       _LocalFs.validateFilePath(source_bucket, source_key);
       _LocalFs.validateFilePath(dest_bucket, dest_key);
 
+      // Start measuring the move before resolving both paths.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
       // Resolve source and destination paths
       const source_path = _LocalFs.resolvePath(source_bucket, source_key);
       const dest_path = _LocalFs.resolvePath(dest_bucket, dest_key);
 
+      // Copy and remove the source or translate a filesystem failure.
       try {
 
         // Ensure destination parent directories exist
@@ -451,6 +483,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         await nodeFs.copyFile(source_path, dest_path);
         await nodeFs.unlink(source_path);
 
+        // Record the duration of the completed move.
         Lib.Debug.performanceAuditLog('End', 'LocalFs moveFile', start_ms);
 
         // Return success envelope
@@ -462,12 +495,14 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       } catch (error) {
 
+        // Log the filesystem failure before returning a stable move error.
         Lib.Debug.debug('LocalFs moveFile failed', {
           type: ERRORS.LOCAL_FS_MOVE_FAILED.type,
           message: error.message,
           stack: error.stack
         });
 
+        // Record the duration of the failed move.
         Lib.Debug.performanceAuditLog('End', 'LocalFs moveFile', start_ms);
 
         // Return error envelope
@@ -502,17 +537,20 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         throw new TypeError('[helper-storage-local-fs] listFiles requires a non-empty string bucket');
       }
 
+      // Start measuring the listing before resolving the bucket path.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
       // Resolve the bucket path with path safety
       const bucket_path = _LocalFs.resolvePath(bucket, '');
 
+      // List matching files or translate a filesystem failure.
       try {
 
         // Read the directory recursively
         const bucket_root = _LocalFs.resolvePath('', '');
         const keys = await _LocalFs.listDirectory(bucket_path, prefix || '', bucket_root);
 
+        // Record the duration of the completed listing.
         Lib.Debug.performanceAuditLog('End', 'LocalFs listFiles', start_ms);
 
         // Return success envelope with file keys
@@ -524,12 +562,14 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       } catch (error) {
 
+        // Log the filesystem failure before returning a stable listing error.
         Lib.Debug.debug('LocalFs listFiles failed', {
           type: ERRORS.LOCAL_FS_LIST_FAILED.type,
           message: error.message,
           stack: error.stack
         });
 
+        // Record the duration of the failed listing.
         Lib.Debug.performanceAuditLog('End', 'LocalFs listFiles', start_ms);
 
         // Return error envelope
@@ -611,13 +651,16 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     listDirectory: async function (dir_path, prefix, bucket_root) {
 
+      // Collect matching keys relative to the bucket root.
       const keys = [];
 
       // Read the directory entries
       const entries = await nodeFs.readdir(dir_path, { withFileTypes: true });
 
+      // Walk each entry to include files in nested directories.
       for (let i = 0; i < entries.length; i++) {
 
+        // Resolve this entry before checking its kind.
         const entry = entries[i];
         const entry_path = nodePath.join(dir_path, entry.name);
 
@@ -625,6 +668,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         if (entry.isDirectory()) {
 
           const sub_keys = await _LocalFs.listDirectory(entry_path, prefix, bucket_root);
+
+          // Include each matching key found below this directory.
           for (let j = 0; j < sub_keys.length; j++) {
             keys.push(sub_keys[j]);
           }
