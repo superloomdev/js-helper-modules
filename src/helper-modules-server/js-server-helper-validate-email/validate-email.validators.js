@@ -78,7 +78,7 @@ function Validators (Lib, errors) { // eslint-disable-line no-unused-vars
 
       // DNS_SERVERS must be null or an array of non-empty strings
       if (!Lib.Utils.isNullOrUndefined(config.DNS_SERVERS)) {
-        if (!Array.isArray(config.DNS_SERVERS) || config.DNS_SERVERS.length === 0) {
+        if (!Array.isArray(config.DNS_SERVERS) || Lib.Utils.isEmptyArray(config.DNS_SERVERS)) {
           throw new TypeError('[helper-validate-email] DNS_SERVERS must be null or a non-empty array');
         }
         for (let i = 0; i < config.DNS_SERVERS.length; i++) {

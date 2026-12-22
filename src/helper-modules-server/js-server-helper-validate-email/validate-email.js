@@ -102,7 +102,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // Return result envelope
       return {
         success: mx_result.success,
-        has_mx: mx_result.success && mx_result.mx_records.length > 0,
+        has_mx: mx_result.success && !Lib.Utils.isEmptyArray(mx_result.mx_records),
         mx_records: mx_result.success ? mx_result.mx_records : [],
         error: mx_result.error
       };
@@ -206,7 +206,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       }
 
       // Return not reachable if no MX records
-      if (mx_result.mx_records.length === 0) {
+      if (Lib.Utils.isEmptyArray(mx_result.mx_records)) {
 
         Lib.Debug.performanceAuditLog('End', 'ValidateEmail checkMailbox', start_ms);
 
@@ -353,7 +353,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       const mx_result = await _ValidateEmail.resolveMx(domain);
 
       // Return early if no MX records
-      if (!mx_result.success || mx_result.mx_records.length === 0) {
+      if (!mx_result.success || Lib.Utils.isEmptyArray(mx_result.mx_records)) {
 
         Lib.Debug.performanceAuditLog('End', 'ValidateEmail checkEmailDeliverability', start_ms);
 
