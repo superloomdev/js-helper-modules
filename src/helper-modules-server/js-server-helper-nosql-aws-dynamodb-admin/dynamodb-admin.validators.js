@@ -50,7 +50,7 @@ const Validators = {
   *********************************************************************/
   validateConfig: function (config) {
 
-    if (Lib.Utils.isNullOrUndefined(config.AWS_REGION) || config.AWS_REGION === '') {
+    if (Lib.Utils.isNullOrUndefined(config.AWS_REGION) || Lib.Utils.isEmptyString(config.AWS_REGION)) {
       throw new TypeError('dynamodb-admin: AWS_REGION is required');
     }
 
@@ -98,7 +98,7 @@ const Validators = {
       throw new TypeError('dynamodb-admin: createTable requires options');
     }
 
-    if (Lib.Utils.isNullOrUndefined(options.table_name) || options.table_name === '') {
+    if (Lib.Utils.isNullOrUndefined(options.table_name) || Lib.Utils.isEmptyString(options.table_name)) {
       throw new TypeError('dynamodb-admin: createTable requires options.table_name');
     }
 
@@ -106,11 +106,11 @@ const Validators = {
       throw new TypeError('dynamodb-admin: options.table_name must be a string');
     }
 
-    if (Lib.Utils.isNullOrUndefined(options.attribute_definitions) || !Array.isArray(options.attribute_definitions) || options.attribute_definitions.length === 0) {
+    if (Lib.Utils.isNullOrUndefined(options.attribute_definitions) || !Array.isArray(options.attribute_definitions) || Lib.Utils.isEmptyArray(options.attribute_definitions)) {
       throw new TypeError('dynamodb-admin: createTable requires options.attribute_definitions as a non-empty array');
     }
 
-    if (Lib.Utils.isNullOrUndefined(options.key_schema) || !Array.isArray(options.key_schema) || options.key_schema.length === 0) {
+    if (Lib.Utils.isNullOrUndefined(options.key_schema) || !Array.isArray(options.key_schema) || Lib.Utils.isEmptyArray(options.key_schema)) {
       throw new TypeError('dynamodb-admin: createTable requires options.key_schema as a non-empty array');
     }
 
@@ -130,7 +130,7 @@ const Validators = {
       throw new TypeError('dynamodb-admin: waitForTableActive requires options');
     }
 
-    if (Lib.Utils.isNullOrUndefined(options.table_name) || options.table_name === '') {
+    if (Lib.Utils.isNullOrUndefined(options.table_name) || Lib.Utils.isEmptyString(options.table_name)) {
       throw new TypeError('dynamodb-admin: waitForTableActive requires options.table_name');
     }
 
@@ -154,7 +154,7 @@ const Validators = {
       throw new TypeError('dynamodb-admin: enableTtl requires options');
     }
 
-    if (Lib.Utils.isNullOrUndefined(options.table_name) || options.table_name === '') {
+    if (Lib.Utils.isNullOrUndefined(options.table_name) || Lib.Utils.isEmptyString(options.table_name)) {
       throw new TypeError('dynamodb-admin: enableTtl requires options.table_name');
     }
 
@@ -162,7 +162,7 @@ const Validators = {
       throw new TypeError('dynamodb-admin: options.table_name must be a string');
     }
 
-    if (Lib.Utils.isNullOrUndefined(options.attribute_name) || options.attribute_name === '') {
+    if (Lib.Utils.isNullOrUndefined(options.attribute_name) || Lib.Utils.isEmptyString(options.attribute_name)) {
       throw new TypeError('dynamodb-admin: enableTtl requires options.attribute_name');
     }
 
@@ -186,7 +186,7 @@ const Validators = {
       throw new TypeError('dynamodb-admin: deleteTable requires options');
     }
 
-    if (Lib.Utils.isNullOrUndefined(options.table_name) || options.table_name === '') {
+    if (Lib.Utils.isNullOrUndefined(options.table_name) || Lib.Utils.isEmptyString(options.table_name)) {
       throw new TypeError('dynamodb-admin: deleteTable requires options.table_name');
     }
 
@@ -210,7 +210,7 @@ const Validators = {
       throw new TypeError('dynamodb-admin: describeTable requires options');
     }
 
-    if (Lib.Utils.isNullOrUndefined(options.table_name) || options.table_name === '') {
+    if (Lib.Utils.isNullOrUndefined(options.table_name) || Lib.Utils.isEmptyString(options.table_name)) {
       throw new TypeError('dynamodb-admin: describeTable requires options.table_name');
     }
 
