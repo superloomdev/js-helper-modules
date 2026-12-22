@@ -1,6 +1,6 @@
 # Configuration. `js-server-helper-nosql-aws-dynamodb`
 
-Every loader option, every environment variable, credentials and IAM expectations, and the runtime patterns that combine them. For the function reference see [API Reference](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-nosql-aws-dynamodb/docs/api.md).
+Every loader option, every environment variable, credentials and IAM expectations, and the runtime patterns that combine them. For the function reference see [API Reference](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-nosql-aws-dynamodb/docs/api.md).
 
 The page is split into two halves: a **reference** block (what you can set) at the top, and a **patterns** block (worked examples that combine those settings) at the bottom.
 
@@ -40,7 +40,7 @@ Lib.DynamoDB = nosqlAwsDynamodb(Lib, {
 Loader call semantics:
 
 - The first argument is the `Lib` container. The module reads `Lib.Utils`, `Lib.Debug`, and `Lib.Instance` from it (see [Peer Dependencies](#peer-dependencies-injected)).
-- The second argument is the config override. Whatever you pass is merged on top of the module's defaults (see [dynamodb.config.js](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-nosql-aws-dynamodb/dynamodb.config.js)).
+- The second argument is the config override. Whatever you pass is merged on top of the module's defaults (see [dynamodb.config.js](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-nosql-aws-dynamodb/dynamodb.config.js)).
 - The SDK client is **not** created at loader time. It is created lazily on the first call. This keeps cold-start fast in serverless deployments.
 
 ---
@@ -192,7 +192,7 @@ cd _test && npm install && npm test
 
 `npm test` runs `scripts/docker-test.js`, which starts the DynamoDB Local container on a free host port, runs the tests and stops the container. No manual `docker compose up` is needed.
 
-Full setup guide: [DynamoDB Local Setup](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-nosql-aws-dynamodb/_test/ops/00-local-testing/dynamodb-local-setup.md).
+Full setup guide: [DynamoDB Local Setup](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-nosql-aws-dynamodb/_test/ops/00-local-testing/dynamodb-local-setup.md).
 
 ### Integration (Real AWS)
 
@@ -203,7 +203,7 @@ cd _test && npm install && npm test
 
 The integration tier connects to real AWS DynamoDB using credentials from `__dev__/secrets/`. The credentials must have the IAM actions listed in [Credentials and IAM Permissions](#credentials-and-iam-permissions) on the test table ARN. It is opt-in because it costs money (per-request pricing) and writes real data.
 
-Full setup guide: [AWS DynamoDB Integration Setup](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-nosql-aws-dynamodb/_test/ops/01-integration-testing/aws-dynamodb-integration-setup.md).
+Full setup guide: [AWS DynamoDB Integration Setup](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-nosql-aws-dynamodb/_test/ops/01-integration-testing/aws-dynamodb-integration-setup.md).
 
 ### Test Infrastructure Dependencies
 

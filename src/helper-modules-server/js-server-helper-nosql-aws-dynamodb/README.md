@@ -33,7 +33,7 @@ Error handling, result reading, and exception expectations are the same in every
 
 This module is part of a NoSQL family of database helpers that share the same calling shape. Single-record CRUD, batch, query / scan, atomic transactions. The overlap is API-shape, not feature-parity (DynamoDB has table management and command builders; MongoDB has filter-based bulk deletes and explicit indexes). Switch by changing the loader line where the calling shape overlaps.
 
-- [`@superloomdev/js-server-helper-nosql-mongodb`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-nosql-mongodb) - MongoDB
+- [`@superloomdev/js-server-helper-nosql-mongodb`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-nosql-mongodb) - MongoDB
 
 ## Aligned with Superloom Philosophy
 
@@ -44,8 +44,8 @@ If you are not yet using Superloom, the principles are documented at [superloom.
 ## Extended Documentation
 Extended documentation lives alongside the source on GitHub:
 
-- [API reference](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-nosql-aws-dynamodb/docs/api.md) - every exported function (CRUD, command builders, executors, batch, transactions, table management) with signature, parameters, return shape, and worked examples
-- [Configuration](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-nosql-aws-dynamodb/docs/configuration.md) - all config keys, environment variables, credentials and IAM permissions, table-design notes
+- [API reference](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-nosql-aws-dynamodb/docs/api.md) - every exported function (CRUD, command builders, executors, batch, transactions, table management) with signature, parameters, return shape, and worked examples
+- [Configuration](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-nosql-aws-dynamodb/docs/configuration.md) - all config keys, environment variables, credentials and IAM permissions, table-design notes
 - [Superloom](https://superloom.dev) - the framework
 
 ## Adding to Your Project
@@ -69,7 +69,7 @@ It expects three peer modules in the `Lib` container (Utils, Debug, Instance). F
 | Emulated | DynamoDB Local in Docker | [![Test](https://github.com/superloomdev/js-helper-modules/actions/workflows/ci-publish-helper-modules.yml/badge.svg?branch=main)](https://github.com/superloomdev/js-helper-modules/actions/workflows/ci-publish-helper-modules.yml) |
 | Integration | Real AWS DynamoDB (sandbox) | ![Integration Tests](https://img.shields.io/badge/Integration_Tests-not_yet_tested-lightgrey) |
 
-Test runtime details (Docker lifecycle, environment variables, integration setup, IAM permissions) live in [Configuration → Testing Tiers](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-nosql-aws-dynamodb/docs/configuration.md#testing-tiers).
+Test runtime details (Docker lifecycle, environment variables, integration setup, IAM permissions) live in [Configuration → Testing Tiers](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-nosql-aws-dynamodb/docs/configuration.md#testing-tiers).
 
 ## License
 

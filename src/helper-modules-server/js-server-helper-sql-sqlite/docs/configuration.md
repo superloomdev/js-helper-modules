@@ -1,6 +1,6 @@
 # Configuration. `js-server-helper-sql-sqlite`
 
-Every loader option, every environment variable, dependency expectations, and the runtime patterns that combine them. For the function reference see [API Reference](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-sql-sqlite/docs/api.md).
+Every loader option, every environment variable, dependency expectations, and the runtime patterns that combine them. For the function reference see [API Reference](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-sql-sqlite/docs/api.md).
 
 The page is split into two halves: a **reference** block (what you can set) at the top, and a **patterns** block (worked examples that combine those settings) at the bottom.
 
@@ -40,7 +40,7 @@ Lib.SqlDB = sqlSqlite(Lib, {
 Loader call semantics:
 
 - The first argument is the `Lib` container. The module reads `Lib.Utils` and `Lib.Debug` from it (see [Peer Dependencies](#peer-dependencies-injected)).
-- The second argument is the config override. Whatever you pass is merged on top of the module's defaults (see [sqlite.config.js](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-sql-sqlite/sqlite.config.js)). Missing keys fall back to defaults.
+- The second argument is the config override. Whatever you pass is merged on top of the module's defaults (see [sqlite.config.js](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-sql-sqlite/sqlite.config.js)). Missing keys fall back to defaults.
 - The database handle is **not** opened at loader time. It is opened lazily on the first query. This keeps cold-start fast in serverless and edge runtimes.
 
 ---
@@ -188,6 +188,6 @@ rm -f /tmp/sqlite-test.db /tmp/sqlite-test.db-wal /tmp/sqlite-test.db-shm
 
 Leave `SQLITE_FILE` unset (or set to `:memory:`) for the default in-memory flow.
 
-Full setup guide: [SQLite Local Setup](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-sql-sqlite/_test/ops/00-local-testing/sqlite-local-setup.md).
+Full setup guide: [SQLite Local Setup](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-sql-sqlite/_test/ops/00-local-testing/sqlite-local-setup.md).
 
 For the framework-wide testing architecture see [Module Testing](https://github.com/superloomdev/superloom/blob/main/docs/testing/module-testing.md).

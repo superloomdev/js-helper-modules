@@ -1,6 +1,6 @@
 # Configuration. `js-server-helper-storage-aws-s3`
 
-Every loader option, every environment variable, credentials and IAM expectations, and the runtime patterns that combine them. For the function reference see [API Reference](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-storage-aws-s3/docs/api.md).
+Every loader option, every environment variable, credentials and IAM expectations, and the runtime patterns that combine them. For the function reference see [API Reference](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-storage-aws-s3/docs/api.md).
 
 The page is split into two halves: a **reference** block (what you can set) at the top, and a **patterns** block (worked examples that combine those settings) at the bottom.
 
@@ -40,7 +40,7 @@ Lib.S3 = storageAwsS3(Lib, {
 Loader call semantics:
 
 - The first argument is the `Lib` container. The module reads `Lib.Utils` and `Lib.Debug` from it (see [Peer Dependencies](#peer-dependencies-injected)).
-- The second argument is the config override. Whatever you pass is merged on top of the module's defaults (see [s3.config.js](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-storage-aws-s3/s3.config.js)).
+- The second argument is the config override. Whatever you pass is merged on top of the module's defaults (see [s3.config.js](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-storage-aws-s3/s3.config.js)).
 - The SDK client is **not** created at loader time. It is created lazily on the first call. This keeps cold-start fast in serverless deployments.
 
 ---
@@ -93,7 +93,7 @@ These come from your project's `Lib` container, not from this module's `package.
 | `@superloomdev/js-helper-utils` | Type checks, validation, data manipulation |
 | `@superloomdev/js-helper-debug` | Structured logging plus `performanceAuditLog` for per-operation timing |
 
-The module also expects an **`instance` object** to be passed as the first argument to every I/O function. The conventional source is [`@superloomdev/js-server-helper-instance`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-instance), which provides per-request context for performance logging. The instance helper does not need to be in this module's `Lib` container. The caller passes the `instance` value directly.
+The module also expects an **`instance` object** to be passed as the first argument to every I/O function. The conventional source is [`@superloomdev/js-server-helper-instance`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-instance), which provides per-request context for performance logging. The instance helper does not need to be in this module's `Lib` container. The caller passes the `instance` value directly.
 
 ---
 
@@ -214,7 +214,7 @@ cd _test && npm install && npm test
 
 `npm test` runs `scripts/docker-test.js`, which starts a Garage container on a free host port, runs the tests and stops the container. No manual `docker compose up` is needed.
 
-Full setup guide: [Garage Setup](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-storage-aws-s3/_test/ops/00-local-testing/garage-setup.md).
+Full setup guide: [Garage Setup](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-storage-aws-s3/_test/ops/00-local-testing/garage-setup.md).
 
 ### Integration (Real AWS S3)
 
@@ -225,6 +225,6 @@ cd _test && npm install && npm test
 
 The integration tier connects to a real AWS S3 bucket using credentials from `__dev__/secrets/`. The credentials must have the IAM actions listed in [Credentials and IAM Permissions](#credentials-and-iam-permissions) on the test bucket ARN. It is opt-in because it costs money (request and storage pricing) and writes real data.
 
-Full setup guide: [AWS S3 Integration Setup](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-storage-aws-s3/_test/ops/01-integration-testing/aws-s3-integration-setup.md).
+Full setup guide: [AWS S3 Integration Setup](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-storage-aws-s3/_test/ops/01-integration-testing/aws-s3-integration-setup.md).
 
 For the framework-wide testing architecture see [Module Testing](https://github.com/superloomdev/superloom/blob/main/docs/testing/module-testing.md).

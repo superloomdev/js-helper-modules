@@ -37,7 +37,7 @@ The MongoClient is created lazily on the first call and shared for the process l
 
 This module is part of a NoSQL family of database helpers that share the same calling shape (single-record CRUD, batch, query / count / scan, atomic transactions. Switch by changing the loader line) the rest of your code keeps working for the overlapping surface.
 
-- [`@superloomdev/js-server-helper-nosql-aws-dynamodb`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-nosql-aws-dynamodb) - AWS DynamoDB
+- [`@superloomdev/js-server-helper-nosql-aws-dynamodb`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-nosql-aws-dynamodb) - AWS DynamoDB
 
 ## Aligned with Superloom Philosophy
 
@@ -48,8 +48,8 @@ If you are not yet using Superloom, the principles are documented at [superloom.
 ## Extended Documentation
 Extended documentation lives alongside the source on GitHub:
 
-- [API reference](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-nosql-mongodb/docs/api.md) - every exported function with its signature, parameters, return shape, and worked examples
-- [Configuration](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-nosql-mongodb/docs/configuration.md) - all config keys, environment variables, multi-database setup, replica-set requirements for transactions
+- [API reference](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-nosql-mongodb/docs/api.md) - every exported function with its signature, parameters, return shape, and worked examples
+- [Configuration](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-nosql-mongodb/docs/configuration.md) - all config keys, environment variables, multi-database setup, replica-set requirements for transactions
 - [Superloom](https://superloom.dev) - the framework
 
 ## Adding to Your Project
@@ -73,7 +73,7 @@ It expects three peer modules in the `Lib` container (Utils, Debug, Instance). F
 | Emulated | MongoDB 7 single-node replica set in Docker | [![Test](https://github.com/superloomdev/js-helper-modules/actions/workflows/ci-publish-helper-modules.yml/badge.svg?branch=main)](https://github.com/superloomdev/js-helper-modules/actions/workflows/ci-publish-helper-modules.yml) |
 | Integration | Real MongoDB cluster (Atlas or self-hosted) | ![Integration Tests](https://img.shields.io/badge/Integration_Tests-not_yet_tested-lightgrey) |
 
-The emulated tier runs as a single-node replica set so transaction behavior is exercised too. Test runtime details (Docker lifecycle, environment variables, integration setup, replica-set notes) live in [Configuration → Testing Tiers](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-nosql-mongodb/docs/configuration.md#testing-tiers).
+The emulated tier runs as a single-node replica set so transaction behavior is exercised too. Test runtime details (Docker lifecycle, environment variables, integration setup, replica-set notes) live in [Configuration → Testing Tiers](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-nosql-mongodb/docs/configuration.md#testing-tiers).
 
 ## License
 

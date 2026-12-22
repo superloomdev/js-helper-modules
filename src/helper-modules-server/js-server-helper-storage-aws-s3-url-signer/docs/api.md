@@ -1,6 +1,6 @@
 # API Reference. `js-server-helper-storage-aws-s3-url-signer`
 
-Every exported function on the public interface, with parameters, return shape, and worked examples. For configuration, environment variables, IAM permissions, and runtime patterns see [Configuration](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-storage-aws-s3-url-signer/docs/configuration.md).
+Every exported function on the public interface, with parameters, return shape, and worked examples. For configuration, environment variables, IAM permissions, and runtime patterns see [Configuration](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-storage-aws-s3-url-signer/docs/configuration.md).
 
 ## On This Page
 
@@ -213,4 +213,4 @@ The module uses a factory pattern. Each loader call lazy-loads `@aws-sdk/client-
 
 There is no `close()` function. The S3 client is stateless from a network perspective (signing is an in-memory cryptographic operation; the SDK does not hold persistent connections for presigner-only usage). Nothing needs to be torn down at process exit.
 
-For multi-region or multi-account use cases, load the module multiple times. See [Configuration → Multi-Region / Multi-Account Setup](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-storage-aws-s3-url-signer/docs/configuration.md#multi-region--multi-account-setup).
+For multi-region or multi-account use cases, load the module multiple times. See [Configuration → Multi-Region / Multi-Account Setup](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-storage-aws-s3-url-signer/docs/configuration.md#multi-region--multi-account-setup).

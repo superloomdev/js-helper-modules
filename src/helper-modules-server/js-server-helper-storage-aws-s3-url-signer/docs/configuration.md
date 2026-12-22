@@ -1,6 +1,6 @@
 # Configuration. `js-server-helper-storage-aws-s3-url-signer`
 
-Every loader option, every environment variable, credentials and IAM expectations, and the runtime patterns that combine them. For the function reference see [API Reference](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-storage-aws-s3-url-signer/docs/api.md).
+Every loader option, every environment variable, credentials and IAM expectations, and the runtime patterns that combine them. For the function reference see [API Reference](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-storage-aws-s3-url-signer/docs/api.md).
 
 The page is split into two halves: a **reference** block (what you can set) at the top, and a **patterns** block (worked examples that combine those settings) at the bottom.
 
@@ -41,7 +41,7 @@ Lib.S3UrlSigner = storageAwsS3UrlSigner(Lib, {
 Loader call semantics:
 
 - The first argument is the `Lib` container. The module reads `Lib.Utils` and `Lib.Debug` from it (see [Peer Dependencies](#peer-dependencies-injected)).
-- The second argument is the config override. Whatever you pass is merged on top of the module's defaults (see [s3-url-signer.config.js](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-storage-aws-s3-url-signer/s3-url-signer.config.js)).
+- The second argument is the config override. Whatever you pass is merged on top of the module's defaults (see [s3-url-signer.config.js](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-storage-aws-s3-url-signer/s3-url-signer.config.js)).
 - The SDK client is **not** created at loader time. It is created lazily on the first signing call. This keeps cold-start fast in serverless deployments where most invocations skip presigning entirely.
 
 ---

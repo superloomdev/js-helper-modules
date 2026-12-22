@@ -37,8 +37,8 @@ The handle is opened lazily on the first query and shared for the process lifeti
 
 This module is part of a family of database helpers that share the same calling shape. Switch by changing the loader line. The rest of your code keeps working.
 
-- [`@superloomdev/js-server-helper-sql-postgres`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-sql-postgres) - PostgreSQL
-- [`@superloomdev/js-server-helper-sql-mysql`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-sql-mysql) - MySQL
+- [`@superloomdev/js-server-helper-sql-postgres`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-sql-postgres) - PostgreSQL
+- [`@superloomdev/js-server-helper-sql-mysql`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-sql-mysql) - MySQL
 
 ## Aligned with Superloom Philosophy
 
@@ -49,8 +49,8 @@ If you are not yet using Superloom, the principles are documented at [superloom.
 ## Extended Documentation
 Extended documentation lives alongside the source on GitHub:
 
-- [API reference](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-sql-sqlite/docs/api.md) - every exported function with its signature, parameters, return shape, and worked examples
-- [Configuration](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-sql-sqlite/docs/configuration.md) - all config keys, environment variables, multi-database setup, journal modes, file-vs-memory patterns
+- [API reference](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-sql-sqlite/docs/api.md) - every exported function with its signature, parameters, return shape, and worked examples
+- [Configuration](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-sql-sqlite/docs/configuration.md) - all config keys, environment variables, multi-database setup, journal modes, file-vs-memory patterns
 - [Superloom](https://superloom.dev) - the framework
 
 ## Adding to Your Project
@@ -71,7 +71,7 @@ It expects three peer modules in the `Lib` container (Utils, Debug, Instance). F
 |---|---|---|
 | Offline | In-memory SQLite via `node:sqlite` | [![Test](https://github.com/superloomdev/js-helper-modules/actions/workflows/ci-publish-helper-modules.yml/badge.svg?branch=main)](https://github.com/superloomdev/js-helper-modules/actions/workflows/ci-publish-helper-modules.yml) |
 
-SQLite has no separate integration tier. The offline `node:sqlite` runtime is the production runtime. There is no managed service to integrate against. Test runtime details (in-memory vs file-backed, journal mode) live in [Configuration → Testing Tiers](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-sql-sqlite/docs/configuration.md#testing-tiers).
+SQLite has no separate integration tier. The offline `node:sqlite` runtime is the production runtime. There is no managed service to integrate against. Test runtime details (in-memory vs file-backed, journal mode) live in [Configuration → Testing Tiers](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-sql-sqlite/docs/configuration.md#testing-tiers).
 
 ## License
 

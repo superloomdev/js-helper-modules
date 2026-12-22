@@ -38,9 +38,9 @@ If you are not yet using Superloom, the principles are documented at [superloom.
 ## Extended Documentation
 Extended documentation lives alongside the source on GitHub:
 
-- [API reference](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-storage-aws-s3-url-signer/docs/api.md) - every exported function with its signature, parameters, return shape, and worked examples
-- [Configuration](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-storage-aws-s3-url-signer/docs/configuration.md) - all config keys, environment variables, IAM permissions, S3-compatible store setup, multi-region setup
-- [`@superloomdev/js-server-helper-storage-aws-s3`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-storage-aws-s3) - the companion S3 file-operations module (list, upload, get, delete, copy)
+- [API reference](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-storage-aws-s3-url-signer/docs/api.md) - every exported function with its signature, parameters, return shape, and worked examples
+- [Configuration](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-storage-aws-s3-url-signer/docs/configuration.md) - all config keys, environment variables, IAM permissions, S3-compatible store setup, multi-region setup
+- [`@superloomdev/js-server-helper-storage-aws-s3`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-storage-aws-s3) - the companion S3 file-operations module (list, upload, get, delete, copy)
 - [Superloom](https://superloom.dev) - the framework
 
 ## Adding to Your Project
@@ -65,7 +65,7 @@ It expects two peer modules in the `Lib` container (Utils, Debug). For the full 
 | Emulated | Local signing, no service needed | [![Test](https://github.com/superloomdev/js-helper-modules/actions/workflows/ci-publish-helper-modules.yml/badge.svg?branch=main)](https://github.com/superloomdev/js-helper-modules/actions/workflows/ci-publish-helper-modules.yml) |
 | Integration | Real AWS S3 (sandbox bucket) | ![Integration Tests](https://img.shields.io/badge/Integration_Tests-not_yet_tested-lightgrey) |
 
-Test runtime details (environment variables, integration setup) live in [Configuration → Testing Tiers](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-storage-aws-s3-url-signer/docs/configuration.md#testing-tiers).
+Test runtime details (environment variables, integration setup) live in [Configuration → Testing Tiers](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-storage-aws-s3-url-signer/docs/configuration.md#testing-tiers).
 
 ## License
 

@@ -1,6 +1,6 @@
 # API Reference. `js-server-helper-nosql-mongodb`
 
-Every exported function with its signature, parameters, return shape, semantics, and examples. For configuration keys and runtime patterns see [Configuration](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-nosql-mongodb/docs/configuration.md).
+Every exported function with its signature, parameters, return shape, semantics, and examples. For configuration keys and runtime patterns see [Configuration](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-nosql-mongodb/docs/configuration.md).
 
 ## On This Page
 
@@ -289,7 +289,7 @@ const res = await Lib.MongoDB.transactWriteRecords(
 
 If any operation inside the callback throws, the entire transaction rolls back; `res.error` describes the failure.
 
-**Requires a replica set.** MongoDB Atlas has replica set enabled by default on all tiers. For local Docker, run `mongod --replSet rs0` (single container, no sync overhead). See [Configuration → Replica-Set Requirement](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-nosql-mongodb/docs/configuration.md#replica-set-requirement-for-transactions).
+**Requires a replica set.** MongoDB Atlas has replica set enabled by default on all tiers. For local Docker, run `mongod --replSet rs0` (single container, no sync overhead). See [Configuration → Replica-Set Requirement](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-nosql-mongodb/docs/configuration.md#replica-set-requirement-for-transactions).
 
 ---
 
