@@ -29,6 +29,7 @@ export default function loader (shared_libs, ERRORS) { // eslint-disable-line no
   // Inject shared dependencies
   Lib = shared_libs;
 
+  // Return the validators configured with this dependency container.
   return Validators;
 
 };///////////////////////////// Module-Loader END ///////////////////////////////
@@ -77,9 +78,11 @@ const Validators = {
     }
 
     // Scope and key form the composite identifier
+    // Require a namespace for the verification record.
     if (Lib.Utils.isEmpty(options.namespace)) {
       throw new TypeError('[helper-verify] options.namespace is required');
     }
+    // Require a key for the verification purpose.
     if (Lib.Utils.isEmpty(options.key)) {
       throw new TypeError('[helper-verify] options.key is required');
     }
@@ -118,9 +121,11 @@ const Validators = {
     }
 
     // Scope and key locate the record
+    // Require a namespace to find the stored code.
     if (Lib.Utils.isEmpty(options.namespace)) {
       throw new TypeError('[helper-verify] options.namespace is required');
     }
+    // Require the key that selects the stored code.
     if (Lib.Utils.isEmpty(options.key)) {
       throw new TypeError('[helper-verify] options.key is required');
     }
@@ -154,6 +159,7 @@ const Validators = {
   *********************************************************************/
   validateStoreContract: function (store) {
 
+    // List the operations a store must provide for this flow.
     const required = [
       'getRecord',
       'setRecord',
@@ -161,8 +167,10 @@ const Validators = {
       'deleteRecord'
     ];
 
+    // Reject a store that lacks any required operation.
     required.forEach(function (name) {
 
+      // Report the missing method before accepting the store.
       if (Lib.Utils.isNullOrUndefined(store[name]) || !Lib.Utils.isFunction(store[name])) {
         throw new Error(
           '[helper-verify] Invalid store contract: missing method `' + name + '`'

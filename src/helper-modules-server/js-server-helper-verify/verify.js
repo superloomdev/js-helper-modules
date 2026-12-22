@@ -263,6 +263,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
 
       // Look up any existing record so we can apply the cooldown rule
       const existing = await store.getRecord(instance, options.namespace, options.key);
+      // Return a service error when the cooldown lookup fails.
       if (existing.success === false) {
         Lib.Debug.debug('Verify cooldown lookup failed', { namespace: options.namespace, key: options.key, error: existing.error });
         return {
@@ -306,6 +307,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
 
       // Write the record (overwrites any prior record now outside cooldown)
       const write_result = await store.setRecord(instance, options.namespace, options.key, record);
+      // Do not deliver a code that could not be stored.
       if (write_result.success === false) {
         Lib.Debug.debug('Verify store write failed', { namespace: options.namespace, key: options.key, error: write_result.error });
         return {
@@ -346,6 +348,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
 
       // Pull the stored record for this namespace+key
       const lookup = await store.getRecord(instance, options.namespace, options.key);
+      // Return a service error when the record lookup fails.
       if (lookup.success === false) {
         Lib.Debug.debug('Verify consume lookup failed', { namespace: options.namespace, key: options.key, error: lookup.error });
         return {
@@ -380,10 +383,13 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
 
       // Wrong value: bump the fail counter (best-effort) and reject
       if (lookup.record.code !== options.value) {
+        // Count this failed attempt in the backing store.
         const inc_result = await store.incrementFailCount(instance, options.namespace, options.key);
+        // Preserve the wrong-value result if the counter update fails.
         if (inc_result.success === false) {
           Lib.Debug.debug('Verify increment fail count failed (ignored)', { namespace: options.namespace, key: options.key, error: inc_result.error });
         }
+        // Report the mismatched code without accepting it.
         return {
           success: false,
           error: ERRORS.WRONG_VALUE
@@ -393,6 +399,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
       // Match: schedule a background delete so the same code cannot be reused
       _Verify.scheduleBackgroundDelete(instance, options.namespace, options.key);
 
+      // Confirm that the code matched the stored record.
       return {
         success: true,
         error: null
@@ -423,15 +430,18 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
         );
       }
 
+      // Delegate cleanup or translate an unexpected store exception.
       try {
         return await store.cleanupExpiredRecords(instance);
       } catch (err) {
+        // Log the store failure before returning a stable error.
         Lib.Debug.debug('Verify cleanupExpiredRecords threw', {
           type: ERRORS.SERVICE_UNAVAILABLE.type,
           driver_message: err && err.message,
           driver_code: err && err.code,
           driver_stack: err && err.stack
         });
+        // Return no deletions with the service error.
         return {
           success: false,
           deleted_count: 0,
@@ -463,6 +473,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
       store.deleteRecord(instance, namespace, key)
         .then(function (delete_result) {
 
+          // Ignore but log a failed best-effort delete.
           if (delete_result.success === false) {
             Lib.Debug.debug('Verify background delete failed (ignored)', { namespace: namespace, key: key, error: delete_result.error });
           }
@@ -470,11 +481,13 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, store) {
         })
         .catch(function (error) {
 
+          // Log unexpected background failures without rejecting the request.
           Lib.Debug.debug('Verify background delete threw (ignored)', { namespace: namespace, key: key, error: error.message });
 
         })
         .finally(function () {
 
+          // Release the lifecycle hold after deletion settles.
           completeBackgroundRoutine();
 
         });
