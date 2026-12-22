@@ -63,6 +63,7 @@ export default function loader (shared_libs, config) {
     client: null
   };
 
+  // Expose the commands and operations for this configured client.
   return createInterface(Lib, CONFIG, ERRORS, Validators, state);
 
 };///////////////////////////// Module-Loader END ///////////////////////////////
@@ -123,9 +124,11 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       if (is_public === true) {
         service_params.ACL = 'public-read';
       } else if (is_public === false) {
+        // Limit the object to private access when explicitly requested.
         service_params.ACL = 'private';
       }
 
+      // Return the fully configured upload parameters.
       return service_params;
 
     },
@@ -141,6 +144,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     buildGetObjectCommand: function (bucket, key) {
 
+      // Return the bucket and key for a download request.
       return {
         Bucket: bucket,
         Key: key
@@ -159,6 +163,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     buildDeleteObjectCommand: function (bucket, key) {
 
+      // Return the bucket and key for a delete request.
       return {
         Bucket: bucket,
         Key: key
@@ -191,9 +196,11 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       if (is_public === true) {
         service_params.ACL = 'public-read';
       } else if (is_public === false) {
+        // Limit the copied object to private access when requested.
         service_params.ACL = 'private';
       }
 
+      // Return the destination and encoded source parameters.
       return service_params;
 
     },
@@ -215,8 +222,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure S3 client is initialized
       _S3.initIfNot();
 
+      // Measure the upload through the driver response.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Send the command and return its tag or a stable error.
       try {
 
         // Send pre-built PutObject command
@@ -226,6 +235,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         // Log operation performance
         Lib.Debug.performanceAuditLog('End', 'S3 PutObject - ' + service_params.Bucket + '/' + service_params.Key, start_ms);
 
+        // Return the uploaded object's tag when available.
         return {
           success: true,
           etag: response.ETag || null,
@@ -234,6 +244,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the driver failure before returning the upload error.
         Lib.Debug.debug('S3 PutObject failed', {
           type: ERRORS.STORAGE_UPLOAD_FAILED.type,
           bucket: service_params.Bucket,
@@ -243,6 +254,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           stack: error.stack
         });
 
+        // Return the catalog error without leaking driver details.
         return {
           success: false,
           etag: null,
@@ -269,8 +281,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure S3 client is initialized
       _S3.initIfNot();
 
+      // Measure the download through stream conversion.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Read the object and return its body or a stable error.
       try {
 
         // Send pre-built GetObject command
@@ -279,6 +293,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
         // Drain SDK v3 response stream via its built-in transformers
         let body;
+
+        // Decode text only when the caller requests a string.
         if (output_as_string === true) {
           body = await response.Body.transformToString();
         } else {
@@ -289,6 +305,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         // Log operation performance
         Lib.Debug.performanceAuditLog('End', 'S3 GetObject - ' + service_params.Bucket + '/' + service_params.Key, start_ms);
 
+        // Return the downloaded body with its available metadata.
         return {
           success: true,
           body: body,
@@ -311,6 +328,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           });
         }
 
+        // Report a missing key separately from other download failures.
         return {
           success: false,
           body: null,
@@ -337,8 +355,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure S3 client is initialized
       _S3.initIfNot();
 
+      // Measure the delete through the driver response.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Delete the object or translate the driver failure.
       try {
 
         // Send pre-built DeleteObject command
@@ -348,6 +368,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         // Log operation performance
         Lib.Debug.performanceAuditLog('End', 'S3 DeleteObject - ' + service_params.Bucket + '/' + service_params.Key, start_ms);
 
+        // Confirm the delete completed without a service error.
         return {
           success: true,
           error: null
@@ -355,6 +376,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the delete failure before returning a stable error.
         Lib.Debug.debug('S3 DeleteObject failed', {
           type: ERRORS.STORAGE_DELETE_FAILED.type,
           bucket: service_params.Bucket,
@@ -364,6 +386,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           stack: error.stack
         });
 
+        // Return the catalog error without driver details.
         return {
           success: false,
           error: ERRORS.STORAGE_DELETE_FAILED
@@ -387,8 +410,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure S3 client is initialized
       _S3.initIfNot();
 
+      // Measure the copy through the driver response.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Copy the object or translate the driver failure.
       try {
 
         // Send pre-built CopyObject command
@@ -398,6 +423,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         // Log operation performance
         Lib.Debug.performanceAuditLog('End', 'S3 CopyObject - ' + service_params.Bucket + '/' + service_params.Key, start_ms);
 
+        // Confirm the destination was written.
         return {
           success: true,
           error: null
@@ -417,6 +443,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           });
         }
 
+        // Distinguish a missing source from other copy failures.
         return {
           success: false,
           error: error.name === 'NoSuchKey' ? ERRORS.STORAGE_NOT_FOUND : ERRORS.STORAGE_COPY_FAILED
@@ -445,14 +472,18 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure S3 client is initialized
       _S3.initIfNot();
 
+      // Measure the listing through the service response.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
       // Build list params - prefix is sent only when provided
       const service_params = { Bucket: bucket };
+
+      // Apply a prefix filter only when one was supplied.
       if (!Lib.Utils.isNullOrUndefined(prefix)) {
         service_params.Prefix = prefix;
       }
 
+      // Fetch the listing or translate a service failure.
       try {
 
         // Send ListObjectsV2 command
@@ -463,12 +494,15 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         const keys = Lib.Utils.isEmpty(response.Contents)
           ? []
           : response.Contents.map(function (item) {
+            // Return this object's key for the listing.
             return item.Key;
           });
 
+        // Record the duration of the completed listing.
         // Log operation performance
         Lib.Debug.performanceAuditLog('End', 'S3 ListObjectsV2 - ' + bucket, start_ms);
 
+        // Return the keys from the page.
         return {
           success: true,
           keys: keys,
@@ -477,6 +511,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the service failure before returning a stable listing error.
         Lib.Debug.debug('S3 ListObjectsV2 failed', {
           type: ERRORS.STORAGE_LIST_FAILED.type,
           bucket: bucket,
@@ -485,6 +520,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           stack: error.stack
         });
 
+        // Return no keys with the catalog error.
         return {
           success: false,
           keys: [],
@@ -541,12 +577,15 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure S3 client is initialized
       _S3.initIfNot();
 
+      // Measure the entire batch upload.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Collect each upload outcome or return a batch error.
       try {
 
         // Fire all uploads in parallel and collect per-file outcomes
         const results = await Promise.all(files.map(function (file) {
+          // Return this file's upload outcome for aggregation.
           return S3.uploadFile(
             instance,
             file.bucket,
@@ -560,12 +599,15 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
         // Aggregate success - true only when every upload succeeded
         const all_ok = results.every(function (r) {
+          // Require every file to have completed successfully.
           return r.success === true;
         });
 
+        // Record the duration of the completed batch.
         // Log operation performance
         Lib.Debug.performanceAuditLog('End', 'S3 BatchUpload (' + files.length + ')', start_ms);
 
+        // Return the individual results and aggregate status.
         return {
           success: all_ok,
           results: results,
@@ -574,6 +616,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the batch failure before returning a stable error.
         Lib.Debug.debug('S3 BatchUpload failed', {
           type: ERRORS.STORAGE_BATCH_UPLOAD_FAILED.type,
           count: files.length,
@@ -582,6 +625,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           stack: error.stack
         });
 
+        // Return an empty result set for the failed batch.
         return {
           success: false,
           results: [],
@@ -650,6 +694,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure S3 client is initialized
       _S3.initIfNot();
 
+      // Measure the batch delete including any remaining chunks.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
       // Fast path - nothing to do
@@ -665,6 +710,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       const chunk_keys = keys.slice(0, 1000);
       const remaining_keys = keys.slice(1000);
 
+      // Delete this chunk and combine it with any later chunks.
       try {
 
         // Build DeleteObjects params for current chunk
@@ -672,6 +718,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           Bucket: bucket,
           Delete: {
             Objects: chunk_keys.map(function (k) {
+              // Pass this object key to the batch delete request.
               return { Key: k };
             }),
             Quiet: false
@@ -686,15 +733,19 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         const deleted_chunk = Lib.Utils.isEmpty(response.Deleted)
           ? []
           : response.Deleted.map(function (item) {
+            // Return the key that the service confirms was deleted.
             return item.Key;
           });
 
+        // Record the duration of the completed chunk.
         // Log operation performance
         Lib.Debug.performanceAuditLog('End', 'S3 DeleteObjects (' + chunk_keys.length + ')', start_ms);
 
         // Recurse for remaining keys if any
         if (!Lib.Utils.isEmptyArray(remaining_keys)) {
           const next = await S3.deleteFiles(instance, bucket, remaining_keys);
+
+          // Return the combined result of this chunk and the remainder.
           return {
             success: next.success,
             deleted: deleted_chunk.concat(next.deleted),
@@ -702,6 +753,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           };
         }
 
+        // Return the keys deleted by the final chunk.
         return {
           success: true,
           deleted: deleted_chunk,
@@ -710,6 +762,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the batch failure before returning a stable delete error.
         Lib.Debug.debug('S3 DeleteObjects failed', {
           type: ERRORS.STORAGE_BATCH_DELETE_FAILED.type,
           bucket: bucket,
@@ -719,6 +772,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           stack: error.stack
         });
 
+        // Return no deletions when the request fails.
         return {
           success: false,
           deleted: [],
@@ -771,6 +825,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       // Step 1: copy to destination
       const copy_result = await S3.copyFile(instance, source_bucket, source_key, dest_bucket, dest_key, is_public);
+
+      // Preserve the source when the destination copy failed.
       if (!copy_result.success) {
         return copy_result;
       }
@@ -778,6 +834,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Step 2: delete source - copy has already succeeded at this point
       const delete_result = await S3.deleteFile(instance, source_bucket, source_key);
 
+      // Report whether the source was removed after the copy.
       return {
         success: delete_result.success,
         error: delete_result.error
@@ -802,6 +859,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     loadAdapter: function () {
 
       // S3 client class and command constructors (single reference; commands accessed as S3Lib.CommandName)
+      // Load the shared command constructors only on first use.
       if (Lib.Utils.isNullOrUndefined(S3Lib)) {
         S3Lib = require('@aws-sdk/client-s3');
       }
@@ -820,6 +878,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     initIfNot: function () {
 
       // Already built
+      // Keep the existing client for this storage instance.
       if (!Lib.Utils.isNullOrUndefined(state.client)) {
         return;
       }
@@ -827,6 +886,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Adapter must be loaded before client creation
       _S3.loadAdapter();
 
+      // Start measuring client initialization.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
       // Base client options - region and retry config
@@ -856,6 +916,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Build S3 client
       state.client = new S3Lib.S3Client(client_options);
 
+      // Record the client startup and its connection settings.
       Lib.Debug.performanceAuditLog('End', 'S3 Client', start_ms);
       Lib.Debug.info('S3 Client Initialized', {
         region: CONFIG.REGION,
