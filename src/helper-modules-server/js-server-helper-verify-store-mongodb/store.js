@@ -372,6 +372,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
   };////////////////////////////// Public Functions END ////////////////////////
 
+  // Expose the configured verification store.
   return Store;
 
 };///////////////////////////// createInterface END /////////////////////////////
