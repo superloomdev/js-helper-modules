@@ -58,6 +58,7 @@ export default function loader (shared_libs, config) {
     db: null
   };
 
+  // Expose record operations for this MongoDB client instance.
   return createInterface(Lib, CONFIG, ERRORS, Validators, state);
 
 };///////////////////////////// Module-Loader END ///////////////////////////////
@@ -107,13 +108,16 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure MongoDB client is initialized
       await _MongoDB.initIfNot(instance);
 
+      // Measure the lookup through its driver response.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Fetch the record or translate a driver failure.
       try {
 
         // Execute findOne command
         const document = await state.db.collection(collection).findOne(filter, options || {});
 
+        // Record the duration of the completed lookup.
         Lib.Debug.performanceAuditLog('End', 'MongoDB getRecord', start_ms);
 
         // Return successful response with document
@@ -125,6 +129,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the lookup failure before returning a stable read error.
         Lib.Debug.debug('MongoDB getRecord failed', {
           type: ERRORS.DATABASE_READ_FAILED.type,
           collection: collection,
@@ -162,13 +167,16 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure MongoDB client is initialized
       await _MongoDB.initIfNot(instance);
 
+      // Measure the upsert through its driver response.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Replace or insert the record, or report a driver failure.
       try {
 
         // Execute replaceOne with upsert hardcoded to true
         const result = await state.db.collection(collection).replaceOne(filter, document, { upsert: true });
 
+        // Record the duration of the completed upsert.
         Lib.Debug.performanceAuditLog('End', 'MongoDB writeRecord', start_ms);
 
         // Return successful response with operation counts
@@ -182,6 +190,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the upsert failure before returning a stable write error.
         Lib.Debug.debug('MongoDB writeRecord failed', {
           type: ERRORS.DATABASE_WRITE_FAILED.type,
           collection: collection,
@@ -229,13 +238,16 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure MongoDB client is initialized
       await _MongoDB.initIfNot(instance);
 
+      // Measure the conditional insert through its driver response.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Insert a new record or distinguish a duplicate from a failure.
       try {
 
         // Execute insertOne - throws E11000 on duplicate _id
         const result = await state.db.collection(collection).insertOne(document);
 
+        // Record the duration of the completed insert.
         Lib.Debug.performanceAuditLog('End', 'MongoDB insertRecordIfNotExists', start_ms);
 
         // Return successful response - the document was inserted
@@ -252,8 +264,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         // This is a normal outcome, not a driver failure.
         if (error.code === 11000) {
 
+          // Record the normal duplicate outcome.
           Lib.Debug.performanceAuditLog('End', 'MongoDB insertRecordIfNotExists', start_ms);
 
+          // Report that the existing record was left unchanged.
           return {
             success: true,
             applied: false,
@@ -298,13 +312,16 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure MongoDB client is initialized
       await _MongoDB.initIfNot(instance);
 
+      // Measure the delete through its driver response.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Remove one record or translate a driver failure.
       try {
 
         // Execute deleteOne command
         const result = await state.db.collection(collection).deleteOne(filter);
 
+        // Record the duration of the completed delete.
         Lib.Debug.performanceAuditLog('End', 'MongoDB deleteRecord', start_ms);
 
         // Return successful response with deleted count
@@ -316,6 +333,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the delete failure before returning a stable error.
         Lib.Debug.debug('MongoDB deleteRecord failed', {
           type: ERRORS.DATABASE_DELETE_FAILED.type,
           collection: collection,
@@ -357,13 +375,16 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure MongoDB client is initialized
       await _MongoDB.initIfNot(instance);
 
+      // Measure the update through its driver response.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Update one record or translate a driver failure.
       try {
 
         // Execute updateOne command
         const result = await state.db.collection(collection).updateOne(filter, update);
 
+        // Record the duration of the completed update.
         Lib.Debug.performanceAuditLog('End', 'MongoDB updateRecord', start_ms);
 
         // Return successful response with modified count
@@ -375,6 +396,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the update failure before returning a stable error.
         Lib.Debug.debug('MongoDB updateRecord failed', {
           type: ERRORS.DATABASE_UPDATE_FAILED.type,
           collection: collection,
@@ -433,13 +455,16 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure MongoDB client is initialized
       await _MongoDB.initIfNot(instance);
 
+      // Measure the filtered query through its driver response.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Fetch all matching records or translate a driver failure.
       try {
 
         // Execute find command and convert cursor to array
         const documents = await state.db.collection(collection).find(filter, options || {}).toArray();
 
+        // Record the duration of the completed query.
         Lib.Debug.performanceAuditLog('End', 'MongoDB query', start_ms);
 
         // Return successful response with documents
@@ -451,6 +476,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the query failure before returning a stable error.
         Lib.Debug.debug('MongoDB query failed', {
           type: ERRORS.DATABASE_QUERY_FAILED.type,
           collection: collection,
@@ -490,13 +516,16 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure MongoDB client is initialized
       await _MongoDB.initIfNot(instance);
 
+      // Measure the filtered count through its driver response.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Count matching records or translate a driver failure.
       try {
 
         // Execute countDocuments command
         const count = await state.db.collection(collection).countDocuments(filter);
 
+        // Record the duration of the completed count.
         Lib.Debug.performanceAuditLog('End', 'MongoDB count', start_ms);
 
         // Return successful response with count
@@ -508,6 +537,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the count failure before returning a stable error.
         Lib.Debug.debug('MongoDB count failed', {
           type: ERRORS.DATABASE_QUERY_FAILED.type,
           collection: collection,
@@ -551,8 +581,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure MongoDB client is initialized
       await _MongoDB.initIfNot(instance);
 
+      // Measure the intentional scan through its driver response.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Scan all or filtered records, translating driver failures.
       try {
 
         // Use empty filter if none provided (intentional full-collection scan)
@@ -561,6 +593,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         // Execute find command and convert cursor to array
         const documents = await state.db.collection(collection).find(query_filter, options || {}).toArray();
 
+        // Record the duration of the completed scan.
         Lib.Debug.performanceAuditLog('End', 'MongoDB scan', start_ms);
 
         // Return successful response with documents and count
@@ -573,6 +606,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the scan failure before returning a stable error.
         Lib.Debug.debug('MongoDB scan failed', {
           type: ERRORS.DATABASE_READ_FAILED.type,
           collection: collection,
@@ -620,13 +654,16 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure MongoDB client is initialized
       await _MongoDB.initIfNot(instance);
 
+      // Measure the filtered delete through its driver response.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Delete matching records or translate a driver failure.
       try {
 
         // Execute deleteMany command
         const result = await state.db.collection(collection).deleteMany(filter);
 
+        // Record the duration of the completed bulk delete.
         Lib.Debug.performanceAuditLog('End', 'MongoDB deleteRecordsByFilter', start_ms);
 
         // Return successful response with deleted count
@@ -638,6 +675,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the bulk delete failure before returning a stable error.
         Lib.Debug.debug('MongoDB deleteRecordsByFilter failed', {
           type: ERRORS.DATABASE_DELETE_FAILED.type,
           collection: collection,
@@ -680,16 +718,21 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure MongoDB client is initialized
       await _MongoDB.initIfNot(instance);
 
+      // Measure all collection lookups as one batch.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Fetch records by collection or translate a driver failure.
       try {
 
+        // Collect the requested records under their collection names.
         const documents = {};
         const collections = Object.keys(idsByCollection);
 
         // Loop through each collection and fetch documents by _id list
+        // Visit each collection in the request.
         for (let i = 0; i < collections.length; i++) {
 
+          // Select the identifiers requested from this collection.
           const col_name = collections[i];
           const ids = idsByCollection[col_name];
 
@@ -700,6 +743,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
         }
 
+        // Record the duration of the completed batch lookup.
         Lib.Debug.performanceAuditLog('End', 'MongoDB batchGetRecords', start_ms);
 
         // Return successful response with documents grouped by collection
@@ -711,6 +755,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the batch lookup failure before returning a stable error.
         Lib.Debug.debug('MongoDB batchGetRecords failed', {
           type: ERRORS.DATABASE_BATCH_GET_FAILED.type,
           message: error.message,
@@ -754,26 +799,35 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure MongoDB client is initialized
       await _MongoDB.initIfNot(instance);
 
+      // Measure the mixed operations across all collections.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Apply each collection's bulk operations or report a failure.
       try {
 
+        // Collect each collection's insert and delete counts.
         const results = {};
         const collections = Object.keys(operationsByCollection);
 
         // Loop through each collection and build bulkWrite operations
+        // Visit each collection in the mixed batch.
         for (let i = 0; i < collections.length; i++) {
 
+          // Select the operations requested for this collection.
           const col_name = collections[i];
           const operations = operationsByCollection[col_name];
 
           // Convert our simplified format to MongoDB bulkWrite format
           const bulk_ops = [];
+
+          // Turn each request into an insert or delete operation.
           for (let j = 0; j < operations.length; j++) {
 
+            // Add a document insertion when this request contains a put.
             if (operations[j].put) {
               bulk_ops.push({ insertOne: { document: operations[j].put } });
             } else if (operations[j].delete) {
+              // Otherwise add a deletion for its filter.
               bulk_ops.push({ deleteOne: { filter: operations[j].delete } });
             }
 
@@ -782,6 +836,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           // Execute bulkWrite for this collection
           const result = await state.db.collection(col_name).bulkWrite(bulk_ops);
 
+          // Retain the operation counts for this collection.
           results[col_name] = {
             insertedCount: result.insertedCount,
             deletedCount: result.deletedCount
@@ -789,6 +844,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
         }
 
+        // Record the duration of the completed mixed batch.
         Lib.Debug.performanceAuditLog('End', 'MongoDB batchWriteAndDeleteRecords', start_ms);
 
         // Return successful response with per-collection results
@@ -800,6 +856,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the mixed batch failure before returning a stable error.
         Lib.Debug.debug('MongoDB batchWriteAndDeleteRecords failed', {
           type: ERRORS.DATABASE_BATCH_WRITE_DELETE_FAILED.type,
           message: error.message,
@@ -838,28 +895,35 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure MongoDB client is initialized
       await _MongoDB.initIfNot(instance);
 
+      // Measure inserts across all requested collections.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Insert each collection's documents or report a failure.
       try {
 
+        // Collect the insert count for each collection.
         const results = {};
         const collections = Object.keys(documentsByCollection);
 
         // Loop through each collection and insert documents
+        // Visit each collection in the insert batch.
         for (let i = 0; i < collections.length; i++) {
 
+          // Select the documents to insert into this collection.
           const col_name = collections[i];
           const docs = documentsByCollection[col_name];
 
           // Execute insertMany for this collection
           const result = await state.db.collection(col_name).insertMany(docs);
 
+          // Retain the number of documents inserted into this collection.
           results[col_name] = {
             insertedCount: result.insertedCount
           };
 
         }
 
+        // Record the duration of the completed insert batch.
         Lib.Debug.performanceAuditLog('End', 'MongoDB batchWriteRecords', start_ms);
 
         // Return successful response with per-collection results
@@ -871,6 +935,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the insert batch failure before returning a stable error.
         Lib.Debug.debug('MongoDB batchWriteRecords failed', {
           type: ERRORS.DATABASE_BATCH_WRITE_FAILED.type,
           message: error.message,
@@ -909,28 +974,35 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure MongoDB client is initialized
       await _MongoDB.initIfNot(instance);
 
+      // Measure deletes across all requested collections.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Delete each collection's matching records or report a failure.
       try {
 
+        // Collect the deletion count for each collection.
         const results = {};
         const collections = Object.keys(idsByCollection);
 
         // Loop through each collection and delete documents by _id list
+        // Visit each collection in the delete batch.
         for (let i = 0; i < collections.length; i++) {
 
+          // Select the identifiers to remove from this collection.
           const col_name = collections[i];
           const ids = idsByCollection[col_name];
 
           // Execute deleteMany with $in filter for this collection
           const result = await state.db.collection(col_name).deleteMany({ _id: { $in: ids } });
 
+          // Retain the number deleted from this collection.
           results[col_name] = {
             deletedCount: result.deletedCount
           };
 
         }
 
+        // Record the duration of the completed delete batch.
         Lib.Debug.performanceAuditLog('End', 'MongoDB batchDeleteRecords', start_ms);
 
         // Return successful response with per-collection results
@@ -942,6 +1014,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the delete batch failure before returning a stable error.
         Lib.Debug.debug('MongoDB batchDeleteRecords failed', {
           type: ERRORS.DATABASE_BATCH_DELETE_FAILED.type,
           message: error.message,
@@ -989,13 +1062,16 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure MongoDB client is initialized
       await _MongoDB.initIfNot(instance);
 
+      // Measure the entire atomic write.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Run the caller's operations in one transaction or report failure.
       try {
 
         // Use the Convenient Transaction API: withSession + withTransaction
         const result = await state.client.withSession(async function (session) {
 
+          // Keep all operations on the session's transaction.
           return await session.withTransaction(async function () {
 
             // Execute the caller's operations within the transaction
@@ -1005,6 +1081,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
         });
 
+        // Record the duration of the committed transaction.
         Lib.Debug.performanceAuditLog('End', 'MongoDB transactWriteRecords', start_ms);
 
         // Return successful response with transaction result
@@ -1016,6 +1093,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the transaction failure before returning a stable error.
         Lib.Debug.debug('MongoDB transactWriteRecords failed', {
           type: ERRORS.DATABASE_TRANSACTION_FAILED.type,
           message: error.message,
@@ -1061,15 +1139,19 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure MongoDB client is initialized
       await _MongoDB.initIfNot(instance);
 
+      // Measure index creation through its driver response.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Create or verify the index, translating a driver failure.
       try {
 
         // MongoDB's createIndex returns the index name
         const index_name = await state.db.collection(collection).createIndex(spec, options || {});
 
+        // Record the duration of the completed index request.
         Lib.Debug.performanceAuditLog('End', 'MongoDB createIndex', start_ms);
 
+        // Return the name assigned to the verified index.
         return {
           success: true,
           index_name: index_name,
@@ -1078,6 +1160,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the index failure before returning a stable write error.
         Lib.Debug.debug('MongoDB createIndex failed', {
           type: ERRORS.DATABASE_WRITE_FAILED.type,
           collection: collection,
@@ -1086,6 +1169,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           stack: error.stack
         });
 
+        // Return the stable write error without an index name.
         return {
           success: false,
           index_name: null,
@@ -1110,17 +1194,22 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     close: async function (instance) { // eslint-disable-line no-unused-vars
 
+      // Measure the connection teardown.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Close the client or translate a driver failure.
       try {
 
         // Close MongoDB client if it exists
+        // Leave an already closed client alone.
         if (!Lib.Utils.isNullOrUndefined(state.client)) {
+          // Close the live connection before clearing its references.
           await state.client.close();
           state.client = null;
           state.db = null;
         }
 
+        // Record the duration of the completed teardown.
         Lib.Debug.performanceAuditLog('End', 'MongoDB close', start_ms);
 
         // Return successful response
@@ -1131,6 +1220,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the close failure before returning a stable error.
         Lib.Debug.debug('MongoDB close failed', {
           type: ERRORS.DATABASE_CONNECTION_FAILED.type,
           message: error.message,
@@ -1165,6 +1255,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     loadAdapter: function () {
 
       // MongoClient class (shared across instances)
+      // Load the shared constructor only on first use.
       if (Lib.Utils.isNullOrUndefined(MongoClient)) {
         MongoClient = require('mongodb').MongoClient;
       }
@@ -1181,6 +1272,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     initIfNot: async function (instance) {
 
       // Already built
+      // Reuse the connected client for this instance.
       if (!Lib.Utils.isNullOrUndefined(state.client)) {
         return;
       }
@@ -1188,6 +1280,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Adapter must be loaded before client creation
       _MongoDB.loadAdapter();
 
+      // Start measuring client connection setup.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
       // Build MongoClient with connection pooling options
@@ -1207,6 +1300,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // every request on a runtime that must not be left holding handles.
       Lib.Instance.addProcessCleanupRoutine(instance, MongoDB.close);
 
+      // Record the connected client and selected database.
       Lib.Debug.performanceAuditLog('End', 'MongoDB Client', start_ms);
       Lib.Debug.info('MongoDB Client Initialized', {
         database: CONFIG.DATABASE_NAME
