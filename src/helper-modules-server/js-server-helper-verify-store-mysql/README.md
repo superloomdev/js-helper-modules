@@ -3,13 +3,13 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
 [![Node.js 24+](https://img.shields.io/badge/Node.js-24%2B-brightgreen.svg)](https://nodejs.org) 
 
-A MySQL / MariaDB-backed implementation of the [helper-verify](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-verify) module's storage contract. Configure and instantiate this adapter independently, then pass the ready-to-use store object to the parent's `Store` config; the Verify module's calling shape stays identical regardless of which storage backend is active. Part of [Superloom](https://superloom.dev).
+A MySQL / MariaDB-backed implementation of the [helper-verify](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-verify) module's storage contract. Configure and instantiate this adapter independently, then pass the ready-to-use store object to the parent's `Store` config; the Verify module's calling shape stays identical regardless of which storage backend is active. Part of [Superloom](https://superloom.dev).
 
 ## What This Is
 
 A thin layer between the Verify parent module and a MySQL verification table. Well-suited for production deployments on MySQL or MariaDB stacks requiring InnoDB transactions, connection pooling, and utf8mb4 character support.
 
-The adapter cannot stand alone. It is always loaded together with the Verify parent and the [`helper-sql-mysql`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-sql-mysql) driver helper.
+The adapter cannot stand alone. It is always loaded together with the Verify parent and the [`helper-sql-mysql`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-sql-mysql) driver helper.
 
 ## Why Use This Module
 
@@ -25,10 +25,10 @@ The adapter cannot stand alone. It is always loaded together with the Verify par
 
 This adapter is part of the `verify-store-*` family. Every sibling implements the same store contract. Swap by changing one config value; the rest of your code keeps working.
 
-- [`helper-verify-store-sqlite`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-verify-store-sqlite) - SQLite (embedded, zero-network, dev/test)
-- [`helper-verify-store-postgres`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-verify-store-postgres) - PostgreSQL
-- [`helper-verify-store-mongodb`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-verify-store-mongodb) - MongoDB
-- [`helper-verify-store-dynamodb`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-verify-store-dynamodb) - AWS DynamoDB
+- [`helper-verify-store-sqlite`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-verify-store-sqlite) - SQLite (embedded, zero-network, dev/test)
+- [`helper-verify-store-postgres`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-verify-store-postgres) - PostgreSQL
+- [`helper-verify-store-mongodb`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-verify-store-mongodb) - MongoDB
+- [`helper-verify-store-dynamodb`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-verify-store-dynamodb) - AWS DynamoDB
 
 ## Aligned with Superloom Philosophy
 
@@ -36,11 +36,11 @@ If your project is built on Superloom conventions (the same loader pattern, the 
 
 ## Extended Documentation
 
-- [API reference](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-verify-store-mysql/docs/api.md). The store contract this adapter implements and MySQL-specific semantics
-- [Configuration](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-verify-store-mysql/docs/configuration.md). `STORE_CONFIG` keys, peer dependencies, environment variables, testing tier
-- [Schema](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-verify-store-mysql/docs/schema.md). DDL, identifier quoting, UPSERT semantics, inlined index strategy
-- [Cleanup](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-verify-store-mysql/docs/cleanup.md). MySQL has no native TTL; scheduled cleanup is required
-- [Verify parent module](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-verify). The data model, error catalog, and Verify-side configuration this adapter plugs into
+- [API reference](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-verify-store-mysql/docs/api.md). The store contract this adapter implements and MySQL-specific semantics
+- [Configuration](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-verify-store-mysql/docs/configuration.md). `STORE_CONFIG` keys, peer dependencies, environment variables, testing tier
+- [Schema](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-verify-store-mysql/docs/schema.md). DDL, identifier quoting, UPSERT semantics, inlined index strategy
+- [Cleanup](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-verify-store-mysql/docs/cleanup.md). MySQL has no native TTL; scheduled cleanup is required
+- [Verify parent module](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-verify). The data model, error catalog, and Verify-side configuration this adapter plugs into
 
 ## Adding to Your Project
 
@@ -60,7 +60,7 @@ It expects three modules in the `Lib` container supplied by the application (Uti
 |---|---|---|
 | Contract + Integration | MySQL via Docker Compose | [![Test](https://github.com/superloomdev/js-helper-modules/actions/workflows/ci-publish-helper-modules.yml/badge.svg?branch=main)](https://github.com/superloomdev/js-helper-modules/actions/workflows/ci-publish-helper-modules.yml) |
 
-Docker lifecycle is fully automatic - `npm test` from `_test/` starts the service on a free host port, runs the tests and stops the service. Test runtime details live in [Configuration - Testing Tier](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-verify-store-mysql/docs/configuration.md#testing-tier).
+Docker lifecycle is fully automatic - `npm test` from `_test/` starts the service on a free host port, runs the tests and stops the service. Test runtime details live in [Configuration - Testing Tier](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-verify-store-mysql/docs/configuration.md#testing-tier).
 
 ## License
 

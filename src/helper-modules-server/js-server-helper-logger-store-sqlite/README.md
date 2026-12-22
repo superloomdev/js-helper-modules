@@ -3,13 +3,13 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
 [![Node.js 24+](https://img.shields.io/badge/Node.js-24%2B-brightgreen.svg)](https://nodejs.org) 
 
-A SQLite-backed implementation of the [helper-logger](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-logger) module's storage contract. Fully independent - construct it first with its own config, then pass it as `CONFIG.Store` to the Logger parent. The Logger's calling shape stays identical regardless of which storage backend is active. Part of [Superloom](https://superloom.dev).
+A SQLite-backed implementation of the [helper-logger](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-logger) module's storage contract. Fully independent - construct it first with its own config, then pass it as `CONFIG.Store` to the Logger parent. The Logger's calling shape stays identical regardless of which storage backend is active. Part of [Superloom](https://superloom.dev).
 
 ## What This Is
 
 A thin layer between the Logger parent module and a SQLite log table. SQLite runs in-process through Node's built-in `node:sqlite` module - no external database, no network round-trip. Well-suited for offline-first applications, single-node deployments, command-line audit trails, and ephemeral test fixtures.
 
-It is always used together with the Logger parent and the [`helper-sql-sqlite`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-sql-sqlite) driver helper.
+It is always used together with the Logger parent and the [`helper-sql-sqlite`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-sql-sqlite) driver helper.
 
 ## Why Use This Module
 
@@ -27,10 +27,10 @@ It is always used together with the Logger parent and the [`helper-sql-sqlite`](
 
 This adapter is part of the `logger-store-*` family. Every sibling implements the same store contract. Swap by changing one config value; the rest of your code keeps working.
 
-- [`helper-logger-store-postgres`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-logger-store-postgres) - PostgreSQL
-- [`helper-logger-store-mysql`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-logger-store-mysql) - MySQL or MariaDB
-- [`helper-logger-store-mongodb`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-logger-store-mongodb) - MongoDB
-- [`helper-logger-store-dynamodb`](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-logger-store-dynamodb) - AWS DynamoDB
+- [`helper-logger-store-postgres`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-logger-store-postgres) - PostgreSQL
+- [`helper-logger-store-mysql`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-logger-store-mysql) - MySQL or MariaDB
+- [`helper-logger-store-mongodb`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-logger-store-mongodb) - MongoDB
+- [`helper-logger-store-dynamodb`](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-logger-store-dynamodb) - AWS DynamoDB
 
 ## Aligned with Superloom Philosophy
 
@@ -38,11 +38,11 @@ If your project is built on Superloom conventions (the same loader pattern, the 
 
 ## Extended Documentation
 
-- [API reference](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-logger-store-sqlite/docs/api.md). The store contract this adapter implements and SQLite-specific semantics
-- [Configuration](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-logger-store-sqlite/docs/configuration.md). Config keys, peer dependencies, environment variables, testing tier
-- [Schema](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-logger-store-sqlite/docs/schema.md). DDL, identifier quoting, index strategy, persistent vs. TTL records
-- [Cleanup](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-logger-store-sqlite/docs/cleanup.md). SQLite has no native TTL; scheduled cleanup is required for file-backed deployments
-- [Logger parent module](https://github.com/superloomdev/superloom/tree/main/src/helper-modules-server/js-server-helper-logger). The data model, error catalog, and Logger-side configuration this adapter plugs into
+- [API reference](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-logger-store-sqlite/docs/api.md). The store contract this adapter implements and SQLite-specific semantics
+- [Configuration](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-logger-store-sqlite/docs/configuration.md). Config keys, peer dependencies, environment variables, testing tier
+- [Schema](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-logger-store-sqlite/docs/schema.md). DDL, identifier quoting, index strategy, persistent vs. TTL records
+- [Cleanup](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-logger-store-sqlite/docs/cleanup.md). SQLite has no native TTL; scheduled cleanup is required for file-backed deployments
+- [Logger parent module](https://github.com/superloomdev/js-helper-modules/tree/main/src/helper-modules-server/js-server-helper-logger). The data model, error catalog, and Logger-side configuration this adapter plugs into
 
 ## Adding to Your Project
 
@@ -71,7 +71,7 @@ The `helper-sql-sqlite` driver helper is a peer dependency. Inject it via `share
 |---|---|---|
 | Contract + Integration | SQLite (`:memory:`, in-process via `node:sqlite`) | [![Test](https://github.com/superloomdev/js-helper-modules/actions/workflows/ci-publish-helper-modules.yml/badge.svg?branch=main)](https://github.com/superloomdev/js-helper-modules/actions/workflows/ci-publish-helper-modules.yml) |
 
-Tests run fully in-process; no Docker, no service to provision. Test runtime details live in [Configuration - Testing Tier](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-logger-store-sqlite/docs/configuration.md#testing-tier).
+Tests run fully in-process; no Docker, no service to provision. Test runtime details live in [Configuration - Testing Tier](https://github.com/superloomdev/js-helper-modules/blob/main/src/helper-modules-server/js-server-helper-logger-store-sqlite/docs/configuration.md#testing-tier).
 
 ## License
 
