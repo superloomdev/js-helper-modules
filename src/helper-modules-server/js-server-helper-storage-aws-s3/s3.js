@@ -693,7 +693,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         Lib.Debug.performanceAuditLog('End', 'S3 DeleteObjects (' + chunk_keys.length + ')', start_ms);
 
         // Recurse for remaining keys if any
-        if (remaining_keys.length > 0) {
+        if (!Lib.Utils.isEmptyArray(remaining_keys)) {
           const next = await S3.deleteFiles(instance, bucket, remaining_keys);
           return {
             success: next.success,
