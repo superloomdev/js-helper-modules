@@ -450,7 +450,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       sql += ' AND ' + Q('entity_type') + ' = ?'; values.push(query.entity_type);
       sql += ' AND ' + Q('entity_id') + ' = ?'; values.push(query.entity_id);
 
-      if (query.actions && query.actions.length > 0) {
+      if (query.actions && query.actions.length > 0) { // eslint-disable-line superloom/utils-primitives -- The caller-provided actions filter has not been checked as an array.
         const placeholders = query.actions.map(function () {
           return '?';
         }).join(', ');
