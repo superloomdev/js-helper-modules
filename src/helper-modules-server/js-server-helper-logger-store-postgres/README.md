@@ -67,7 +67,7 @@ Do not vendor the source or use it as a local file dependency. The published pac
 |---|---|---|
 | Contract + Integration | PostgreSQL via Docker Compose | [![Test](https://github.com/superloomdev/js-helper-modules/actions/workflows/ci-publish-helper-modules.yml/badge.svg?branch=main)](https://github.com/superloomdev/js-helper-modules/actions/workflows/ci-publish-helper-modules.yml) |
 
-Docker lifecycle is fully automatic - `npm test` from `_test/` manages `pretest`/`posttest`. Test runtime details live in [Configuration - Testing Tier](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-logger-store-postgres/docs/configuration.md#testing-tier).
+Docker lifecycle is fully automatic - `npm test` from `_test/` starts the service on a free host port, runs the tests and stops the service. Test runtime details live in [Configuration - Testing Tier](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-logger-store-postgres/docs/configuration.md#testing-tier).
 
 ## License
 
