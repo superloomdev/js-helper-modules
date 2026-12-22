@@ -63,6 +63,7 @@ export default function loader (shared_libs, config) {
     client: null
   };
 
+  // Build the public signer around this instance's client and dependencies.
   return createInterface(Lib, CONFIG, ERRORS, Validators, state);
 
 };///////////////////////////// Module-Loader END ///////////////////////////////
@@ -114,6 +115,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure options object exists
       options = options || {};
 
+      // Sign a PUT request and translate failures into the module's error catalog.
       try {
 
         // Create S3 PUT command for presigned URL generation
@@ -128,6 +130,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           expiresIn: options.expiresIn || CONFIG.UPLOAD_URL_EXPIRY
         });
 
+        // Record the completed upload signing request.
         Lib.Debug.debug('S3 PUT upload URL generated', { bucket: bucket, key: key });
 
         // Return successful response with empty fields for PUT uploads
@@ -140,6 +143,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Record the signing failure before returning a stable storage error.
         Lib.Debug.debug('S3 PUT upload URL failed', {
           type: ERRORS.STORAGE_URL_GENERATION_FAILED.type,
           bucket: bucket,
@@ -185,6 +189,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure options object exists
       options = options || {};
 
+      // Sign a GET request and translate failures into the module's error catalog.
       try {
 
         // Build S3 GET command parameters
@@ -206,6 +211,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           expiresIn: options.expiresIn || CONFIG.DOWNLOAD_URL_EXPIRY
         });
 
+        // Record the completed download signing request.
         Lib.Debug.debug('S3 download URL generated', { bucket: bucket, key: key });
 
         // Return successful response
@@ -217,6 +223,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Record the signing failure before returning a stable storage error.
         Lib.Debug.debug('S3 download URL failed', {
           type: ERRORS.STORAGE_URL_GENERATION_FAILED.type,
           bucket: bucket,
@@ -264,6 +271,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure options object exists
       options = options || {};
 
+      // Sign the upload request and return the fields needed by the form.
       try {
 
         // Create S3 PUT command for presigned URL generation (same as PUT for POST)
@@ -278,6 +286,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           expiresIn: options.expiresIn || CONFIG.UPLOAD_URL_EXPIRY
         });
 
+        // Record the completed form upload signing request.
         Lib.Debug.debug('S3 POST upload URL generated', { bucket: bucket, key: key });
 
         // Return successful response with form fields for POST uploads
@@ -293,6 +302,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Record the signing failure before returning a stable storage error.
         Lib.Debug.debug('S3 POST upload URL failed', {
           type: ERRORS.STORAGE_URL_GENERATION_FAILED.type,
           bucket: bucket,
@@ -333,18 +343,22 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     initSDK: function (Lib, CONFIG, state) {
 
+      // Keep the already initialized client for this signer instance.
       if (state.client !== null) {
         return;
       }
 
+      // Load the signing adapters only when the first URL is requested.
       const { S3Client: S3ClientClass, PutObjectCommand: PutCmd, GetObjectCommand: GetCmd } = require('@aws-sdk/client-s3');
       const { getSignedUrl: getSigned } = require('@aws-sdk/s3-request-presigner');
 
+      // Share the stateless SDK adapters across signer instances.
       S3Client = S3ClientClass;
       PutObjectCommand = PutCmd;
       GetObjectCommand = GetCmd;
       getSignedUrl = getSigned;
 
+      // Start from the configured region before adding optional connection details.
       const clientConfig = { region: CONFIG.REGION };
 
       // Add credentials if provided
@@ -361,6 +375,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         clientConfig.forcePathStyle = CONFIG.FORCE_PATH_STYLE || false;
       }
 
+      // Hold the configured client for subsequent signing requests.
       state.client = new S3Client(clientConfig);
 
     }
