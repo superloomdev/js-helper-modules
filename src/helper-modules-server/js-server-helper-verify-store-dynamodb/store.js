@@ -381,9 +381,11 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // Batch-delete the expired keys in one round-trip
       const keysByTable = {};
       keysByTable[CONFIG.TABLE_NAME] = scan_result.items.map(function (item) {
+        // Return the composite key for this expired record.
         return { namespace: item.namespace, id: item.id };
       });
 
+      // Delete the expired records using their collected keys.
       const delete_result = await Lib.DynamoDB.batchDeleteRecords(
         instance,
         keysByTable
@@ -414,6 +416,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
   };////////////////////////////// Public Functions END ////////////////////////
 
+  // Expose the configured verification store.
   return Store;
 
 };///////////////////////////// createInterface END /////////////////////////////
