@@ -62,6 +62,7 @@ export default function loader (shared_libs, config) {
     pool: null
   };
 
+  // Expose the query and lifecycle operations for this pool.
   return createInterface(Lib, CONFIG, ERRORS, Validators, state);
 
 };/////////////////////////// Module-Loader END /////////////////////////////////
@@ -123,6 +124,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         };
       }
 
+      // Shape the successful rows for the caller.
       const rows = res.rows;
 
       // 0 rows -> result is null
@@ -147,6 +149,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       // Single row -> scalar if only one column, otherwise the row object
       const keys = Object.keys(rows[0]);
+
+      // Unwrap one column as a scalar.
       if (keys.length === 1) {
         return {
           success: true,
@@ -156,6 +160,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         };
       }
 
+      // Preserve the full record when it has multiple columns.
       return {
         success: true,
         result: rows[0],
@@ -270,6 +275,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Pick the first column of the row
       const keys = Object.keys(result.row);
 
+      // Return the first value, or null for a row without columns.
       return {
         success: true,
         value: !Lib.Utils.isEmptyArray(keys) ? result.row[keys[0]] : null,
@@ -335,14 +341,18 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       // Array - run in a transaction. Normalize to { sql, params } first.
       const statements = sql.map(function (entry) {
+        // Wrap a plain SQL string with an empty parameter list.
         if (Lib.Utils.isString(entry)) {
           return { sql: entry, params: [] };
         }
+        // Preserve the parameters of a structured statement.
         return { sql: entry.sql, params: entry.params || [] };
       });
 
+      // Run the normalized statements as one transaction.
       const res = await _MySQL.transaction(instance, statements);
 
+      // Return the transaction error without partial counts.
       if (!res.success) {
         return {
           success: false,
@@ -357,15 +367,20 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       let affected_rows = 0;
       let insert_id = null;
 
+      // Combine the result metadata from every statement.
       res.results.forEach(function (r) {
+        // Sum the counts from each successful statement.
         if (r && typeof r === 'object' && !Array.isArray(r)) {
+          // Include the number of changed rows in the batch total.
           affected_rows += r.affectedRows || 0;
+          // Keep the most recent generated ID for the caller.
           if (r.insertId) {
             insert_id = r.insertId;
           }
         }
       });
 
+      // Return the combined affected-row count and last inserted ID.
       return {
         success: true,
         affected_rows: affected_rows,
@@ -398,7 +413,9 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     buildQuery: function (sql, params) {
 
+      // Load the SQL formatter before compiling placeholders.
       _MySQL.loadAdapter();
+      // Return the escaped SQL statement.
       return MySQLDriver.format(sql, params);
 
     },
@@ -423,7 +440,9 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     buildRawText: function (str) {
 
+      // Load the formatter before marking a trusted fragment.
       _MySQL.loadAdapter();
+      // Return the fragment as a raw SQL value.
       return MySQLDriver.raw(str);
 
     },
@@ -440,16 +459,20 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     buildMultiCondition: function (data, multi_operator) {
 
+      // Load the formatter used for each equality fragment.
       _MySQL.loadAdapter();
 
+      // Choose the caller's join operator or default to AND.
       const operator = multi_operator || 'AND';
 
       // One `?? = ?` fragment per key
       const list = [];
       Object.keys(data).forEach(function (key) {
+        // Escape this column and its matching value.
         list.push(MySQLDriver.format(' ?? = ? ', [key, data[key]]));
       });
 
+      // Join the formatted conditions in input order.
       return list.join(' ' + operator + ' ');
 
     },
@@ -474,20 +497,25 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         return;
       }
 
+      // Log the start of the pool shutdown.
       Lib.Debug.debug('MySQL: Closing pool', { timeout: CONFIG.CLOSE_TIMEOUT_MS });
 
       // Try a graceful close first
       const graceful = state.pool.end().then(function () {
+        // Signal that the pool drained before the timeout.
         return 'graceful';
       });
 
       // Fallback: race the graceful close against the configured timeout
       const timeoutPromise = new Promise(function (resolve) {
+        // Resolve this timer when graceful shutdown exceeds its limit.
         setTimeout(function () {
+          // Signal that the graceful close took too long.
           resolve('timeout');
         }, CONFIG.CLOSE_TIMEOUT_MS);
       });
 
+      // Wait for either the pool drain or the timeout.
       const result = await Promise.race([graceful, timeoutPromise]);
 
       // Fall back to force-destroy if graceful close ran past the timeout
@@ -498,6 +526,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         Lib.Debug.debug('MySQL: Pool closed gracefully');
       }
 
+      // Clear the pool reference after shutdown completes.
       state.pool = null;
 
     },
@@ -535,8 +564,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Build pool on first call
       _MySQL.initIfNot(instance);
 
+      // Measure the checked-out connection request.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Borrow a client or return a connection error.
       try {
 
         // Pull a connection out of the pool. Caller must release() it later.
@@ -545,11 +576,14 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         // Register for request-scoped release so a caller that forgets
         // releaseClient() still returns the connection when the request ends.
         Lib.Instance.addInstanceCleanupRoutine(instance, async function () {
+          // Return the borrowed connection when its request ends.
           MySQL.releaseClient(instance, client);
         });
 
+        // Record the duration of the completed checkout.
         Lib.Debug.performanceAuditLog('End', 'MySQL getClient', start_ms);
 
+        // Give the caller the dedicated connection.
         return {
           success: true,
           client: client,
@@ -558,6 +592,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the checkout failure before returning a stable error.
         Lib.Debug.debug('MySQL getClient failed', {
           type: ERRORS.DATABASE_CONNECTION_FAILED.type,
           message: error.message,
@@ -565,6 +600,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           stack: error.stack
         });
 
+        // Return no client with the connection catalog error.
         return {
           success: false,
           client: null,
@@ -588,7 +624,9 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     releaseClient: function (instance, client) {
 
+      // Release only a live client with a release method.
       if (client && Lib.Utils.isFunction(client.release)) {
+        // Ignore a duplicate release instead of failing request cleanup.
         try {
           client.release();
         } catch {
@@ -604,6 +642,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
   //////////////////////////Private Functions START//////////////////////////////
 
+  // Keep adapter loading and SQL execution behind this instance.
   const _MySQL = { // Private functions accessible within this instance only
 
     // ~~~~~~~~~~~~~~~~~~~~ Adapter and Pool Lifecycle ~~~~~~~~~~~~~~~~~~~~
@@ -639,6 +678,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     initIfNot: function (instance) {
 
       // Already built
+      // Reuse this instance's existing pool.
       if (!Lib.Utils.isNullOrUndefined(state.pool)) {
         return;
       }
@@ -646,6 +686,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Adapter must be loaded before pool creation
       _MySQL.loadAdapter();
 
+      // Start measuring pool initialization.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
       // Driver options resolved from the merged CONFIG
@@ -670,9 +711,11 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       };
 
       // SSL for managed databases. Pass `true` for defaults or an object for custom options.
+      // Select strict TLS when SSL is explicitly enabled.
       if (CONFIG.SSL === true) {
         options.ssl = { rejectUnauthorized: true };
       } else if (CONFIG.SSL && typeof CONFIG.SSL === 'object') {
+        // Otherwise use the caller's TLS settings.
         options.ssl = CONFIG.SSL;
       }
 
@@ -689,9 +732,11 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // errors (server-side timeout, network blip) is logged and discarded
       // rather than surfacing as an unhandled emitter error.
       state.pool.on('error', function (err) {
+        // Log idle errors without ending the process.
         Lib.Debug.debug('MySQL idle client error', { error: err.message });
       });
 
+      // Record pool startup and its connection settings.
       Lib.Debug.performanceAuditLog('End', 'MySQL Pool', start_ms);
       Lib.Debug.info('MySQL Pool Initialized', {
         host: CONFIG.HOST,
@@ -710,21 +755,27 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     destroyPool: function () {
 
+      // Do nothing if the pool has already been cleared.
       if (Lib.Utils.isNullOrUndefined(state.pool)) {
         return;
       }
 
+      // Best-effort destroy of both checked-out and idle connections.
       try {
         // Reach into the pool internals and destroy every connection
+        // Tear down checked-out connections exposed by the driver.
         if (Array.isArray(state.pool._allConnections)) {
           state.pool._allConnections.forEach(function (conn) {
+            // Destroy only a live connection with this capability.
             if (conn && typeof conn.destroy === 'function') {
               conn.destroy();
             }
           });
         }
+        // Tear down idle connections exposed by the driver.
         if (Array.isArray(state.pool._freeConnections)) {
           state.pool._freeConnections.forEach(function (conn) {
+            // Destroy only a live connection with this capability.
             if (conn && typeof conn.destroy === 'function') {
               conn.destroy();
             }
@@ -756,13 +807,16 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Build pool on first call
       _MySQL.initIfNot(instance);
 
+      // Measure the query through its driver response.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Execute the query or translate a driver failure.
       try {
 
         // Run the query. The pool checks out and releases a connection automatically.
         const [result] = await state.pool.query(sql, params || []);
 
+        // Record the duration of the completed query.
         Lib.Debug.performanceAuditLog('End', 'MySQL Query', start_ms);
 
         // SELECT returns an array of rows; DML returns a ResultSetHeader object
@@ -781,6 +835,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the query failure before returning a stable error.
         Lib.Debug.debug('MySQL query failed', {
           type: ERRORS.DATABASE_QUERY_FAILED.type,
           message: error.message,
@@ -788,6 +843,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           stack: error.stack
         });
 
+        // Return no rows with the catalog error.
         return {
           success: false,
           rows: [],
@@ -857,8 +913,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Holds the checked-out connection so both success and error paths can release it
       let conn = null;
 
+      // Measure the entire atomic write.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Run all statements on one connection or roll back.
       try {
 
         // Check out a dedicated connection and open a transaction on it
@@ -867,7 +925,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
         // Run each statement sequentially on the same connection
         const results = [];
+
+        // Execute each statement within the open transaction.
         for (let i = 0; i < statements.length; i++) {
+          // Retain this statement's result for aggregation.
           const stmt = statements[i];
           const [rows] = await conn.query(stmt.sql, stmt.params || []);
           results.push(rows);
@@ -877,8 +938,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         await conn.commit();
         conn.release();
 
+        // Record the duration of the committed transaction.
         Lib.Debug.performanceAuditLog('End', 'MySQL Transaction', start_ms);
 
+        // Return the individual results from the committed batch.
         return {
           success: true,
           results: results,
@@ -888,13 +951,16 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       } catch (error) {
 
         // Roll back and release. Guard against rollback itself throwing.
+        // Roll back only when a connection was checked out.
         if (conn) {
+          // A failed rollback must not hide the original error.
           try {
             await conn.rollback();
           } catch { /* already failing - ignore */ }
           conn.release();
         }
 
+        // Log the transaction failure before returning a stable error.
         Lib.Debug.debug('MySQL transaction failed', {
           type: ERRORS.DATABASE_TRANSACTION_FAILED.type,
           message: error.message,
@@ -902,6 +968,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           stack: error.stack
         });
 
+        // Return no partial results with the catalog error.
         return {
           success: false,
           results: [],
