@@ -951,7 +951,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         Lib.Debug.performanceAuditLog('End', 'DynamoDB AddBatchRecords', start_ms);
 
         // If remaining items exist, recursively process them
-        if (Object.keys(remaining).length > 0) {
+        if (!Lib.Utils.isEmptyObject(remaining)) {
           return DynamoDB.batchWriteRecords(instance, remaining);
         }
 
@@ -1039,7 +1039,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         Lib.Debug.performanceAuditLog('End', 'DynamoDB DeleteBatchRecords', start_ms);
 
         // If remaining keys exist, recursively process them
-        if (Object.keys(remaining).length > 0) {
+        if (!Lib.Utils.isEmptyObject(remaining)) {
           return DynamoDB.batchDeleteRecords(instance, remaining);
         }
 
