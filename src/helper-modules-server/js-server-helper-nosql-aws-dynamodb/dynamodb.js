@@ -59,6 +59,7 @@ export default function loader (shared_libs, config) {
     client: null
   };
 
+  // Expose this instance's record and table operations.
   return createInterface(Lib, CONFIG, ERRORS, Validators, state);
 
 };///////////////////////////// Module-Loader END ///////////////////////////////
@@ -98,6 +99,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     buildAddRecordCommand: function (table, data) {
 
+      // Return the table and item for a write request.
       return {
         TableName: table,
         Item: data
@@ -116,6 +118,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     buildDeleteRecordCommand: function (table, key) {
 
+      // Return the table and key for a delete request.
       return {
         TableName: table,
         Key: key
@@ -152,7 +155,9 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       // Iterate all keys to be SET (updated with new values)
       // Uses #n1, #n2 for names and :v1, :v2 for values to avoid reserved word conflicts
+      // Build a safe assignment for each updated attribute.
       for (const set_key in update_data) {
+        // Reserve an alias and value for this updated attribute.
         count++;
         names['#n' + count] = set_key;
         values[':v' + count] = update_data[set_key];
@@ -160,7 +165,9 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       }
 
       // Iterate all keys to be INCREMENTED
+      // Build a safe increment for each named attribute.
       for (const inc_key in increment) {
+        // Reserve an alias and amount for this increment.
         count++;
         names['#n' + count] = inc_key;
         values[':v' + count] = increment[inc_key];
@@ -168,7 +175,9 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       }
 
       // Iterate all keys to be DECREMENTED
+      // Build a safe decrement for each named attribute.
       for (const dec_key in decrement) {
+        // Reserve an alias and amount for this decrement.
         count++;
         names['#n' + count] = dec_key;
         values[':v' + count] = decrement[dec_key];
@@ -182,8 +191,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       // Build REMOVE clause from remove_keys (also use name aliases for safety)
       if (!Lib.Utils.isEmpty(remove_keys)) {
+        // Collect the aliases of fields to remove.
         const remove_aliases = [];
         remove_keys.forEach(function (rk) {
+          // Assign a safe alias to this removed attribute.
           count++;
           names['#n' + count] = rk;
           remove_aliases.push('#n' + count);
@@ -209,6 +220,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         service_params.ReturnValues = return_state;
       }
 
+      // Return the update expression with its names and bound values.
       return service_params;
 
     },
@@ -230,8 +242,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure DynamoDB client is initialized
       _DynamoDB.initIfNot();
 
+      // Measure the write through the service response.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Submit the record or translate a service failure.
       try {
 
         // Send pre-built Put command
@@ -241,6 +255,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         // Log operation performance
         Lib.Debug.performanceAuditLog('End', 'DynamoDB Put - ' + service_params.TableName, start_ms);
 
+        // Report that the record was stored.
         return {
           success: true,
           error: null
@@ -248,6 +263,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the write failure before returning a stable error.
         Lib.Debug.debug('DynamoDB writeRecord failed', {
           type: ERRORS.DATABASE_WRITE_FAILED.type,
           table: service_params.TableName,
@@ -256,6 +272,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           stack: error.stack
         });
 
+        // Return the catalog error without service details.
         return {
           success: false,
           error: ERRORS.DATABASE_WRITE_FAILED
@@ -279,8 +296,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure DynamoDB client is initialized
       _DynamoDB.initIfNot();
 
+      // Measure the delete through the service response.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Remove the record or translate a service failure.
       try {
 
         // Send pre-built Delete command
@@ -290,6 +309,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         // Log operation performance
         Lib.Debug.performanceAuditLog('End', 'DynamoDB Delete - ' + service_params.TableName, start_ms);
 
+        // Report that the record was removed.
         return {
           success: true,
           error: null
@@ -297,6 +317,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the delete failure before returning a stable error.
         Lib.Debug.debug('DynamoDB deleteRecord failed', {
           type: ERRORS.DATABASE_DELETE_FAILED.type,
           table: service_params.TableName,
@@ -305,6 +326,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           stack: error.stack
         });
 
+        // Return the catalog error without service details.
         return {
           success: false,
           error: ERRORS.DATABASE_DELETE_FAILED
@@ -328,8 +350,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure DynamoDB client is initialized
       _DynamoDB.initIfNot();
 
+      // Measure the update through the service response.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Update the record or translate a service failure.
       try {
 
         // Send pre-built Update command
@@ -348,6 +372,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the update failure before returning a stable error.
         Lib.Debug.debug('DynamoDB updateRecord failed', {
           type: ERRORS.DATABASE_UPDATE_FAILED.type,
           table: service_params.TableName,
@@ -356,6 +381,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           stack: error.stack
         });
 
+        // Return the catalog error without service details.
         return {
           success: false,
           attributes: null,
@@ -388,15 +414,21 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure DynamoDB client is initialized
       _DynamoDB.initIfNot();
 
+      // Measure the read through the service response.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Fetch the record or translate a service failure.
       try {
 
         // Build Get command with optional consistent read
         const get_params = { TableName: table, Key: key };
+
+        // Request a consistent read only when explicitly selected.
         if (options && options.consistentRead === true) {
           get_params.ConsistentRead = true;
         }
+
+        // Send the configured lookup to the service.
         const command = new DynamoDBLib.GetCommand(get_params);
         const response = await state.client.send(command);
 
@@ -412,6 +444,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the read failure before returning a stable error.
         Lib.Debug.debug('DynamoDB getRecord failed', {
           type: ERRORS.DATABASE_READ_FAILED.type,
           table: table,
@@ -420,6 +453,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           stack: error.stack
         });
 
+        // Return a missing item with the catalog error.
         return {
           success: false,
           item: null,
@@ -471,8 +505,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure DynamoDB client is initialized
       _DynamoDB.initIfNot();
 
+      // Measure the conditional write through the service response.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Create the record only when its key is absent.
       try {
 
         // Extract the partition key attribute name for the condition expression
@@ -486,11 +522,13 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           ExpressionAttributeNames: { '#pk': pk_name }
         });
 
+        // Submit the conditional write to the service.
         await state.client.send(command);
 
         // Log operation performance
         Lib.Debug.performanceAuditLog('End', 'DynamoDB writeRecordIfNotExists - ' + table, start_ms);
 
+        // Report that the new record was applied.
         return {
           success: true,
           applied: true,
@@ -504,6 +542,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
           Lib.Debug.performanceAuditLog('End', 'DynamoDB writeRecordIfNotExists - ' + table, start_ms);
 
+          // Report an existing record as a successful no-op.
           return {
             success: true,
             applied: false,
@@ -512,6 +551,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
         }
 
+        // Log unexpected failures while keeping the response stable.
         Lib.Debug.debug('DynamoDB writeRecordIfNotExists failed', {
           type: ERRORS.DATABASE_WRITE_FAILED.type,
           table: table,
@@ -520,6 +560,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           stack: error.stack
         });
 
+        // Return a catalog error for the failed conditional write.
         return {
           success: false,
           applied: false,
@@ -603,8 +644,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure DynamoDB client is initialized
       _DynamoDB.initIfNot();
 
+      // Measure the query through the service response.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Fetch matching records or return a catalog error.
       try {
 
         // Build base query params with partition key condition
@@ -663,6 +706,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           ? response.LastEvaluatedKey
           : null;
 
+        // Return the items and cursor for pagination.
         return {
           success: true,
           items: response.Items || [],
@@ -673,6 +717,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the query failure before returning a stable error.
         Lib.Debug.debug('DynamoDB query failed', {
           type: ERRORS.DATABASE_QUERY_FAILED.type,
           table: table,
@@ -681,6 +726,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           stack: error.stack
         });
 
+        // Return no results with the catalog error.
         return {
           success: false,
           items: [],
@@ -709,6 +755,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       const query_params = Object.assign({}, params, { select: 'COUNT' });
       const result = await DynamoDB.query(instance, table, query_params);
 
+      // Return the count and status of the delegated query.
       return {
         success: result.success,
         count: result.count,
@@ -732,20 +779,25 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure DynamoDB client is initialized
       _DynamoDB.initIfNot();
 
+      // Measure the scan through the service response.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Scan the table or translate a service failure.
       try {
 
         // Build base scan params
         const service_params = { TableName: table };
 
         // Apply filter expression if provided
+        // Restrict the scan only when the caller provided a filter.
         if (filter) {
+          // Bind the filter expression and its names and values.
           service_params.FilterExpression = filter.expression;
           service_params.ExpressionAttributeNames = filter.names;
           service_params.ExpressionAttributeValues = filter.values;
         }
 
+        // Send the filtered scan to the service.
         // Send Scan command
         const command = new DynamoDBLib.ScanCommand(service_params);
         const response = await state.client.send(command);
@@ -753,6 +805,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         // Log operation performance
         Lib.Debug.performanceAuditLog('End', 'DynamoDB Scan - ' + table, start_ms);
 
+        // Return matching items and the service count.
         return {
           success: true,
           items: response.Items || [],
@@ -762,6 +815,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the scan failure before returning a stable error.
         Lib.Debug.debug('DynamoDB scan failed', {
           type: ERRORS.DATABASE_SCAN_FAILED.type,
           table: table,
@@ -770,6 +824,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           stack: error.stack
         });
 
+        // Return no items with the catalog error.
         return {
           success: false,
           items: [],
@@ -795,13 +850,16 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure DynamoDB client is initialized
       _DynamoDB.initIfNot();
 
+      // Measure the batch lookup through the service response.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Fetch records from the requested tables or report failure.
       try {
 
         // Build request items map from keys-by-table input
         const requestItems = {};
         Object.keys(keysByTable).forEach(function (table) {
+          // Associate this table with its requested keys.
           requestItems[table] = { Keys: keysByTable[table] };
         });
 
@@ -812,6 +870,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         // Log operation performance
         Lib.Debug.performanceAuditLog('End', 'DynamoDB BatchGet', start_ms);
 
+        // Return the records grouped by table.
         return {
           success: true,
           items: response.Responses || {},
@@ -820,6 +879,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the batch failure before returning a stable error.
         Lib.Debug.debug('DynamoDB batchGetRecords failed', {
           type: ERRORS.DATABASE_BATCH_FAILED.type,
           message: error.message,
@@ -827,6 +887,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           stack: error.stack
         });
 
+        // Return no records with the catalog error.
         return {
           success: false,
           items: {},
@@ -851,8 +912,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure DynamoDB client is initialized
       _DynamoDB.initIfNot();
 
+      // Measure the mixed batch through the service response.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Submit the mixed writes or return a catalog error.
       try {
 
         // Transform caller-friendly format into AWS BatchWrite format
@@ -865,6 +928,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         // Log operation performance
         Lib.Debug.performanceAuditLog('End', 'DynamoDB BatchWrite', start_ms);
 
+        // Return any items that the service did not process.
         return {
           success: true,
           unprocessed: response.UnprocessedItems || {},
@@ -873,6 +937,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the batch failure before returning a stable error.
         Lib.Debug.debug('DynamoDB batchWriteAndDeleteRecords failed', {
           type: ERRORS.DATABASE_BATCH_FAILED.type,
           message: error.message,
@@ -880,6 +945,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           stack: error.stack
         });
 
+        // Return no processed items with the catalog error.
         return {
           success: false,
           unprocessed: {},
@@ -906,6 +972,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure DynamoDB client is initialized
       _DynamoDB.initIfNot();
 
+      // Measure the batch write including recursive chunks.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
       // Split items into chunks of 25 and remaining
@@ -916,23 +983,28 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Iterate each table and split items within the 25-item limit
       Object.keys(itemsByTable).forEach(function (table) {
 
+        // Get the items belonging to this table.
         const items = itemsByTable[table];
 
+        // Save this table for a later chunk when the current one is full.
         if (available <= 0) {
         // No capacity left - entire table goes to remaining
           remaining[table] = items;
           return;
         }
 
+        // Fill the current chunk with all items that fit.
         if (items.length <= available) {
         // All items fit within available capacity
           chunk[table] = items.map(function (item) {
+            // Return this item as a put request.
             return { PutRequest: { Item: item } };
           });
           available -= items.length;
         } else {
         // Split: first part fits, rest goes to remaining
           chunk[table] = items.slice(0, available).map(function (item) {
+            // Return this fitting item as a put request.
             return { PutRequest: { Item: item } };
           });
           remaining[table] = items.slice(available);
@@ -941,6 +1013,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       });
 
+      // Send this chunk and continue with remaining records.
       try {
 
         // Send current chunk
@@ -951,10 +1024,12 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         Lib.Debug.performanceAuditLog('End', 'DynamoDB AddBatchRecords', start_ms);
 
         // If remaining items exist, recursively process them
+        // Continue writing the tables that did not fit in this chunk.
         if (!Lib.Utils.isEmptyObject(remaining)) {
           return DynamoDB.batchWriteRecords(instance, remaining);
         }
 
+        // Report success once every chunk has completed.
         return {
           success: true,
           error: null
@@ -962,6 +1037,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the batch failure before returning a stable error.
         Lib.Debug.debug('DynamoDB batchWriteRecords failed', {
           type: ERRORS.DATABASE_BATCH_FAILED.type,
           message: error.message,
@@ -969,6 +1045,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           stack: error.stack
         });
 
+        // Return the catalog error for the failed batch.
         return {
           success: false,
           error: ERRORS.DATABASE_BATCH_FAILED
@@ -994,6 +1071,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure DynamoDB client is initialized
       _DynamoDB.initIfNot();
 
+      // Measure the batch delete including recursive chunks.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
       // Split keys into chunks of 25 and remaining
@@ -1004,23 +1082,28 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Iterate each table and split keys within the 25-item limit
       Object.keys(keysByTable).forEach(function (table) {
 
+        // Get the keys belonging to this table.
         const keys = keysByTable[table];
 
+        // Save this table for a later chunk when the current one is full.
         if (available <= 0) {
         // No capacity left - entire table goes to remaining
           remaining[table] = keys;
           return;
         }
 
+        // Fill the current chunk with all keys that fit.
         if (keys.length <= available) {
         // All keys fit within available capacity
           chunk[table] = keys.map(function (key) {
+            // Return this key as a delete request.
             return { DeleteRequest: { Key: key } };
           });
           available -= keys.length;
         } else {
         // Split: first part fits, rest goes to remaining
           chunk[table] = keys.slice(0, available).map(function (key) {
+            // Return this fitting key as a delete request.
             return { DeleteRequest: { Key: key } };
           });
           remaining[table] = keys.slice(available);
@@ -1029,6 +1112,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       });
 
+      // Send this chunk and continue with remaining keys.
       try {
 
         // Send current chunk
@@ -1039,10 +1123,12 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         Lib.Debug.performanceAuditLog('End', 'DynamoDB DeleteBatchRecords', start_ms);
 
         // If remaining keys exist, recursively process them
+        // Continue deleting the tables that did not fit in this chunk.
         if (!Lib.Utils.isEmptyObject(remaining)) {
           return DynamoDB.batchDeleteRecords(instance, remaining);
         }
 
+        // Report success once every chunk has completed.
         return {
           success: true,
           error: null
@@ -1050,6 +1136,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the batch failure before returning a stable error.
         Lib.Debug.debug('DynamoDB batchDeleteRecords failed', {
           type: ERRORS.DATABASE_BATCH_FAILED.type,
           message: error.message,
@@ -1057,6 +1144,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           stack: error.stack
         });
 
+        // Return the catalog error for the failed batch.
         return {
           success: false,
           error: ERRORS.DATABASE_BATCH_FAILED
@@ -1088,15 +1176,20 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     createTable: async function (instance, table, params) {
 
+      // Initialize the client before sending control-plane commands.
       _DynamoDB.initIfNot();
 
+      // Translate the table's attribute definitions for the service.
       const attribute_definitions = params.attribute_definitions.map(function (a) {
+        // Return this attribute's service name and type.
         return { AttributeName: a.name, AttributeType: a.type };
       });
       const key_schema = params.key_schema.map(function (k) {
+        // Return this key's service name and role.
         return { AttributeName: k.name, KeyType: k.type };
       });
 
+      // Build the table definition with a default billing mode.
       const service_params = {
         TableName: table,
         AttributeDefinitions: attribute_definitions,
@@ -1104,11 +1197,14 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         BillingMode: params.billing_mode || 'PAY_PER_REQUEST'
       };
 
+      // Add secondary indexes only when the caller supplied them.
       if (!Lib.Utils.isEmpty(params.global_secondary_indexes)) {
         service_params.GlobalSecondaryIndexes = params.global_secondary_indexes.map(function (gsi) {
+          // Return this index with its key schema and projection.
           return {
             IndexName: gsi.name,
             KeySchema: gsi.key_schema.map(function (k) {
+              // Return the index key's service name and role.
               return { AttributeName: k.name, KeyType: k.type };
             }),
             Projection: { ProjectionType: gsi.projection_type || 'ALL' }
@@ -1116,24 +1212,29 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         });
       }
 
+      // Create the table or handle an already existing table.
       try {
 
         // DocumentClient passes through control-plane commands to the
         // underlying DynamoDBClient, so CreateTable works directly.
         const { CreateTableCommand } = require('@aws-sdk/client-dynamodb');
 
+        // Send the table definition to the service.
         const command = new CreateTableCommand(service_params);
         await state.client.send(command);
 
+        // Report that the table was created.
         return { success: true, already_exists: false, error: null };
 
       } catch (error) {
 
         // DynamoDB returns ResourceInUseException when the table already exists.
+        // Treat an existing table as an idempotent success.
         if (error.name === 'ResourceInUseException') {
           return { success: true, already_exists: true, error: null };
         }
 
+        // Log an unexpected create failure before returning a catalog error.
         Lib.Debug.debug('DynamoDB createTable failed', {
           type: ERRORS.DATABASE_TABLE_CREATE_FAILED.type,
           table: table,
@@ -1142,6 +1243,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           stack: error.stack
         });
 
+        // Return a stable error without exposing service details.
         return {
           success: false,
           already_exists: false,
@@ -1165,23 +1267,30 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     deleteTable: async function (instance, table) {
 
+      // Initialize the client before deleting the table.
       _DynamoDB.initIfNot();
 
+      // Delete the table or handle an already absent table.
       try {
 
+        // Load the table-management command only when needed.
         const { DeleteTableCommand } = require('@aws-sdk/client-dynamodb');
 
+        // Request deletion of the named table.
         const command = new DeleteTableCommand({ TableName: table });
         await state.client.send(command);
 
+        // Report that the table was deleted.
         return { success: true, already_absent: false, error: null };
 
       } catch (error) {
 
+        // Treat an absent table as an idempotent success.
         if (error.name === 'ResourceNotFoundException') {
           return { success: true, already_absent: true, error: null };
         }
 
+        // Log an unexpected delete failure before returning a catalog error.
         Lib.Debug.debug('DynamoDB deleteTable failed', {
           type: ERRORS.DATABASE_TABLE_DELETE_FAILED.type,
           table: table,
@@ -1190,6 +1299,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           stack: error.stack
         });
 
+        // Return a stable error without exposing service details.
         return {
           success: false,
           already_absent: false,
@@ -1220,30 +1330,38 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Ensure DynamoDB client is initialized
       _DynamoDB.initIfNot();
 
+      // Measure the atomic write through the service response.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Submit every action together or report a catalog error.
       try {
 
         // Build list of transaction items from pre-built command objects
         const transact_items = [];
 
         // Insert Put commands
+        // Include each requested record creation.
         if (!Lib.Utils.isEmpty(add_records)) {
           add_records.forEach(function (command) {
+            // Add this record as a transaction put.
             transact_items.push({ Put: command });
           });
         }
 
         // Insert Update commands
+        // Include each requested record update.
         if (!Lib.Utils.isEmpty(update_records)) {
           update_records.forEach(function (command) {
+            // Add this record as a transaction update.
             transact_items.push({ Update: command });
           });
         }
 
         // Insert Delete commands
+        // Include each requested record deletion.
         if (!Lib.Utils.isEmpty(delete_records)) {
           delete_records.forEach(function (command) {
+            // Add this record as a transaction delete.
             transact_items.push({ Delete: command });
           });
         }
@@ -1256,6 +1374,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         // Log operation performance
         Lib.Debug.performanceAuditLog('End', 'DynamoDB TransactWrite', start_ms);
 
+        // Report success after every action commits.
         return {
           success: true,
           error: null
@@ -1263,6 +1382,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the atomic write failure before returning a stable error.
         Lib.Debug.debug('DynamoDB transactWriteRecords failed', {
           type: ERRORS.DATABASE_TRANSACTION_FAILED.type,
           message: error.message,
@@ -1270,6 +1390,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           stack: error.stack
         });
 
+        // Return the catalog error without service details.
         return {
           success: false,
           error: ERRORS.DATABASE_TRANSACTION_FAILED
@@ -1303,11 +1424,13 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     buildBatchWriteRequestItems: function (requestsByTable) {
 
+      // Collect the translated requests under each table name.
       const requestItems = {};
 
       // Iterate each table and transform its requests
       Object.keys(requestsByTable).forEach(function (table) {
 
+        // Convert and filter the requests for this table.
         requestItems[table] = requestsByTable[table].map(function (req) {
 
           // Put request - insert or replace an item
@@ -1327,6 +1450,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       });
 
+      // Return the service-ready batch request map.
       return requestItems;
 
     },
@@ -1371,6 +1495,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Adapter must be loaded before client creation
       _DynamoDB.loadAdapter();
 
+      // Start measuring the client initialization.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
       // Base client options - region and retry config
@@ -1405,6 +1530,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Wrap base client in Document Client for simplified data access
       state.client = DynamoDBLib.DynamoDBDocumentClient.from(base_client, document_options);
 
+      // Record the completed client startup and its connection settings.
       Lib.Debug.performanceAuditLog('End', 'DynamoDB Client', start_ms);
       Lib.Debug.info('DynamoDB Client Initialized', {
         region: CONFIG.REGION,
