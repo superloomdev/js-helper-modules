@@ -29,6 +29,7 @@ export default function loader (Lib, errors) {
 
 function Validators (Lib, errors) { // eslint-disable-line no-unused-vars
 
+  // Return the configuration validator
   return {
 
     /********************************************************************
@@ -71,6 +72,8 @@ function Validators (Lib, errors) { // eslint-disable-line no-unused-vars
 
       // EHLO_FQDN must be null or a non-empty string
       if (!Lib.Utils.isNullOrUndefined(config.EHLO_FQDN)) {
+
+        // Reject a supplied greeting name unless it is a non-empty string
         if (!Lib.Utils.isString(config.EHLO_FQDN) || Lib.Utils.isEmptyString(config.EHLO_FQDN)) {
           throw new TypeError('[helper-validate-email] EHLO_FQDN must be null or a non-empty string');
         }
@@ -78,10 +81,16 @@ function Validators (Lib, errors) { // eslint-disable-line no-unused-vars
 
       // DNS_SERVERS must be null or an array of non-empty strings
       if (!Lib.Utils.isNullOrUndefined(config.DNS_SERVERS)) {
+
+        // Require at least one entry when DNS servers are supplied
         if (!Array.isArray(config.DNS_SERVERS) || Lib.Utils.isEmptyArray(config.DNS_SERVERS)) {
           throw new TypeError('[helper-validate-email] DNS_SERVERS must be null or a non-empty array');
         }
+
+        // Check each server address
         for (let i = 0; i < config.DNS_SERVERS.length; i++) {
+
+          // Reject an entry that is not a non-empty string
           if (!Lib.Utils.isString(config.DNS_SERVERS[i]) || Lib.Utils.isEmptyString(config.DNS_SERVERS[i])) {
             throw new TypeError('[helper-validate-email] DNS_SERVERS must be an array of non-empty strings');
           }

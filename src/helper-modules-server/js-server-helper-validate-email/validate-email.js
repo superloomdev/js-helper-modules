@@ -92,11 +92,13 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         throw new TypeError('[helper-validate-email] checkDomainMx requires a non-empty string domain');
       }
 
+      // Start timing the domain check
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
       // Resolve MX records for the domain
       const mx_result = await _ValidateEmail.resolveMx(domain);
 
+      // Record the duration of the domain check
       Lib.Debug.performanceAuditLog('End', 'ValidateEmail checkDomainMx', start_ms);
 
       // Return result envelope
@@ -126,11 +128,13 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         throw new TypeError('[helper-validate-email] getDomainMx requires a non-empty string domain');
       }
 
+      // Start timing the record lookup
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
       // Resolve MX records for the domain
       const mx_result = await _ValidateEmail.resolveMx(domain);
 
+      // Record the duration of the lookup
       Lib.Debug.performanceAuditLog('End', 'ValidateEmail getDomainMx', start_ms);
 
       // Return result envelope
@@ -184,6 +188,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       const at_index = email.lastIndexOf('@');
       const domain = email.substring(at_index + 1);
 
+      // Start timing the DNS lookup and mailbox probes
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
       // Resolve MX records for the domain
@@ -226,8 +231,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       let last_error = null;
       let greylisted = false;
 
+      // Try the available mail servers within the probe limit
       for (let i = 0; i < max_attempts; i++) {
 
+        // Read the next server in priority order
         const mx_host = mx_result.mx_records[i].exchange;
 
         // Probe one MX host
@@ -236,11 +243,13 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         // Return immediately on a definitive result (reachable or rejected)
         if (probe_result.success && probe_result.reachable !== null) {
 
+          // Record the duration of the mailbox check
           Lib.Debug.performanceAuditLog('End', 'ValidateEmail checkMailbox', start_ms);
 
           // Determine catch-all status when mailbox is reachable
           let catch_all = false;
 
+          // Test catch-all behavior only when enabled for a reachable mailbox
           if (probe_result.reachable && CONFIG.CHECK_CATCH_ALL) {
 
             // Probe with a random address to detect catch-all domains
@@ -322,6 +331,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         throw new TypeError('[helper-validate-email] checkEmailDeliverability requires a non-empty string email');
       }
 
+      // Start timing the combined deliverability check
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
       // Check email syntax
@@ -377,8 +387,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       let reason = 'All MX hosts failed to respond';
       let greylisted = false;
 
+      // Try the mail servers up to the configured limit
       for (let i = 0; i < max_attempts; i++) {
 
+        // Select the next server in priority order
         const mx_host = mx_result.mx_records[i].exchange;
 
         // Probe one MX host
@@ -386,6 +398,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
         // Check for definitive result
         if (probe_result.success && probe_result.reachable !== null) {
+
+          // Save the mailbox verdict and its reason
           mailbox_reachable = probe_result.reachable;
           reason = probe_result.reason;
 
@@ -404,6 +418,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
           }
 
+          // Stop probing after a definitive result
           break;
         }
 
@@ -464,6 +479,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // Use a custom DNS resolver when DNS_SERVERS is configured
       const resolver = _ValidateEmail.getDnsResolver();
 
+      // Prefer MX records before trying address records
       try {
 
         // Attempt MX record resolution
@@ -471,9 +487,11 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
         // Check for null MX (RFC 7505: priority 0, exchange ".")
         const null_mx = records.find(function (record) {
+          // Match the record that explicitly declines mail
           return record.priority === 0 && record.exchange === '.';
         });
 
+        // Report no usable mail servers for a null MX
         if (null_mx) {
           return {
             success: true,
@@ -484,9 +502,11 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
         // Sort by priority (lower number = higher priority)
         records.sort(function (a, b) {
+          // Put the lowest priority number first
           return a.priority - b.priority;
         });
 
+        // Return the ordered MX records
         return {
           success: true,
           mx_records: records,
@@ -531,6 +551,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
               aaaa_error: aaaa_error.message
             });
 
+            // Return a DNS failure after all lookup types fail
             return {
               success: false,
               mx_records: [],
@@ -558,10 +579,13 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       // Return custom resolver when DNS_SERVERS is configured
       if (!Lib.Utils.isNullOrUndefined(CONFIG.DNS_SERVERS) && Array.isArray(CONFIG.DNS_SERVERS)) {
 
+        // Create a resolver for the configured servers
         const custom_resolver = new dnsSync.Resolver();
 
+        // Replace the resolver's default servers
         custom_resolver.setServers(CONFIG.DNS_SERVERS);
 
+        // Return the resolver with the custom server list
         return custom_resolver;
 
       }
@@ -599,6 +623,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
         // Wait for the configured retry delay
         await new Promise(function (resolve) {
+          // Resume the probe after the retry delay
           setTimeout(resolve, CONFIG.GREYLIST_RETRY_MS);
         });
 
@@ -636,27 +661,33 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
     *********************************************************************/
     _smtpProbeOnce: function (mx_host, email, domain, timeout_ms) {
 
+      // Return the verdict once the connection or probe finishes
       return new Promise(function (resolve) {
 
         // Build SMTP commands
         const commands = _ValidateEmail.buildSmtpCommands(email, domain);
 
+        // Open the connection to the selected mail server
         const socket = net.createConnection({
           host: mx_host,
           port: 25,
           timeout: timeout_ms
         });
 
+        // Start at the greeting with an empty response buffer
         let state = 'connecting';
         let smtp_response = '';
 
         // Handle connection timeout
         socket.setTimeout(timeout_ms);
 
+        // Report a timeout if the exchange stalls
         socket.on('timeout', function () {
 
+          // Close the stalled connection
           socket.destroy();
 
+          // Report that reachability is unknown after the timeout
           resolve({
             success: false,
             reachable: null,
@@ -670,6 +701,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         // Handle connection errors
         socket.on('error', function (error) {
 
+          // Report a connection failure without a mailbox verdict
           resolve({
             success: false,
             reachable: null,
@@ -686,20 +718,25 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         // Multiple lines may arrive in a single data event.
         socket.on('data', function (data) {
 
+          // Buffer incoming bytes until a full line is available
           smtp_response += data.toString();
 
           // Process complete lines (terminated by CRLF)
           while (smtp_response.indexOf('\r\n') >= 0) {
 
+            // Consume the next complete line and keep any remainder
             const crlf_index = smtp_response.indexOf('\r\n');
             const line = smtp_response.substring(0, crlf_index);
             smtp_response = smtp_response.substring(crlf_index + 2);
 
+            // Read the status code for the current response line
             const response_code = parseInt(line.substring(0, 3), 10);
 
             // SMTP multi-line: 4th char '-' means continuation line follows
             // Skip continuation lines, only advance state on the final line
             const fourth_char = line.substring(3, 4);
+
+            // Wait for the final line before advancing the exchange
             if (fourth_char === '-') {
               continue;
             }
@@ -762,6 +799,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
               socket.write(commands.quit);
               socket.destroy();
 
+              // Report whether the server accepted the recipient
               if (response_code === 250 || response_code === 251) {
                 resolve({
                   success: true,
@@ -771,6 +809,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
                   greylisted: false
                 });
               } else if (response_code >= 550 && response_code <= 553) {
+                // Report a definitive recipient rejection
                 resolve({
                   success: true,
                   reachable: false,
@@ -824,6 +863,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         ? CONFIG.EHLO_FQDN
         : domain;
 
+      // Return the commands for this SMTP exchange
       return {
         ehlo: 'EHLO ' + ehlo_fqdn + '\r\n',
         mail_from: 'MAIL FROM:<' + CONFIG.SMTP_FROM_ADDRESS + '>\r\n',
@@ -847,12 +887,16 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
 
       // Check for exactly one @ symbol
       const at_index = email.indexOf('@');
+
+      // Reject an address with no local part or domain
       if (at_index < 1 || at_index === email.length - 1) {
         return false;
       }
 
       // Check for a dot in the domain part
       const domain = email.substring(at_index + 1);
+
+      // Reject a domain without a dot
       if (domain.indexOf('.') < 0) {
         return false;
       }
@@ -862,6 +906,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
         return false;
       }
 
+      // Accept an address that passes these basic checks
       return true;
 
     }
