@@ -370,7 +370,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       }
 
       // Short-circuit when no expired items were found
-      if (scan_result.items.length === 0) {
+      if (scan_result.items.length === 0) { // eslint-disable-line superloom/utils-primitives -- The injected scan result has not been checked for an array of items.
         return {
           success: true,
           deleted_count: 0,
