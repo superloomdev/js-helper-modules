@@ -206,7 +206,7 @@ The module ships two test tiers:
 cd _test && npm install && npm test
 ```
 
-`pretest` starts a MySQL 8 container via `docker-compose.yml`; `posttest` stops it and removes the volume. The container image is cached between runs. No manual `docker compose up` is needed and starting it manually will conflict with `pretest`.
+`npm test` runs `scripts/docker-test.js`, which starts the MySQL container of `docker-compose.yml` on a free host port, runs the tests and stops the container. No manual `docker compose up` is needed.
 
 Full setup guide: [MySQL Local Setup](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-sql-mysql/_test/ops/00-local-testing/mysql-local-setup.md).
 

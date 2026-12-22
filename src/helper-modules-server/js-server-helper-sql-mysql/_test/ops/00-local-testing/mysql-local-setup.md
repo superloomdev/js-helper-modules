@@ -1,54 +1,44 @@
 # MySQL Local Setup (Emulated Testing)
 
-Run the module tests against a local MySQL 8 container.
+Run the module tests against a local MySQL container. The runner of test services starts it and stops it.
 
-## 1. Start Docker
+## 1. Install and Run Tests
 
 ```bash
 cd src/helper-modules-server/js-server-helper-sql-mysql/_test
-docker compose up -d
+npm install
+npm test
 ```
 
-The compose file boots `mysql:8.0` on port `3306` with:
+`npm test` runs `scripts/docker-test.js`. The runner starts the MySQL container of `docker-compose.yml` on the first free host port from 3306 upward, waits until the healthcheck reports healthy, runs the suite against that port and stops the container. No manual `docker compose up` is needed.
+
+The compose file boots the image of its `image` line with:
 - Root password: `test_root_pw`
 - Database: `test_db`
 - User: `test_user` (password: `test_pw`) - granted all privileges on `test_db`
 
-Wait until the healthcheck reports healthy:
+## 2. Test Environment
 
-```bash
-docker compose ps
-```
-
-## 2. Configure `__dev__/.env.dev`
-
-Ensure these variables are present in `__dev__/.env.dev` (copy from `docs/dev/.env.dev.example` if setting up for the first time):
+The `test` script sets these values. `<port>` is the port that the runner picked:
 
 ```
-# --- MySQL module tests (_test/docker-compose.yml) ---
 MYSQL_HOST=localhost
-MYSQL_PORT=3306
+MYSQL_PORT=<port>
 MYSQL_DATABASE=test_db
 MYSQL_USER=test_user
 MYSQL_PASSWORD=test_pw
 MYSQL_ROOT_PASSWORD=test_root_pw
 ```
 
-These values match the credentials hardcoded in `_test/docker-compose.yml`. Then load into your shell:
+These values match the credentials hardcoded in `_test/docker-compose.yml`.
+
+## 3. Inspecting a Run
+
+The containers of a run have a name that starts with `test_` and five random characters. While a run is active:
 
 ```bash
-source init-env.sh   # select 'dev'
+docker ps --filter name=test_
+docker logs <container>
 ```
 
-## 3. Install and Run Tests
-
-```bash
-npm install
-npm test
-```
-
-## 4. Teardown
-
-```bash
-docker compose down
-```
+The runner removes only the containers that its own run started. The data is ephemeral: it is lost when the container stops.

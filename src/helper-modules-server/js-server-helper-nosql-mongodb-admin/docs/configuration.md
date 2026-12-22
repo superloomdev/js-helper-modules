@@ -141,7 +141,7 @@ db.createUser({
 
 ## Testing Tiers
 
-The test suite uses Docker with a single-node MongoDB replica set (image `mongo:8`). The compose project is named `superloom-test-mongodb-admin` and uses host port 27018 to avoid collisions with the data-plane module's tests.
+The test suite uses Docker with a single-node MongoDB replica set (the image of `_test/docker-compose.yml`). `npm test` runs `scripts/docker-test.js`. The runner starts the container on the first free host port from 27018 upward, runs the suite against that port and removes the containers of the run. The compose project of a run has a name that starts with `test_` and five random characters, so two runs never collide.
 
 | Tier | Command | What it covers |
 |---|---|---|

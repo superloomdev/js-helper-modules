@@ -2,64 +2,43 @@
 
 ## Overview
 
-ElasticMQ is an in-memory SQS-compatible message queue that runs in Docker. Use it for offline development and unit testing without needing an AWS account.
+ElasticMQ is an in-memory SQS-compatible message queue that runs in Docker. The test suite uses it, so the tests need no AWS account. The runner of test services starts it and stops it.
 
 ## Prerequisites
 
 - Docker Desktop installed and running
-- Environment loaded: `source init-env.sh` (select `dev`)
 
 ## Steps
 
-### Start ElasticMQ
-
-Using the framework's Docker Compose:
+### Run the tests
 
 ```bash
-docker compose -f docs/dev/docker-compose.yml up elasticmq -d
+cd src/helper-modules-server/js-server-helper-queue-aws-sqs/_test
+npm install && npm test
 ```
 
-ElasticMQ runs on `http://localhost:9324` (SQS API) and `http://localhost:9325` (management UI).
+`npm test` runs `scripts/docker-test.js`, which starts the ElasticMQ container, picks the first free host port from 9324 upward, runs the tests against it and stops the container. No manual `docker compose up` is needed.
 
-> **Note:** If the `elasticmq` service is not yet in the Docker Compose file, add it:
-> ```yaml
-> elasticmq:
->   image: softwaremill/elasticmq:1.6.9
->   ports:
->     - "9324:9324"
->     - "9325:9325"
-> ```
+The test environment (set by the `test` script):
 
-### Configure Environment
-
-Ensure these environment variables are set (in `__dev__/.env.dev`):
-
-```
+```bash
 AWS_ACCESS_KEY_ID=local
 AWS_SECRET_ACCESS_KEY=local
 AWS_REGION=us-east-1
-SQS_ENDPOINT=http://localhost:9324
+SQS_ENDPOINT=http://localhost:<port>
 ```
 
-The access key and secret can be any non-empty string for ElasticMQ - they are not validated.
-
-### Run Tests
-
-```bash
-cd _test
-npm install
-npm test
-```
+`<port>` is the port that the runner picked. The access key and secret can be any non-empty string for ElasticMQ - they are not validated.
 
 ## Verification
 
-- ElasticMQ is running: `curl http://localhost:9324` (should return an XML response confirming the service is up)
-- Management UI is accessible: `http://localhost:9325` in a browser
+- ElasticMQ runs during a test run: `docker ps --filter name=test_` lists the container (its name starts with `test_` and five random characters)
 - Tests pass: `npm test` exits with code 0
 
 ## Notes
 
-- ElasticMQ data is ephemeral by default (lost on container restart)
+- Image: the tag in `_test/docker-compose.yml`
+- ElasticMQ data is ephemeral: it is lost when the runner stops the container
 - ElasticMQ supports most SQS operations including standard and FIFO queues
 - Queue creation happens automatically in tests via the `before()` hook
 - No configuration file is needed for basic usage - ElasticMQ auto-creates queues on first use

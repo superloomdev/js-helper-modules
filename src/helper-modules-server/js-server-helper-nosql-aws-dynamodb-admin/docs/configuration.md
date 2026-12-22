@@ -165,7 +165,7 @@ For production, scope the `Resource` to specific table ARNs rather than `*`.
 
 ## Testing Tiers
 
-The test suite uses Docker with DynamoDB Local (image `amazon/dynamodb-local:latest`). The compose project is named `superloom-test-dynamodb-admin` and uses host port 8001 to avoid collisions with the data-plane module's tests on port 8000.
+The test suite uses Docker with DynamoDB Local (the image of `_test/docker-compose.yml`). `npm test` runs `scripts/docker-test.js`. The runner starts the container on the first free host port from 8001 upward, runs the suite against that port and removes the containers of the run. The compose project of a run has a name that starts with `test_` and five random characters, so two runs never collide.
 
 | Tier | Command | What it covers |
 |---|---|---|

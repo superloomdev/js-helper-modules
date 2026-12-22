@@ -1,52 +1,42 @@
 # Postgres Local Setup (Emulated Testing)
 
-Run the module tests against a local Postgres 17 container.
+Run the module tests against a local Postgres container. The runner of test services starts it and stops it.
 
-## 1. Start Docker
+## 1. Install and Run Tests
 
 ```bash
 cd src/helper-modules-server/js-server-helper-sql-postgres/_test
-docker compose up -d
+npm install
+npm test
 ```
 
-The compose file boots `postgres:17-alpine` on port `5432` with:
+`npm test` runs `scripts/docker-test.js`. The runner starts the Postgres container of `docker-compose.yml` on the first free host port from 5432 upward, waits until the healthcheck reports healthy, runs the suite against that port and stops the container. No manual `docker compose up` is needed.
+
+The compose file boots the image of its `image` line with:
 - Database: `test_db`
 - User: `test_user` (password: `test_pw`) - superuser on `test_db`
 
-Wait until the healthcheck reports healthy:
+## 2. Test Environment
 
-```bash
-docker compose ps
-```
-
-## 2. Configure `__dev__/.env.dev`
-
-Ensure these variables are present in `__dev__/.env.dev` (copy from `docs/dev/.env.dev.example` if setting up for the first time):
+The `test` script sets these values. `<port>` is the port that the runner picked:
 
 ```
-# --- Postgres module tests (_test/docker-compose.yml) ---
 POSTGRES_HOST=localhost
-POSTGRES_PORT=5432
+POSTGRES_PORT=<port>
 POSTGRES_DATABASE=test_db
 POSTGRES_USER=test_user
 POSTGRES_PASSWORD=test_pw
 ```
 
-These values match the credentials hardcoded in `_test/docker-compose.yml`. Then load into your shell:
+These values match the credentials hardcoded in `_test/docker-compose.yml`.
+
+## 3. Inspecting a Run
+
+The containers of a run have a name that starts with `test_` and five random characters. While a run is active:
 
 ```bash
-source init-env.sh   # select 'dev'
+docker ps --filter name=test_
+docker logs <container>
 ```
 
-## 3. Install and Run Tests
-
-```bash
-npm install
-npm test
-```
-
-## 4. Teardown
-
-```bash
-docker compose down
-```
+The runner removes only the containers that its own run started. The data is ephemeral: it is lost when the container stops.

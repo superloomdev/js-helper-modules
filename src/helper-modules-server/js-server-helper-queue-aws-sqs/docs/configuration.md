@@ -271,7 +271,7 @@ The module ships two test tiers:
 cd _test && npm install && npm test
 ```
 
-`pretest` starts an ElasticMQ container on port `9324`; `posttest` stops and removes the container and its volumes (the image is cached). No manual `docker compose up` is needed and starting it manually will conflict with `pretest`.
+`npm test` runs `scripts/docker-test.js`, which starts an ElasticMQ container on a free host port, runs the tests and stops the container. No manual `docker compose up` is needed.
 
 Full setup guide: [ElasticMQ Local Setup](https://github.com/superloomdev/superloom/blob/main/src/helper-modules-server/js-server-helper-queue-aws-sqs/_test/ops/00-local-testing/elasticmq-local-setup.md).
 
