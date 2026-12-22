@@ -61,6 +61,7 @@ export default function loader (shared_libs, config) {
     queue_urls: {}
   };
 
+  // Expose this client's queue operations and URL cache.
   return createInterface(Lib, CONFIG, ERRORS, Validators, state);
 
 };///////////////////////////// Module-Loader END ///////////////////////////////
@@ -107,6 +108,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Record operation start time
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Send the message or translate a service failure.
       try {
 
         // Resolve queue URL from name (cached after first lookup)
@@ -147,6 +149,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the send failure before returning a stable error.
         Lib.Debug.debug('SQS send failed', {
           type: ERRORS.QUEUE_SEND_FAILED.type,
           queue: queue_name,
@@ -187,6 +190,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Record operation start time
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Poll the queue or translate a service failure.
       try {
 
         // Resolve queue URL from name (cached after first lookup)
@@ -209,8 +213,11 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
         // Transform raw SQS messages into clean output format
         const messages = [];
+
+        // Decode returned messages only when the queue has data.
         if (response.Messages) {
           response.Messages.forEach(function (msg) {
+            // Retain the receipt handle and decoded body for the caller.
             messages.push({
               message_id: msg.MessageId,
               receipt_handle: msg.ReceiptHandle,
@@ -232,6 +239,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the poll failure before returning a stable error.
         Lib.Debug.debug('SQS receive failed', {
           type: ERRORS.QUEUE_RECEIVE_FAILED.type,
           queue: queue_name,
@@ -269,6 +277,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Record operation start time
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Acknowledge the message or translate a service failure.
       try {
 
         // Resolve queue URL from name (cached after first lookup)
@@ -295,6 +304,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the acknowledgement failure before returning a stable error.
         Lib.Debug.debug('SQS delete failed', {
           type: ERRORS.QUEUE_DELETE_FAILED.type,
           queue: queue_name,
@@ -397,6 +407,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Build SQS client
       state.client = new SQSAdapter.SQSClient(client_options);
 
+      // Record initialization and the selected connection settings.
       Lib.Debug.performanceAuditLog('End', 'SQS Client Init', init_start_ms);
       Lib.Debug.debug('SQS Client Initialized', {
         region: CONFIG.REGION,
@@ -425,8 +436,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       // Construct URL from prefix if configured
       if (!Lib.Utils.isNullOrUndefined(CONFIG.QUEUE_URL_PREFIX) && !Lib.Utils.isEmptyString(CONFIG.QUEUE_URL_PREFIX)) {
+        // Cache the derived URL so later calls skip resolution.
         const url = CONFIG.QUEUE_URL_PREFIX + queue_name;
         state.queue_urls[queue_name] = url;
+        // Return the derived queue URL.
         return url;
       }
 
@@ -437,6 +450,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Cache the resolved URL
       state.queue_urls[queue_name] = response.QueueUrl;
 
+      // Return the service-provided queue URL.
       return response.QueueUrl;
 
     },
@@ -451,10 +465,15 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     parseBody: function (body) {
 
+      // Parse JSON when available, otherwise retain the raw body.
       const parsed = Lib.Utils.stringToJSON(body);
+
+      // Return a structured body when parsing succeeds.
       if (parsed !== null) {
         return parsed;
       }
+
+      // Keep non-JSON message bodies unchanged.
       return body;
 
     }
