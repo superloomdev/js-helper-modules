@@ -72,6 +72,7 @@ export default function loader (shared_libs, config) {
     db: null
   };
 
+  // Expose the query and lifecycle operations for this database instance.
   return createInterface(Lib, CONFIG, ERRORS, Validators, state);
 
 };/////////////////////////// Module-Loader END /////////////////////////////////
@@ -123,6 +124,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Run the query via the workhorse
       const res = await _SQLite.query(instance, sql, params);
 
+      // Pass the query failure through without trying to shape its rows.
       if (!res.success) {
         return {
           success: false,
@@ -132,6 +134,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         };
       }
 
+      // Shape successful rows according to their count and columns.
       const rows = res.rows;
 
       // 0 rows -> result is null
@@ -156,6 +159,8 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       // Single row -> scalar if only one column, otherwise the row object
       const keys = Object.keys(rows[0]);
+
+      // Return the lone column as a scalar.
       if (keys.length === 1) {
         return {
           success: true,
@@ -165,6 +170,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         };
       }
 
+      // Return the complete row when it has multiple columns.
       return {
         success: true,
         result: rows[0],
@@ -189,6 +195,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Run the query via the workhorse
       const result = await _SQLite.query(instance, sql, params);
 
+      // Preserve the query failure rather than looking for a first row.
       if (!result.success) {
         return {
           success: false,
@@ -197,6 +204,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         };
       }
 
+      // Return the first row, or null when the query found none.
       return {
         success: true,
         row: result.rows[0] || null,
@@ -220,6 +228,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Run the query via the workhorse
       const result = await _SQLite.query(instance, sql, params);
 
+      // Return an empty row set with the query failure.
       if (!result.success) {
         return {
           success: false,
@@ -229,6 +238,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         };
       }
 
+      // Return every row and its count on success.
       return {
         success: true,
         rows: result.rows,
@@ -254,6 +264,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Delegate to getRow since we only need one row
       const result = await SQLite.getRow(instance, sql, params);
 
+      // Pass through an error from the row lookup.
       if (!result.success) {
         return {
           success: false,
@@ -262,6 +273,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         };
       }
 
+      // A missing row has no scalar value.
       if (Lib.Utils.isNull(result.row)) {
         return {
           success: true,
@@ -273,6 +285,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Pick the first column of the row
       const keys = Object.keys(result.row);
 
+      // Return the first column's value, or null for an empty row.
       return {
         success: true,
         value: !Lib.Utils.isEmptyArray(keys) ? result.row[keys[0]] : null,
@@ -341,14 +354,19 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       // Array - run in a transaction. Normalize to { sql, params } first.
       const statements = sql.map(function (entry) {
+        // Wrap a bare SQL statement with an empty parameter list.
         if (Lib.Utils.isString(entry)) {
           return { sql: entry, params: [] };
         }
+
+        // Keep the supplied statement and its optional parameters.
         return { sql: entry.sql, params: entry.params || [] };
       });
 
+      // Run the normalized statements atomically.
       const res = await _SQLite.transaction(instance, statements);
 
+      // Return the transaction error before aggregating its results.
       if (!res.success) {
         return {
           success: false,
@@ -362,15 +380,20 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       let affected_rows = 0;
       let insert_id = null;
 
+      // Combine the write results into one response.
       res.results.forEach(function (r) {
+        // Ignore results that do not carry an affected-row count.
         if (r && typeof r === 'object') {
           affected_rows += r.affected_rows || 0;
+
+          // Keep the last available inserted identifier.
           if (r.insert_id !== null && r.insert_id !== undefined) {
             insert_id = r.insert_id;
           }
         }
       });
 
+      // Return the aggregate write counts and final inserted identifier.
       return {
         success: true,
         affected_rows: affected_rows,
@@ -403,6 +426,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     buildQuery: function (sql, params) {
 
+      // Return an escaped SQL statement for these parameters.
       return _SQLite.formatQuery(sql, params);
 
     },
@@ -423,6 +447,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     buildRawText: function (str) {
 
+      // Return a marker that preserves this fragment during formatting.
       return { __sqlite_raw__: true, value: String(str) };
 
     },
@@ -439,16 +464,19 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     buildMultiCondition: function (data, multi_operator) {
 
+      // Choose the default conjunction when none was supplied.
       const operator = multi_operator || 'AND';
 
       // One `"k" = v` fragment per key
       const list = [];
       Object.keys(data).forEach(function (key) {
+        // Escape the identifier and value for this condition.
         list.push(
           ' ' + _SQLite.escapeIdentifier(key) + ' = ' + _SQLite.formatValue(data[key]) + ' '
         );
       });
 
+      // Return all conditions joined by the requested operator.
       return list.join(' ' + operator + ' ');
 
     },
@@ -474,15 +502,19 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         return;
       }
 
+      // Record which database is being closed.
       Lib.Debug.debug('SQLite: Closing database', { file: CONFIG.FILE });
 
+      // Close the handle while preserving shutdown on driver failure.
       try {
         state.db.close();
         Lib.Debug.debug('SQLite: Database closed');
       } catch (error) {
+        // Record the close failure and continue clearing the handle.
         Lib.Debug.debug('SQLite close failed', { file: CONFIG.FILE, error: error.message });
       }
 
+      // Mark the handle as closed so a later request can reopen it.
       state.db = null;
 
     },
@@ -525,19 +557,24 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Build handle on first call
       _SQLite.initIfNot(instance);
 
+      // Measure the time to borrow this instance's handle.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Register request cleanup and return the handle, or report failure.
       try {
 
         // SQLite has a single handle per instance - return it directly.
         // Register for request-scoped release for API parity with MySQL /
         // Postgres. releaseClient is a no-op for SQLite, so this is harmless.
         Lib.Instance.addInstanceCleanupRoutine(instance, async function () {
+          // Release the borrowed handle when the request ends.
           SQLite.releaseClient(instance, state.db);
         });
 
+        // Record the completed handle lookup.
         Lib.Debug.performanceAuditLog('End', 'SQLite getClient', start_ms);
 
+        // Return the live handle for manual transaction control.
         return {
           success: true,
           client: state.db,
@@ -546,6 +583,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Record the lookup failure and return a connection error.
         Lib.Debug.debug('SQLite getClient failed', {
           type: ERRORS.DATABASE_CONNECTION_FAILED.type,
           message: error.message,
@@ -553,6 +591,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           stack: error.stack
         });
 
+        // Return the catalog error instead of a driver exception.
         return {
           success: false,
           client: null,
@@ -584,6 +623,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
   //////////////////////////Private Functions START//////////////////////////////
 
+  // Keep handle lifecycle and SQL formatting private to this instance.
   const _SQLite = { // Private functions accessible within this instance only
 
     // ~~~~~~~~~~~~~~~~~~~~ Adapter and Handle Lifecycle ~~~~~~~~~~~~~~~~~~~~
@@ -597,6 +637,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     loadAdapter: function () {
 
+      // Load the shared driver only on first use.
       if (Lib.Utils.isNullOrUndefined(SQLiteDriver)) {
         SQLiteDriver = require('node:sqlite');
       }
@@ -624,6 +665,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Adapter must be loaded before handle creation
       _SQLite.loadAdapter();
 
+      // Start measuring handle initialization.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
       // Constructor options resolved from the merged CONFIG
@@ -634,6 +676,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         timeout: CONFIG.TIMEOUT_MS || 0
       };
 
+      // Open this instance's database with its validated options.
       state.db = new SQLiteDriver.DatabaseSync(CONFIG.FILE, options);
 
       // This handle outlives the request that opened it. Instance decides
@@ -643,14 +686,18 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       // Apply PRAGMAs. WAL makes no sense for :memory: so skip there.
       const is_memory = CONFIG.FILE === ':memory:' || CONFIG.FILE === ''; // eslint-disable-line superloom/utils-primitives -- The unchecked config can be a non-string.
+
+      // Apply the configured journal mode only to a writable file.
       if (!is_memory && !options.readOnly && CONFIG.JOURNAL_MODE) {
         state.db.exec('PRAGMA journal_mode = ' + _SQLite.escapePragmaValue(CONFIG.JOURNAL_MODE));
       }
 
+      // Apply the synchronous mode only when writes are allowed.
       if (!options.readOnly && CONFIG.SYNCHRONOUS) {
         state.db.exec('PRAGMA synchronous = ' + _SQLite.escapePragmaValue(CONFIG.SYNCHRONOUS));
       }
 
+      // Record the initialized handle and its selected modes.
       Lib.Debug.performanceAuditLog('End', 'SQLite Handle', start_ms);
       Lib.Debug.info('SQLite Handle Initialized', {
         file: CONFIG.FILE,
@@ -673,17 +720,21 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     escapePragmaValue: function (val) {
 
+      // Accept only known SQLite configuration keywords.
       const allowed = [
         'DELETE', 'TRUNCATE', 'PERSIST', 'MEMORY', 'WAL', 'OFF',
         'NORMAL', 'FULL', 'EXTRA'
       ];
 
+      // Compare the candidate without regard to its original case.
       const upper = String(val).toUpperCase();
 
+      // Refuse a value that cannot be safely placed in a PRAGMA.
       if (!Lib.Utils.inArray(allowed, upper)) {
         throw new Error('SQLite: invalid PRAGMA value: ' + val);
       }
 
+      // Return the validated keyword in its canonical case.
       return upper;
 
     },
@@ -705,6 +756,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     escapeIdentifier: function (id) {
 
+      // Return an identifier with embedded quotes escaped.
       return '"' + String(id).replace(/"/g, '""') + '"';
 
     },
@@ -726,35 +778,46 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     escapeValue: function (val) {
 
+      // Render absent values as SQL NULL.
       if (Lib.Utils.isNullOrUndefined(val)) {
         return 'NULL';
       }
 
+      // Represent booleans as SQLite integer literals.
       if (typeof val === 'boolean') {
         return val ? '1' : '0';
       }
 
+      // Reject non-finite numbers before emitting a numeric literal.
       if (typeof val === 'number') {
+        // Reject values SQLite cannot encode as finite numbers.
         if (!Number.isFinite(val)) {
           throw new Error('Cannot serialize non-finite number: ' + val);
         }
+
+        // Return the finite number as a literal.
         return String(val);
       }
 
+      // Preserve the exact digits of a bigint.
       if (typeof val === 'bigint') {
         return val.toString();
       }
 
+      // Store dates using their ISO string form.
       if (val instanceof Date) {
         return '\'' + val.toISOString() + '\'';
       }
 
+      // Encode binary content as a hex blob literal.
       if (Buffer.isBuffer(val)) {
         return 'X\'' + val.toString('hex') + '\'';
       }
 
       // String (and anything else) - escape single quotes (standard SQL)
       const str = String(val);
+
+      // Return a quoted string literal with escaped apostrophes.
       return '\'' + str.replace(/'/g, '\'\'') + '\'';
 
     },
@@ -772,24 +835,32 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     formatValue: function (val) {
 
       // Raw fragment - emit as-is
+      // Preserve an explicitly marked fragment without escaping it.
       if (val && typeof val === 'object' && val.__sqlite_raw__ === true) {
         return val.value;
       }
 
       // Array - comma-joined escaped literals (IN clause pattern)
+      // Expand a list into individually formatted values.
       if (Array.isArray(val)) {
         return val.map(_SQLite.formatValue).join(', ');
       }
 
       // Plain object - "k1" = v1, "k2" = v2 (SET / WHERE expansion)
+      // Expand object entries into escaped assignments.
       if (val && typeof val === 'object' && !(val instanceof Date) && !Buffer.isBuffer(val)) {
+        // Collect one escaped assignment per object property.
         const pairs = [];
         Object.keys(val).forEach(function (key) {
+          // Format the value paired with this escaped identifier.
           pairs.push(_SQLite.escapeIdentifier(key) + ' = ' + _SQLite.formatValue(val[key]));
         });
+
+        // Return the assignment list for a SET or WHERE clause.
         return pairs.join(', ');
       }
 
+      // Return a safely escaped scalar for every other value.
       return _SQLite.escapeValue(val);
 
     },
@@ -815,6 +886,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     formatQuery: function (sql, params) {
 
+      // Leave SQL untouched when there are no values to substitute.
       if (Lib.Utils.isNullOrUndefined(params)) {
         return sql;
       }
@@ -822,88 +894,131 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Normalize to an array for sequential consumption
       const values = Array.isArray(params) ? params.slice() : [params];
 
+      // Track the output and the next placeholder value.
       let out = '';
       let value_idx = 0;
       let i = 0;
 
+      // Scan SQL without replacing placeholders in quoted regions.
       while (i < sql.length) {
 
+        // Examine the next source character.
         const ch = sql[i];
 
         // Single-quoted string - emit verbatim
+        // Preserve literal text and escaped apostrophes.
         if (ch === '\'') {
+          // Copy the opening quote before scanning its contents.
           out += ch;
           i++;
+
+          // Copy until the closing, unescaped apostrophe.
           while (i < sql.length) {
+            // Carry this literal character into the result.
             const c = sql[i];
             out += c;
             i++;
+
+            // Treat a doubled quote as part of the literal.
             if (c === '\'') {
+              // Preserve the second quote of an escaped pair.
               if (sql[i] === '\'') {
+                // Copy the escaped quote before continuing the literal.
                 out += '\'';
                 i++;
                 continue;
               }
+
+              // Stop after the unescaped closing quote.
               break;
             }
           }
+
+          // Resume substitution after the literal.
           continue;
         }
 
         // Double-quoted identifier - emit verbatim (respect doubled "" escape)
+        // Preserve identifiers and their escaped quotation marks.
         if (ch === '"') {
+          // Copy the opening delimiter before scanning the identifier.
           out += ch;
           i++;
+
+          // Copy until the closing, unescaped double quote.
           while (i < sql.length) {
+            // Carry this identifier character into the result.
             const c = sql[i];
             out += c;
             i++;
+
+            // Treat a doubled quote as part of the identifier.
             if (c === '"') {
+              // Preserve the second quote of an escaped pair.
               if (sql[i] === '"') {
+                // Copy the escaped quote before continuing the identifier.
                 out += '"';
                 i++;
                 continue;
               }
+
+              // Stop after the unescaped closing delimiter.
               break;
             }
           }
+
+          // Resume substitution after the identifier.
           continue;
         }
 
         // Line comment
+        // Preserve comments without formatting their question marks.
         if (ch === '-' && sql[i + 1] === '-') {
+          // Copy each character up to the next line.
           while (i < sql.length && sql[i] !== '\n') {
             out += sql[i];
             i++;
           }
+
+          // Resume formatting outside the comment.
           continue;
         }
 
         // ?? - identifier(s)
+        // Substitute an escaped identifier or identifier list.
         if (ch === '?' && sql[i + 1] === '?') {
+          // Consume the value paired with this identifier placeholder.
           const val = values[value_idx++];
+
+          // Expand a list of names separately from one name.
           if (Array.isArray(val)) {
             out += val.map(_SQLite.escapeIdentifier).join(', ');
           } else {
             out += _SQLite.escapeIdentifier(String(val));
           }
+
+          // Skip both placeholder characters.
           i += 2;
           continue;
         }
 
         // ? - value / array / object
+        // Format the next value for insertion into the SQL string.
         if (ch === '?') {
+          // Consume and escape this placeholder's value.
           const val = values[value_idx++];
           out += _SQLite.formatValue(val);
           i++;
           continue;
         }
 
+        // Preserve a character that is not a placeholder.
         out += ch;
         i++;
 
       }
 
+      // Return the statement with all applicable substitutions.
       return out;
 
     },
@@ -925,70 +1040,106 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     translatePlaceholders: function (sql, params) {
 
       // Fast path: no params, nothing to translate
+      // Avoid translation when the caller supplied no bind values.
       if (!params || params.length === 0) { // eslint-disable-line superloom/utils-primitives -- Unchecked params can be a string or another value with length.
         return { sql: sql, params: [] };
       }
 
+      // Track SQL output and the bind values consumed by native placeholders.
       let out = '';
       let param_idx = 0;
       const out_params = [];
       let i = 0;
 
+      // Scan SQL without interpreting placeholders inside quoted regions.
       while (i < sql.length) {
 
+        // Examine the next character in the source statement.
         const ch = sql[i];
 
         // Skip single-quoted string literals (respect doubled '' escape)
+        // Copy literal text without translating its question marks.
         if (ch === '\'') {
+          // Preserve the opening apostrophe.
           out += ch;
           i++;
+
+          // Copy until the closing, unescaped apostrophe.
           while (i < sql.length) {
+            // Carry this literal character into the translated SQL.
             const c = sql[i];
             out += c;
             i++;
+
+            // Detect the end of the literal or an escaped quote.
             if (c === '\'') {
+              // Preserve the second half of a doubled quote.
               if (sql[i] === '\'') {
+                // Copy the escaped quote and continue reading the literal.
                 out += '\'';
                 i++;
                 continue;
               }
+
+              // Stop after the closing apostrophe.
               break;
             }
           }
+
+          // Continue translation after the literal.
           continue;
         }
 
         // Skip double-quoted identifiers (respect doubled "" escape)
+        // Copy quoted names without translating their question marks.
         if (ch === '"') {
+          // Preserve the opening double quote.
           out += ch;
           i++;
+
+          // Copy until the closing, unescaped double quote.
           while (i < sql.length) {
+            // Carry this identifier character into the translated SQL.
             const c = sql[i];
             out += c;
             i++;
+
+            // Detect the end of the identifier or an escaped quote.
             if (c === '"') {
+              // Preserve the second half of a doubled quote.
               if (sql[i] === '"') {
+                // Copy the escaped quote and continue reading the identifier.
                 out += '"';
                 i++;
                 continue;
               }
+
+              // Stop after the closing double quote.
               break;
             }
           }
+
+          // Continue translation after the identifier.
           continue;
         }
 
         // Skip -- line comments
+        // Copy comments without interpreting their question marks.
         if (ch === '-' && sql[i + 1] === '-') {
+          // Preserve all characters before the next line.
           while (i < sql.length && sql[i] !== '\n') {
             out += sql[i];
             i++;
           }
+
+          // Resume translation outside the comment.
           continue;
         }
 
         // ?? - identifier (inline, escaped)
+        // Inline this identifier safely instead of binding it as a value.
         if (ch === '?' && sql[i + 1] === '?') {
+          // Consume the identifier name for this placeholder.
           const val = params[param_idx++];
           out += _SQLite.escapeIdentifier(String(val));
           i += 2;
@@ -996,18 +1147,22 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         }
 
         // ? - value (keep placeholder, push to params)
+        // Keep a native bind placeholder and collect its value.
         if (ch === '?') {
+          // Preserve the binding order for this value.
           out_params.push(params[param_idx++]);
           out += '?';
           i++;
           continue;
         }
 
+        // Preserve source text outside placeholders.
         out += ch;
         i++;
 
       }
 
+      // Return the translated SQL and its ordered bind values.
       return { sql: out, params: out_params };
 
     },
@@ -1027,16 +1182,24 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     normalizeParams: function (params) {
 
+      // Convert each unsupported value to a bindable SQLite representation.
       return params.map(function (p) {
+        // Treat absent parameters as SQL NULL.
         if (Lib.Utils.isNullOrUndefined(p)) {
           return null;
         }
+
+        // Encode booleans with SQLite's integer convention.
         if (typeof p === 'boolean') {
           return p ? 1 : 0;
         }
+
+        // Bind dates as ISO text.
         if (p instanceof Date) {
           return p.toISOString();
         }
+
+        // Preserve parameters already supported by the driver.
         return p;
       });
 
@@ -1057,6 +1220,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     classifyStatement: function (sql) {
 
+      // Find the first keyword to select the statement's result shape.
       const trimmed = sql.trim();
       const match = trimmed.match(/^[a-zA-Z]+/);
       const first_word = match ? match[0].toUpperCase() : '';
@@ -1065,11 +1229,13 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // the translator already preserved comments verbatim.
       const has_returning = /\bRETURNING\b/i.test(trimmed);
 
+      // Recognize keywords whose results are read as rows.
       const is_read_keyword = first_word === 'SELECT' ||
         first_word === 'WITH' ||
         first_word === 'PRAGMA' ||
         first_word === 'EXPLAIN';
 
+      // Return whether the statement yields rows and its leading keyword.
       return {
         is_read: is_read_keyword || has_returning,
         first_word: first_word,
@@ -1090,13 +1256,18 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     narrowInteger: function (val) {
 
+      // Narrow big integers only when the result is safe to represent as a number.
       if (typeof val === 'bigint') {
+        // Preserve the exact value when it falls outside the safe range.
         if (val <= BigInt(Number.MAX_SAFE_INTEGER) && val >= BigInt(Number.MIN_SAFE_INTEGER)) {
           return Number(val);
         }
+
+        // Return an oversized identifier without losing precision.
         return val;
       }
 
+      // Return an already narrow numeric result unchanged.
       return val;
 
     },
@@ -1114,11 +1285,14 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
     *********************************************************************/
     normalizeRows: function (rows) {
 
+      // Preserve an absent or empty row set.
       if (!Array.isArray(rows) || Lib.Utils.isEmptyArray(rows)) {
         return rows || [];
       }
 
+      // Convert driver-owned row objects to plain data.
       return rows.map(function (row) {
+        // Return a regular object with the same column values.
         return Object.assign({}, row);
       });
 
@@ -1147,8 +1321,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Build handle on first call
       _SQLite.initIfNot(instance);
 
+      // Measure the query from preparation through completion.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Execute the prepared statement or return a catalog error.
       try {
 
         // Inline ?? identifiers; keep ? for native SQLite binding
@@ -1161,6 +1337,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         // Dispatch based on statement shape
         const shape = _SQLite.classifyStatement(compiled.sql);
 
+        // Use the row-returning path for reads and RETURNING statements.
         if (shape.is_read) {
 
           // SELECT / WITH / PRAGMA / EXPLAIN / ... RETURNING * -> all()
@@ -1172,15 +1349,20 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           let affected_rows = 0;
           let insert_id = null;
 
+          // Count rows changed by a write that returned its rows.
           if (shape.has_returning && !['SELECT', 'WITH', 'PRAGMA', 'EXPLAIN'].includes(shape.first_word)) {
             affected_rows = rows.length;
+
+            // Capture the inserted identifier when the returned row has one.
             if (!Lib.Utils.isEmptyArray(rows) && Object.prototype.hasOwnProperty.call(rows[0], 'id')) {
               insert_id = _SQLite.narrowInteger(rows[0].id);
             }
           }
 
+          // Record the duration of the completed row query.
           Lib.Debug.performanceAuditLog('End', 'SQLite Query', start_ms);
 
+          // Return rows and any write metadata reported by RETURNING.
           return {
             success: true,
             rows: rows,
@@ -1194,6 +1376,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         // DML / DDL -> run()
         const res = stmt.run(...bind);
 
+        // Normalize driver counts before building the write response.
         const affected_rows = _SQLite.narrowInteger(res.changes || 0);
         const last_id = _SQLite.narrowInteger(res.lastInsertRowid || 0);
 
@@ -1201,8 +1384,10 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         const is_insert = shape.first_word === 'INSERT' || shape.first_word === 'REPLACE';
         const insert_id = is_insert && last_id > 0 ? last_id : null;
 
+        // Record the duration of the completed write query.
         Lib.Debug.performanceAuditLog('End', 'SQLite Query', start_ms);
 
+        // Return counts and any inserted identifier without rows.
         return {
           success: true,
           rows: [],
@@ -1213,6 +1398,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
       } catch (error) {
 
+        // Log the driver exception and return a stable query error.
         Lib.Debug.debug('SQLite query failed', {
           type: ERRORS.DATABASE_QUERY_FAILED.type,
           message: error.message,
@@ -1220,6 +1406,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           stack: error.stack
         });
 
+        // Return the catalog error rather than driver-specific details.
         return {
           success: false,
           rows: [],
@@ -1252,6 +1439,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Run the statement via the workhorse
       const result = await _SQLite.query(instance, sql, params);
 
+      // Preserve a query failure without reporting a successful write.
       if (!result.success) {
         return {
           success: false,
@@ -1261,6 +1449,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         };
       }
 
+      // Return the write counts from the successful query.
       return {
         success: true,
         affected_rows: result.affected_rows,
@@ -1288,10 +1477,13 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       // Build handle on first call
       _SQLite.initIfNot(instance);
 
+      // Measure the complete transaction, including its commit.
       const start_ms = Lib.Utils.getUnixTimeInMilliSeconds();
 
+      // Track whether a failure needs a rollback.
       let begun = false;
 
+      // Run all statements on the same handle or roll them back.
       try {
 
         // Open the transaction
@@ -1300,33 +1492,47 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
 
         // Run each statement sequentially on the same handle
         const results = [];
+
+        // Keep each statement's count and optional returned rows.
         for (let i = 0; i < statements.length; i++) {
+          // Read this statement before preparing it for the driver.
           const stmt_def = statements[i];
 
+          // Translate and classify the statement for its result shape.
           const compiled = _SQLite.translatePlaceholders(stmt_def.sql, stmt_def.params || []);
           const prepared = state.db.prepare(compiled.sql);
           const bind = _SQLite.normalizeParams(compiled.params);
           const shape = _SQLite.classifyStatement(compiled.sql);
 
+          // Collect rows for a query or a write with RETURNING.
           if (shape.is_read) {
+            // Read and normalize the rows before extracting write metadata.
             // Rare inside a transaction but handled for parity (e.g.
             // INSERT ... RETURNING *). Surface row count as affected_rows.
             const rows = _SQLite.normalizeRows(prepared.all(...bind));
             let insert_id = null;
+
+            // Extract an identifier only for writes that returned a row.
             if (shape.has_returning && !['SELECT', 'WITH', 'PRAGMA', 'EXPLAIN'].includes(shape.first_word)) {
+              // The first returned row may carry the inserted id.
               if (!Lib.Utils.isEmptyArray(rows) && Object.prototype.hasOwnProperty.call(rows[0], 'id')) {
                 insert_id = _SQLite.narrowInteger(rows[0].id);
               }
             }
+
+            // Retain this statement's rows and affected count.
             results.push({
               affected_rows: shape.has_returning ? rows.length : 0,
               insert_id: insert_id,
               rows: rows
             });
           } else {
+            // Execute a write and normalize its changed-row count.
             const res = prepared.run(...bind);
             const is_insert = shape.first_word === 'INSERT' || shape.first_word === 'REPLACE';
             const last_id = _SQLite.narrowInteger(res.lastInsertRowid || 0);
+
+            // Retain this statement's write metadata.
             results.push({
               affected_rows: _SQLite.narrowInteger(res.changes || 0),
               insert_id: is_insert && last_id > 0 ? last_id : null,
@@ -1336,11 +1542,14 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
         }
 
         // Commit
+        // Finish only after every statement has succeeded.
         state.db.exec('COMMIT');
         begun = false;
 
+        // Record the duration of the committed transaction.
         Lib.Debug.performanceAuditLog('End', 'SQLite Transaction', start_ms);
 
+        // Return one result for each committed statement.
         return {
           success: true,
           results: results,
@@ -1350,12 +1559,15 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
       } catch (error) {
 
         // Roll back if still open. Guard against rollback itself throwing.
+        // Undo all writes when a statement or the commit failed.
         if (begun) {
+          // Try to roll back without hiding the original failure.
           try {
             state.db.exec('ROLLBACK');
           } catch { /* already failing - ignore */ }
         }
 
+        // Log the failure while keeping the error response driver-independent.
         Lib.Debug.debug('SQLite transaction failed', {
           type: ERRORS.DATABASE_TRANSACTION_FAILED.type,
           message: error.message,
@@ -1363,6 +1575,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators, state) {
           stack: error.stack
         });
 
+        // Return an empty result set for the failed transaction.
         return {
           success: false,
           results: [],
