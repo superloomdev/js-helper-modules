@@ -566,7 +566,7 @@ const createInterface = function (Lib, CONFIG, ERRORS, Validators) { // eslint-d
       }
 
       // Optional action filter (IN list)
-      if (query.actions && query.actions.length > 0) {
+      if (query.actions && query.actions.length > 0) { // eslint-disable-line superloom/utils-primitives -- The caller-provided actions filter has not been checked as an array.
         const placeholders = query.actions.map(function () {
           return '?';
         }).join(', ');
