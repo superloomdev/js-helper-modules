@@ -14,6 +14,8 @@
 // The guard also stops a run when the operating system reports critical
 // memory pressure, whatever the per-process numbers say.
 
+/* eslint-disable superloom/utils-primitives -- a script of the repository has no Lib.Utils in scope */
+
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
@@ -40,8 +42,12 @@ export function parseFootprints (text) {
 
   // Keep the header line of each process, skip everything else
   const footprints = new Map();
+
+  // Read the output line by line
   for (const line of String(text).split('\n')) {
     const match = FOOTPRINT_LINE.exec(line);
+
+    // Record the footprint in MB when the line is a header
     if (match !== null) {
       footprints.set(Number(match[1]), Number(match[2]) / BYTES_PER_MB);
     }
@@ -64,8 +70,12 @@ export function parseProcStatus (text) {
 
   // Both fields are in kB
   let kilobytes = 0;
+
+  // Add the two fields
   for (const name of ['VmRSS', 'VmSwap']) {
     const match = new RegExp('^' + name + ':\\s*(\\d+)\\s*kB', 'm').exec(String(text));
+
+    // Add the field when the kernel reports it
     if (match !== null) {
       kilobytes += Number(match[1]);
     }
@@ -90,6 +100,8 @@ export function mergeMemory (residentMb, footprintMb) {
 
   // Take the larger reading for every process the table named
   const memory = new Map();
+
+  // Compare the two readings of each process
   for (const [pid, resident] of residentMb) {
     const footprint = footprintMb.has(pid) ? footprintMb.get(pid) : 0;
     memory.set(pid, footprint > resident ? footprint : resident);
@@ -146,6 +158,7 @@ export function getFootprints (pids) {
   // macOS: one `footprint` call for the whole list. A pid that has just
   // exited is reported on stderr and the others are still answered
   if (process.platform === 'darwin') {
+    // Ask the tool, and use what it printed when it fails
     try {
       const text = execFileSync('/usr/bin/footprint', ['--noCategories', '-f', 'bytes'].concat(pids.map(String)), {
         encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 3000
@@ -160,8 +173,12 @@ export function getFootprints (pids) {
 
   // Linux: one status file per process
   const footprints = new Map();
+
+  // Read the kernel's own numbers on Linux
   if (process.platform === 'linux') {
+    // Read each process on its own, so one that is gone hides no other
     for (const pid of pids) {
+      // Record the footprint of a process that still runs
       try {
         footprints.set(pid, parseProcStatus(readFileSync('/proc/' + pid + '/status', 'utf8')));
       } catch {
@@ -185,6 +202,7 @@ export function isPressureCritical () {
 
   // macOS publishes a pressure level
   if (process.platform === 'darwin') {
+    // Read the level and compare it with the critical one
     try {
       const level = execFileSync('/usr/sbin/sysctl', ['-n', 'kern.memorystatus_vm_pressure_level'], {
         encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 2000
@@ -198,6 +216,7 @@ export function isPressureCritical () {
 
   // Linux: the share of memory still available
   if (process.platform === 'linux') {
+    // Read the memory table and compare the share with the floor
     try {
       return isLinuxMemoryCritical(readFileSync('/proc/meminfo', 'utf8'));
     } catch {
@@ -224,6 +243,8 @@ export function isLinuxMemoryCritical (text) {
   // Both fields are needed; without them there is no signal
   const total = /^MemTotal:\s*(\d+)\s*kB/m.exec(String(text));
   const available = /^MemAvailable:\s*(\d+)\s*kB/m.exec(String(text));
+
+  // Report no pressure without a usable reading
   if (total === null || available === null || Number(total[1]) === 0) {
     return false;
   }
