@@ -118,7 +118,22 @@ test ! -e "[scratch-module]" && mkdir -p "[scratch-module]" && rsync -a --exclud
 set -o pipefail; npm install && npm test 2>&1 | tail -40
 ```
 
-**Step-comment conformance (manual gate).** JavaScript has no step-comment checker in lint yet, and tests and greps cannot see comments (`code-formatting.md` - Mechanical Check). Read each function body in each source `.js` file. Check ALL of these items. The source is `code-formatting.md` - Inline Step Comments Inside Functions, Mandatory Step-Comment Set for I/O Functions.
+The scratch module has no guard at the root of its repository. Before the test, copy `scripts/guard.js` and `scripts/guard-memory.js` of the repository to the same relative place above `[scratch-module]`. If the module needs a service, also copy `scripts/docker-test.js`. The guard prints the last 60 lines of the run. An exit code of 137 or 124 is a kill by the guard. A kill is not a test result.
+
+**Memory guard check (hard gate).** Both commands must exit 0:
+
+// turbo
+```bash
+# Cwd = [module_root]/_test
+python3 -c 'import json,sys; s=json.load(open("package.json"))["scripts"]; sys.exit(0 if s.get("test")=="node ../../../../scripts/guard.js -- npm run test:raw --silent" and s.get("test:raw") and "pretest" not in s and "posttest" not in s else "FAIL: test scripts")'
+```
+// turbo
+```bash
+# Cwd = [module_root]
+python3 -c 'import json,sys; sys.exit(0 if json.load(open("package.json"))["scripts"].get("test")=="cd _test && npm test" else "FAIL: root test script")'
+```
+
+**Step-comment conformance (manual gate).** The lint rule `superloom/step-comments` proves that each comment is there, and a finding is an error. It does not judge the words (`code-formatting.md` - Mechanical Check). A comment says what the next lines do and why. A comment that only names the syntax is a gap, and so is a comment that is one line off. Read each function body in each source `.js` file. Check ALL of these items. The source is `code-formatting.md` - Inline Step Comments Inside Functions, Mandatory Step-Comment Set for I/O Functions.
 
 **a) Every block (each function, not only I/O):** the first logical block after the opening `{` has a step comment. Each block after a blank line has a step comment. There is no exception for short functions.
 
@@ -133,6 +148,12 @@ set -o pipefail; npm install && npm test 2>&1 | tail -40
 **f) Guard after a call:** the call and the check of its result are two blocks, each with its own comment.
 
 **g) Catch fallback:** the first comment in a `catch` states what happens instead.
+
+**h) Callbacks:** the body of a callback starts with its own step comment, also when it has one statement. An arrow function with an expression body needs none.
+
+**i) `else if` and `break`:** each `else if` has its own comment as the first line of its body. Each `break` of a `case` has a comment directly above it.
+
+**j) Directives:** a directive comment for ESLint is not a step comment.
 
 The Mandatory Set is the audit floor, not the ceiling. A missing step comment is an S2 consistency finding. It becomes S1 when the block without a comment hides a correctness issue. Output the verdict line `Step-comment conformance: [clean | N gaps]`.
 
@@ -250,8 +271,8 @@ git grep -nE "import .+ from '\./[a-z-]+\.errors(\.js)?'|import .+ from '\./data
 ```
 // turbo
 ```bash
-# Must return NOTHING - Class F violations: self-built Lib, scope imports, LOG_LEVEL, underscore slots
-git grep -nE "import .+ from 'helper-(utils|debug)'|import .+ from '@superloomdev/|LOG_LEVEL|createInterface = function \(.*_(CONFIG|ERRORS|Validators)" -- '[module-path]/*.js' ':!*/node_modules/*' ':!*/_test/*' ':!*/eslint.config.js'
+# Class F violations: self-built Lib, scope imports, LOG_LEVEL, underscore slots. Judge each hit
+git grep -nE "import .+ from 'helper-(utils|debug)'|import .+ from '@superloomdev/|LOG_LEVEL|createInterface = function \(.*_(CONFIG|ERRORS|Validators)" -- ':(glob)[module-path]/*.js' ':(glob)[module-path]/parts/**/*.js' ':!*/eslint.config.js'
 ```
 // turbo
 ```bash
@@ -268,8 +289,9 @@ Judge the sweep hits with these rules:
 
 - **Performance audit.** Drivers: each I/O method and the client init emit exactly one `'End'` call. Non-drivers: flag calls that time delegated helper calls. Only calls that time substantial in-process work of the module are correct. Store adapters and thin wrappers usually have zero calls.
 - **Two-form rule.** The only permitted bare-name hits are URLs to a real repository path. The only permitted `@superloomdev/` hits are real `import` calls in `eslint.config.js`. The bare-name sweep reports those `import` lines also, and they are permitted. Judge each hit by hand.
+- **Class F violations.** A hit of this sweep is a violation, with two permitted forms. `LOG_LEVEL` is permitted in the debug module, which owns that config key. The scoped name of the config package is permitted in a comment that shows its own use. The sweep does not read `scripts/`, because a generator script can import a helper.
 - **Type guards.** A `typeof` hit is a violation to change to a `Lib.Utils` primitive, or one of two permitted forms: argument-shape dispatch, or capability duck-typing.
-- **Peer-dependency sweeps.** These find inline code that writes again a function of a peer dependency. Judge each hit by the type of the variable (string -> `isEmptyString`, array -> `isEmptyArray`). Also judge if the peer dependency has a wrapper for that operation.
+- **Peer-dependency sweeps.** Lint reports a raw test for an empty value as an error. A hit that lint does not report is in a file with the directive. Read the reason of the directive. These sweeps find inline code that writes again a function of a peer dependency. Judge each hit by the type of the variable (string -> `isEmptyString`, array -> `isEmptyArray`). Also judge if the peer dependency has a wrapper for that operation.
 - **JSDoc indentation.** The awk finds the `/*` column of each block, then flags each content line or closer at a different column. The column is relative to `/*`. A block at column 0 has all its content at column 0. A block at column 4 has all its content at column 4. Continuation lines (more than the `/*` column plus 4) are excluded. A grep or awk with a fixed column misses nested blocks.
 
 **Sweep result reporting (hard gate):** for each sweep, state one of these lines:
@@ -307,7 +329,7 @@ These are the *dimensions* to audit, each with the place where its rules live. F
 | Module structure, loader, public/private surface, exports | `languages/js/module-structure.md`, `languages/js/factory-vs-singleton.md` |
 | Data pack shape and regeneration | `languages/js/module-structure.md` - Data Pack Modules. Check the frozen export, source pin, generator, test and tarball. Mark loader and companion checks inapplicable |
 | Dependency and peer-dependency wiring | `languages/js/dependencies.md` |
-| Test layout, loader, and dependency wiring | `dev/testing-local-modules.md`, `languages/js/unit-test-authoring.md`, `languages/js/module-testing.md` |
+| Test layout, loader, and dependency wiring | `dev/testing-local-modules.md`, `languages/js/unit-test-authoring.md`, `languages/js/module-testing.md`, `languages/js/testing-strategy.md` |
 | Error handling and catalogs | `languages/js/error-handling.md` |
 | Validation | `languages/js/validation.md` |
 | Documentation files and their content | `principles/documentation-authoring.md`, `languages/js/module-docs.md`. Verify that the README and each page of `docs/` neither link to nor name `ROBOTS.md`. Verify that `ROBOTS.md` ships |

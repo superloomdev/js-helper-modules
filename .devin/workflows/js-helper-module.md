@@ -59,7 +59,7 @@ If the verb is not clear or the module path is missing, ask. Do not guess.
 5. `docs/languages/js/module-docs.md` + `module-docs-complex.md` - README/ROBOTS/docs structure
 6. `docs/languages/js/error-handling.md` + `validation.md` - envelopes, catalogs, validators
 7. `docs/dev/testing-local-modules.md` + `docs/dev/pitfalls.md` - test contract, terminal safety
-8. `docs/languages/js/unit-test-authoring.md` + `docs/languages/js/module-testing.md` - test double patterns, testing tiers, framework module testing
+8. `docs/languages/js/unit-test-authoring.md` + `docs/languages/js/module-testing.md` + `docs/languages/js/testing-strategy.md` - test double patterns, testing tiers, framework module testing, memory guard
 9. `docs/languages/js/module-classes.md` - this module's class
 10. `docs/languages/js/index.md` - the two-form naming rule
 11. `docs/languages/js/dependencies.md` + `publishing.md` - peer dependency contract, version ranges, registry
@@ -96,7 +96,12 @@ If the verb is not clear or the module path is missing, ask. Do not guess.
   - The first comment in a `catch` states the fallback, not the failure.
   - Each statement that opens a block after a blank line has a comment. This includes `const start_ms = ...`, `performanceAuditLog` calls and the first `Lib.Debug.debug` call in a `catch`.
   - Each public I/O function carries the Mandatory Step-Comment Set. The set is the validate step, the init step, each driver or delegate call, and each success, error and early return. The set is the audit floor, not the ceiling.
-  - JavaScript has no step-comment checker in lint yet. Step 13 of Phase D is the manual gate until the rule ships (`code-formatting.md` - Mechanical Check).
+  - The body of a callback follows each rule. It starts with its own step comment.
+  - Each `else if` has its own step comment as the first line of its body. Each `break` of a `case` has a step comment directly above it.
+  - A directive comment for ESLint is not a step comment.
+  - The lint rule `superloom/step-comments` is the checker, and a finding is an error. It proves that a comment is there. Step 13 of Phase D judges what the comment says (`code-formatting.md` - Mechanical Check).
+- **Empty values:** a test for an empty string, array or object calls `isEmptyString`, `isEmptyArray` or `isEmptyObject`. The lint rule `superloom/utils-primitives` reports the raw form as an error. A file with no `Lib.Utils` has one directive at its top, with the reason (`validation.md` - Emptiness Checks).
+- **Memory guard:** the `test` script of `_test/package.json` is exactly `node ../../../../scripts/guard.js -- npm run test:raw --silent`. The script `test:raw` holds the test command. For a module that needs a service, `test:raw` starts `scripts/docker-test.js`. The `test` script of the module root is `cd _test && npm test`. The scripts `pretest` and `posttest` do not exist (`testing-strategy.md` - Memory Guard, `publishing.md` - Required Scripts).
 - **Naming:** the scope form (`@superloomdev/...`) and the bare form (`js-...helper-...`) appear only in `package.json` and in real repo-path URLs. The alias form is used in all other places, including H1s, banners and error messages (`languages/js/index.md` - Two-Form Rule).
 - **`package.json`:** peer dependencies use caret ranges. Each Superloom module consumed at runtime is in `peerDependencies` with a caret range (`^1.0.0`), also a module received only by injection through `shared_libs`. A framework peer such as `react` or `react-native` uses `>=`, because the host owns the version. `engines.node >= 24`. `publishConfig.registry` is exactly `https://npm.pkg.github.com` (`dependencies.md`, `publishing.md`).
 - **`_test/package.json`:** `"private": true`. The ONLY `file:` dependency is this module (`file:../`). Shared helpers use registry semver ranges pinned to the version that the code calls (`docs/dev/pitfalls.md` entries 8, 11).
@@ -192,6 +197,7 @@ Run all checks. A finding returns to Phase C. Then the ENTIRE phase runs again. 
    # Cwd = [module_root]/_test
    set -o pipefail; rm -rf node_modules package-lock.json && npm install && npm test 2>&1 | tail -40
    ```
+   The guard prints the last 60 lines of the run. The full output is in `_test/test-results/last-run.log` at the root of the repository. An exit code of 137 or 124 is a kill by the guard. A kill is not a test result: wait for normal memory pressure and run the test again.
 3. Sweep battery. Each sweep must return nothing for this module (`Cwd = [repo-root]`):
    // turbo
    ```bash
@@ -275,9 +281,10 @@ Run all checks. A finding returns to Phase C. Then the ENTIRE phase runs again. 
    ```
    // turbo
    ```bash
-   # Must return NOTHING - Class F violations: self-built Lib, scope imports, LOG_LEVEL, underscore slots
-   git grep -nE "import .+ from 'helper-(utils|debug)'|import .+ from '@superloomdev/|LOG_LEVEL|createInterface = function \(.*_(CONFIG|ERRORS|Validators)" -- '[module-path]/*.js' ':!*/node_modules/*' ':!*/_test/*' ':!*/eslint.config.js'
+   # Class F violations: self-built Lib, scope imports, LOG_LEVEL, underscore slots. Judge each hit
+   git grep -nE "import .+ from 'helper-(utils|debug)'|import .+ from '@superloomdev/|LOG_LEVEL|createInterface = function \(.*_(CONFIG|ERRORS|Validators)" -- ':(glob)[module-path]/*.js' ':(glob)[module-path]/parts/**/*.js' ':!*/eslint.config.js'
    ```
+   A hit of this sweep is a violation, with two permitted forms. `LOG_LEVEL` is permitted in the debug module, which owns that config key. The scoped name of the config package is permitted in a comment that shows its own use. The sweep does not read `scripts/`, because a generator script can import a helper.
 7. Type-guard primitives. Judge each hit. Do not clear a hit automatically:
    // turbo
    ```bash
@@ -315,7 +322,7 @@ Run all checks. A finding returns to Phase C. Then the ENTIRE phase runs again. 
    # .indexOf(x) > -1 or .indexOf(x) !== -1 should use Lib.Utils.inArray or native .includes()
    git grep -nE "\.indexOf\([^)]+\) (!==|[<>]=?) -1" -- ':(glob)[module-path]/**/*.js' ':!*/node_modules/*' ':!*/_data/*' ':!*/_test/*'
    ```
-   A hit is a violation to change to the primitive of the peer dependency, or a permitted form. For example, `.includes()` on a string is `String.prototype.includes`, not array membership. Record the verdict for each hit.
+   Lint reports a raw test for an empty value as an error. A hit that lint does not report is in a file with the directive. Read the reason of the directive. A hit is a violation to change to the primitive of the peer dependency, or a permitted form. For example, `.includes()` on a string is `String.prototype.includes`, not array membership. Record the verdict for each hit.
 9. **Peer-dependency utilization review (manual gate, a grep cannot do it):**
    - Read the `peerDependencies` of the module's `package.json`. For each peer dependency, read its `ROBOTS.md` to get the full list of function signatures.
    - Read the source of the module again. Find each operation that writes again a function that a peer dependency has.
@@ -327,6 +334,17 @@ Run all checks. A finding returns to Phase C. Then the ENTIRE phase runs again. 
     ```bash
     # Cwd = [module_root]/_test
     grep -n "file:" package.json
+    ```
+    **Memory guard check (hard gate).** Both commands must exit 0:
+    // turbo
+    ```bash
+    # Cwd = [module_root]/_test
+    python3 -c 'import json,sys; s=json.load(open("package.json"))["scripts"]; sys.exit(0 if s.get("test")=="node ../../../../scripts/guard.js -- npm run test:raw --silent" and s.get("test:raw") and "pretest" not in s and "posttest" not in s else "FAIL: test scripts")'
+    ```
+    // turbo
+    ```bash
+    # Cwd = [module_root]
+    python3 -c 'import json,sys; sys.exit(0 if json.load(open("package.json"))["scripts"].get("test")=="cd _test && npm test" else "FAIL: root test script")'
     ```
 11. ESM conformance. Each check must return nothing (`Cwd = [repo-root]`):
     // turbo
@@ -373,7 +391,13 @@ Run all checks. A finding returns to Phase C. Then the ENTIRE phase runs again. 
 
     **g) Catch fallback:** the first comment in a `catch` states what happens instead.
 
-    The Mandatory Set is the audit floor, not the ceiling. JavaScript has no step-comment checker in lint yet, so this check is manual. The reply MUST contain `Step-comment conformance: [clean | N gaps -> fixed]`.
+    **h) Callbacks:** the body of a callback starts with its own step comment, also when it has one statement. An arrow function with an expression body needs none.
+
+    **i) `else if` and `break`:** each `else if` has its own comment as the first line of its body. Each `break` of a `case` has a comment directly above it.
+
+    **j) Directives:** a directive comment for ESLint is not a step comment.
+
+    The Mandatory Set is the audit floor, not the ceiling. Lint proves that each comment is there. This check judges the words. A comment says what the next lines do and why. A comment that only names the syntax is a gap, and so is a comment that is one line off. The reply MUST contain `Step-comment conformance: [clean | N gaps -> fixed]`.
 14. **Skeleton conformance re-diff (hard gate).** Open the class skeleton again next to the entry file. Verify again element by element, including the function bodies against the worked body of the skeleton. For a data pack, use the Data Pack Modules contract. The reply MUST contain `Skeleton conformance: [clean | N mismatches -> fixed]`.
 15. **Manual checks** (a grep cannot do them): table cells have no period at the end. The README has no signatures, config tables or install commands. Verify that the README and each page of `docs/` neither link to nor name `ROBOTS.md`. Compare three `ROBOTS.md` signatures with `docs/api.md`.
 16. State the convergence explicitly: "Pass N found zero new findings. The previous pass was also clean. Converged." This statement is valid ONLY with the Phase B read-evidence table and the conformance verdicts in this conversation.
@@ -422,8 +446,8 @@ This run can show a failure mode or a gap in the standard or in this workflow. I
 - [ ] Peer-dep utilization review done (peerDeps and ROBOTS.md read, source compared), verdict line output
 - [ ] ESM conformance sweeps clean (CJS remnants, `.js` extensions, no `main` field, `scripts/` module type)
 - [ ] Skeleton conformance verdict line output
-- [ ] Step-comment conformance verdict line output (all 7 sub-checks: every block, mandatory set, every return, bodies, branch blocks, guard after a call, catch fallback)
-- [ ] `file:` rule holds
+- [ ] Step-comment conformance verdict line output (all 10 sub-checks, a to j)
+- [ ] `file:` rule holds, memory guard check exits 0
 - [ ] No `_data/` directory (generated data in `data/*.json`, scripts in `scripts/`)
 - [ ] Converged: two clean passes in a row, stated with evidence
 - [ ] Phase E report presented, explicit user approval before any mutation
