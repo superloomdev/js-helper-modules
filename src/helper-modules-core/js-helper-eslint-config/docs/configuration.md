@@ -44,9 +44,9 @@ export default base;
 
 Use `browser` instead of `base` for modules that need DOM globals. Use `app` for application repos with ESM and JSX.
 
-Every preset registers the plugin `superloom` (two rules, `warn` for now). A package that has no `Lib.Utils` silences `superloom/utils-primitives` file-level: `/* eslint-disable superloom/utils-primitives -- <reason> */`.
+Every preset registers the plugin `superloom` (two rules, both `error`). A package that has no `Lib.Utils` silences `superloom/utils-primitives` file-level: `/* eslint-disable superloom/utils-primitives -- <reason> */`.
 
-No per-module rule overrides are permitted. If a module cannot pass the shared config, the finding goes to the retrospective, not to a local override.
+No per-module rule overrides are permitted. If a module cannot pass the shared config, the finding goes to the retrospective, not to a local override. A test folder other than the root `_test/` has no step comments and no `Lib.Utils`. The one exception is an application repo, which turns the two rules off for such a folder in its `eslint.config.js`.
 
 ## Preset Assignment
 

@@ -173,11 +173,11 @@ const RULES = {
     }
   ],
 
-  // The two Superloom rules of the plugin `superloom`. They are warnings
-  // while existing modules get their step comments and their Lib.Utils
-  // calls; they become errors after that migration.
-  'superloom/step-comments': 'warn',
-  'superloom/utils-primitives': 'warn'
+  // The two Superloom rules of the plugin `superloom`. Both are
+  // errors: each function has its step comments, and each test for an empty
+  // value calls a Lib.Utils primitive.
+  'superloom/step-comments': 'error',
+  'superloom/utils-primitives': 'error'
 };
 
 //////////////////////////////// Rules END //////////////////////////////////////

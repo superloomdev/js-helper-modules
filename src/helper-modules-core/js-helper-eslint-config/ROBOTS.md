@@ -28,10 +28,12 @@ ESM plus JSX plus browser globals. For application repos (`codebase-demo-client-
 
 ## Plugin `superloom`
 
-Registered in `[2]` of every preset. Two rules, `warn` for now, errors after the module migration:
+Registered in `[2]` of every preset. Two rules, both `error`:
 
 - `superloom/step-comments` - a block, a branch or a `return` inside a function without a step comment. Message ids: `firstBlock`, `block`, `control`, `afterControl`, `returnStep`, `catchStep`, `elseIfStep`, `breakStep`, `headerBlank`.
 - `superloom/utils-primitives` - a raw empty test (`x.length === 0`, `x === ''`) instead of the `Lib.Utils` primitives. Message ids: `rawLength`, `rawEmpty`. A package without `Lib.Utils` disables it file-level: `/* eslint-disable superloom/utils-primitives -- <reason> */`.
+
+A test folder other than the root `_test/` has no step comments and no `Lib.Utils`. An application repo turns the two rules off for such a folder in its `eslint.config.js`.
 
 ## Consumer Pattern
 

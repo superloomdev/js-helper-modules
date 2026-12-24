@@ -241,6 +241,38 @@ test('step-comments passes each legal construct and reports each planted finding
         '};'
       ),
 
+      // A loop with a label has its comment above the label
+      lines(
+        'function f (rows) {',
+        '',
+        '  // Find the first empty cell',
+        '  outer: for (const row of rows) {',
+        '',
+        '    // Read each cell of the row',
+        '    for (const cell of row) {',
+        '',
+        '      // Stop at the first empty cell',
+        '      if (cell === null) {',
+        '        break outer;',
+        '      }',
+        '',
+        '    }',
+        '',
+        '  }',
+        '',
+        '}'
+      ),
+
+      // A comment before the statement on its line does not hide the comment above
+      lines(
+        'function f (a) {',
+        '',
+        '  // Return the value',
+        '  /* istanbul ignore next */ return a;',
+        '',
+        '}'
+      ),
+
       // A block comment is a step comment, and an empty body has no block
       lines(
         'function f (a) {',
@@ -486,6 +518,132 @@ test('step-comments passes each legal construct and reports each planted finding
           '};'
         ),
         errors: [{ messageId: 'headerBlank', line: 2 }]
+      },
+
+      // A comment at the end of the `if` line is not the comment of the `try` below it
+      {
+        code: lines(
+          'function f (text) {',
+          '',
+          '  // Parse a text that is set',
+          '  if (text !== null) { // Only if not null',
+          '    try {',
+          '      text = JSON.parse(text);',
+          '    } catch {',
+          '',
+          '      // Fall back to null for a text that is not JSON',
+          '      text = null;',
+          '',
+          '    }',
+          '  }',
+          '',
+          '  // Return the value',
+          '  return text;',
+          '',
+          '}'
+        ),
+        errors: [{ messageId: 'control', line: 5 }]
+      },
+
+      // A comment at the end of a statement is not the comment of the next statement
+      {
+        code: lines(
+          'function f (a) {',
+          '',
+          '  // Add one',
+          '  const b = a + 1; // The sum',
+          '  return b;',
+          '',
+          '}'
+        ),
+        errors: [{ messageId: 'returnStep', line: 5 }]
+      },
+
+      // A comment at the end of the `else if` line is not the first line of its body
+      {
+        code: lines(
+          'function f (a) {',
+          '',
+          '  // Name the size',
+          '  if (a > 10) {',
+          '    return 1;',
+          '  } else if (a > 5) { // A middle value',
+          '    return 2;',
+          '  }',
+          '',
+          '  // Return the default',
+          '  return 3;',
+          '',
+          '}'
+        ),
+        errors: [{ messageId: 'elseIfStep', line: 7 }]
+      },
+
+      // A comment at the end of the `catch` line does not state the fallback in the body
+      {
+        code: lines(
+          'async function f (run) {',
+          '',
+          '  // Run the task',
+          '  try {',
+          '    await run();',
+          '  } catch (error) { // Ignore the error',
+          '    return false;',
+          '  }',
+          '',
+          '  // Report success',
+          '  return true;',
+          '',
+          '}'
+        ),
+        errors: [{ messageId: 'catchStep', line: 7 }]
+      },
+
+      // A comment at the end of the `case` line is not the comment of the `break`
+      {
+        code: lines(
+          'function f (kind) {',
+          '',
+          '  // Branch on the kind',
+          '  switch (kind) {',
+          '  case 1: // The first kind',
+          '    break;',
+          '  }',
+          '',
+          '}'
+        ),
+        errors: [{ messageId: 'breakStep', line: 6 }]
+      },
+
+      // A comment on the line of the opening brace is not the comment of the first block
+      {
+        code: lines(
+          'function f (a) { // The value',
+          '',
+          '  return a;',
+          '',
+          '}'
+        ),
+        errors: [{ messageId: 'returnStep', line: 3 }]
+      },
+
+      // A loop with a label is a loop
+      {
+        code: lines(
+          'function f (rows) {',
+          '',
+          '  // Count the rows',
+          '  let count = 0;',
+          '  outer: for (const row of rows) {',
+          '    count += row.length;',
+          '  }',
+          '',
+          '  // Return the count',
+          '  return count;',
+          '',
+          '}'
+        ),
+        errors: [{ messageId: 'control', line: 5 }]
       },
 
       // An inline callback has no comment of its own

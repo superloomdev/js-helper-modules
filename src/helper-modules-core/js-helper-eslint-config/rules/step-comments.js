@@ -25,9 +25,13 @@
 // Braces alone hold no body of their own. The statements of a bare block,
 // also of a `case` with braces, are statements of the body around it.
 //
-// "Above" means the line directly above the statement. A directive comment
-// for ESLint (`eslint-disable-next-line`) is not a step comment. A comment on
-// the line of the opening brace of a function is not a line of the body.
+// "Above" means a comment on a line of its own, directly above the statement.
+// A comment at the end of a line of code belongs to that line: it is not the
+// step comment of the next statement. A directive comment for ESLint
+// (`eslint-disable-next-line`) is not a step comment. A comment on the line
+// of the opening brace of a function is not a line of the body.
+//
+// A label does not change a statement: a loop with a label is a loop.
 
 /* eslint-disable superloom/utils-primitives -- this package has no Lib.Utils: it has no runtime dependency */
 
@@ -123,6 +127,52 @@ export default {
 
 
     /********************************************************************
+    Tell if a comment is on a line of its own, with no code before it.
+
+    @param {Object} comment - Comment token
+
+    @return {Boolean} - true when no token is before the comment on its line
+    *********************************************************************/
+    const isOnOwnLine = function (comment) {
+
+      // Read the token of code before the comment
+      const before = source.getTokenBefore(comment);
+
+      // The first comment of a file has no token before it
+      if (before === null) {
+        return true;
+      }
+
+      // Code on the same line makes the comment a trailing comment
+      return before.loc.end.line < comment.loc.start.line;
+
+    };
+
+
+    /********************************************************************
+    Read the statement that a label names.
+
+    @param {Object} node - Statement node
+
+    @return {Object} - The statement below each label
+    *********************************************************************/
+    const withoutLabel = function (node) {
+
+      // Start at the statement
+      let inner = node;
+
+      // Step below each label
+      while (inner.type === 'LabeledStatement') {
+        inner = inner.body;
+      }
+
+      // Return the statement itself
+      return inner;
+
+    };
+
+
+    /********************************************************************
     Tell if a statement has a step comment on the line directly above it.
     Directive comments between the step comment and the statement are skipped.
 
@@ -142,8 +192,18 @@ export default {
         // Read the comment
         const comment = comments[i];
 
+        // A comment that starts on the line of the statement is not above it
+        if (comment.loc.start.line === node.loc.start.line) {
+          continue;
+        }
+
         // Stop when a line without a comment is between the two
         if (comment.loc.end.line !== line - 1) {
+          return false;
+        }
+
+        // A comment at the end of a line of code belongs to that line
+        if (!isOnOwnLine(comment)) {
           return false;
         }
 
@@ -282,8 +342,8 @@ export default {
           continue;
         }
 
-        // A control statement always starts its own block
-        if (CONTROL_TYPES.has(node.type)) {
+        // A control statement always starts its own block, also below a label
+        if (CONTROL_TYPES.has(withoutLabel(node).type)) {
           context.report({ node: node, loc: node.loc.start, messageId: 'control' });
           continue;
         }
@@ -313,7 +373,7 @@ export default {
           // The first statement of a body
           context.report({ node: node, loc: node.loc.start, messageId: options.first_message });
 
-        } else if (CONTROL_TYPES.has(previous.type)) {
+        } else if (CONTROL_TYPES.has(withoutLabel(previous).type)) {
 
           // The statement after a control statement
           context.report({ node: node, loc: node.loc.start, messageId: 'afterControl' });

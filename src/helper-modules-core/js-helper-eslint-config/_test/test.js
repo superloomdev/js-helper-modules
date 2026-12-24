@@ -70,9 +70,9 @@ test('base[2].plugins.superloom.rules has exactly the keys step-comments and uti
 });
 
 
-test('base[2].rules registers the two superloom rules as warn', () => {
-  assert.equal(config.base[2].rules['superloom/step-comments'], 'warn');
-  assert.equal(config.base[2].rules['superloom/utils-primitives'], 'warn');
+test('base[2].rules registers the two superloom rules as error', () => {
+  assert.equal(config.base[2].rules['superloom/step-comments'], 'error');
+  assert.equal(config.base[2].rules['superloom/utils-primitives'], 'error');
 });
 
 

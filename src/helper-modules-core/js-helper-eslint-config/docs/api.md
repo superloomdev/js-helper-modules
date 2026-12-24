@@ -107,14 +107,14 @@ The rule set is organized into named blocks:
 
 ## Plugin `superloom`
 
-Every preset registers the plugin `superloom` in its third config object. Its two rules live in `rules/` inside this package and are warnings for now; they become errors after the modules get their step comments and their `Lib.Utils` calls.
+Every preset registers the plugin `superloom` in its third config object. Its two rules live in `rules/` inside this package and are errors.
 
 | Rule | Setting | Reports | Message ids |
 |---|---|---|---|
-| `superloom/step-comments` | `'warn'` | A block, a branch or a `return` inside a function with no step comment above it | `firstBlock`, `block`, `control`, `afterControl`, `returnStep`, `catchStep`, `elseIfStep`, `breakStep`, `headerBlank` |
-| `superloom/utils-primitives` | `'warn'` | A raw test for an empty value (`x.length === 0`, `x === ''`, also on `Object.keys(x)`) instead of `Lib.Utils.isEmptyString`, `isEmptyArray` or `isEmptyObject` | `rawLength`, `rawEmpty` |
+| `superloom/step-comments` | `'error'` | A block, a branch or a `return` inside a function with no step comment above it | `firstBlock`, `block`, `control`, `afterControl`, `returnStep`, `catchStep`, `elseIfStep`, `breakStep`, `headerBlank` |
+| `superloom/utils-primitives` | `'error'` | A raw test for an empty value (`x.length === 0`, `x === ''`, also on `Object.keys(x)`) instead of `Lib.Utils.isEmptyString`, `isEmptyArray` or `isEmptyObject` | `rawLength`, `rawEmpty` |
 
-A package that has no `Lib.Utils` disables the second rule file-level: `/* eslint-disable superloom/utils-primitives -- <reason> */`.
+A package that has no `Lib.Utils` disables the second rule file-level: `/* eslint-disable superloom/utils-primitives -- <reason> */`. A test folder other than the root `_test/` has no step comments and no `Lib.Utils`. An application repo turns the two rules off for such a folder in its `eslint.config.js`.
 
 ---
 

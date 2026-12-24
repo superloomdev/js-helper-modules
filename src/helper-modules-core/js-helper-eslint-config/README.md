@@ -25,14 +25,14 @@ For projects not yet using Superloom, the principles are documented at [superloo
 
 ## Plugin `superloom`
 
-Every preset registers the plugin `superloom`, whose rules live in `rules/` inside this package. Both rules are warnings for now; they become errors after the modules get their step comments and their `Lib.Utils` calls.
+Every preset registers the plugin `superloom`, whose rules live in `rules/` inside this package. Both rules are errors.
 
 | Rule | Reports | Severity |
 |---|---|---|
-| `superloom/step-comments` | A block, a branch or a `return` inside a function with no step comment above it. Message ids: `firstBlock`, `block`, `control`, `afterControl`, `returnStep`, `catchStep`, `elseIfStep`, `breakStep`, `headerBlank` | `warn` |
-| `superloom/utils-primitives` | A raw test for an empty value instead of the `Lib.Utils` primitives `isEmptyString`, `isEmptyArray`, `isEmptyObject`. Message ids: `rawLength`, `rawEmpty` | `warn` |
+| `superloom/step-comments` | A block, a branch or a `return` inside a function with no step comment above it. Message ids: `firstBlock`, `block`, `control`, `afterControl`, `returnStep`, `catchStep`, `elseIfStep`, `breakStep`, `headerBlank` | `error` |
+| `superloom/utils-primitives` | A raw test for an empty value instead of the `Lib.Utils` primitives `isEmptyString`, `isEmptyArray`, `isEmptyObject`. Message ids: `rawLength`, `rawEmpty` | `error` |
 
-A package that has no `Lib.Utils` silences the second rule file-level: `/* eslint-disable superloom/utils-primitives -- <reason> */`.
+A package that has no `Lib.Utils` silences the second rule file-level: `/* eslint-disable superloom/utils-primitives -- <reason> */`. A test folder other than the root `_test/` has no step comments and no `Lib.Utils`. An application repo turns the two rules off for such a folder in its `eslint.config.js`.
 
 ## Extended Documentation
 
