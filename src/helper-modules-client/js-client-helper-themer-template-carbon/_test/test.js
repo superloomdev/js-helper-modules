@@ -16,6 +16,7 @@ import themerLoader from 'helper-themer';
 import defaultProfile from 'helper-themer-template-default';
 import profile from 'helper-themer-template-carbon';
 import oracle from './fixtures/parity-oracle.json' with { type: 'json' };
+import { loadDefaultSource, assertCurrentDefault } from '../scripts/default-source.js';
 
 const { Lib } = loader();
 const Themer = themerLoader(Lib, {});
@@ -48,11 +49,18 @@ describe('carbon template - profile identity', () => {
   });
 
   it('should export reference with Carbon package versions', () => {
-    assert.equal(profile.reference.themes, '@carbon/themes@11.85.0');
-    assert.equal(profile.reference.type, '@carbon/type@11.71.0');
-    assert.equal(profile.reference.motion, '@carbon/motion@11.56.0');
-    assert.equal(profile.reference.layout, '@carbon/layout@11.63.0');
-    assert.equal(profile.reference.icons, '@carbon/icons@11.92.0');
+    assert.equal(profile.reference.themes, '@carbon/themes@11.88.0');
+    assert.equal(profile.reference.type, '@carbon/type@11.73.0');
+    assert.equal(profile.reference.motion, '@carbon/motion@11.59.0');
+    assert.equal(profile.reference.layout, '@carbon/layout@11.65.0');
+    assert.equal(profile.reference.icons, '@carbon/icons@11.94.0');
+  });
+
+  it('should name the pinned version of every package that the generator reads', () => {
+    const pins = JSON.parse(readFileSync(resolve(moduleRoot, 'package.json'), 'utf8')).devDependencies;
+    for (const name of ['themes', 'type', 'motion', 'layout', 'icons']) {
+      assert.equal(profile.reference[name], '@carbon/' + name + '@' + pins['@carbon/' + name]);
+    }
   });
 
   it('should have four schemes', () => {
@@ -333,7 +341,7 @@ describe('carbon template - icon literals (v4)', () => {
   });
 
   it('should record icon provenance that matches the pinned package and the mapping snapshot', () => {
-    assert.equal(iconPkg.version, '11.92.0');
+    assert.equal(iconPkg.version, '11.94.0');
     for (const schemeName of ['white', 'g10', 'g90', 'g100']) {
       assert.deepEqual(profile.schemes[schemeName].provenance.icons, {
         package: '@carbon/icons',
@@ -417,6 +425,40 @@ describe('carbon template - feedback field', () => {
   it('should have feedback.field = underline', () => {
     const built = Themer.buildTheme(profile.schemes.white, [], 'native');
     assert.equal(built.tokens['feedback.field'], 'underline');
+  });
+
+});
+
+
+describe('carbon template - default template source', () => {
+
+  const installed = loadDefaultSource(moduleRoot);
+
+  it('should record the installed default template in every scheme', () => {
+    assert.equal(installed.package, '@superloomdev/js-client-helper-themer-template-default');
+    for (const schemeName of ['white', 'g10', 'g90', 'g100']) {
+      assert.deepEqual(profile.schemes[schemeName].provenance.default_template, installed);
+      assert.equal(profile.schemes[schemeName].provenance.schema_revision, 1);
+    }
+  });
+
+  it('should refuse an installed default that differs from the registry', () => {
+    assert.throws(() => {
+      assertCurrentDefault(installed, '0'.repeat(40));
+    }, /install it again/);
+    assert.equal(assertCurrentDefault(installed, installed.shasum), undefined);
+  });
+
+  it('should refuse a default that did not come from the registry', () => {
+    const tmpRoot = resolve(here, 'fixtures', 'tmp-source');
+    mkdirSync(resolve(tmpRoot, 'node_modules'), { recursive: true });
+    writeFileSync(resolve(tmpRoot, 'node_modules', '.package-lock.json'), JSON.stringify({
+      packages: { 'node_modules/helper-themer-template-default': { name: installed.package, version: '1.0.0', resolved: 'file:../default.tgz' } }
+    }));
+    assert.throws(() => {
+      loadDefaultSource(tmpRoot);
+    }, /has no registry shasum/);
+    rmSync(tmpRoot, { recursive: true, force: true });
   });
 
 });

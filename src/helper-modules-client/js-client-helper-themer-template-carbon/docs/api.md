@@ -13,4 +13,4 @@ No configuration. This is a data-only package.
 }
 ```
 
-Each scheme is a complete Themer template: `{ polarity, scales, tokens, meta, from_default, provenance }`. `provenance.icons` records `{ package, version, map_source, map_sha256 }` for the `icon.*` literals.
+Each scheme is a complete Themer template: `{ polarity, scales, tokens, meta, from_default, provenance }`. `provenance.icons` records `{ package, version, map_source, map_sha256 }` for the `icon.*` literals. `provenance.default_template` is `{ package, version, shasum }` of the default template that completed the scheme, and `provenance.schema_revision` is the revision of the generator's output.
