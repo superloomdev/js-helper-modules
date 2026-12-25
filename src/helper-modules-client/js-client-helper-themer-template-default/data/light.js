@@ -13514,7 +13514,7 @@ export default Object.freeze({
   'provenance': {
     'icons': {
       'package': '@carbon/icons',
-      'version': '11.92.0',
+      'version': '11.94.0',
       'map_source': 'rnw-components/data/icons.json',
       'map_sha256': 'e999ea430be9a68899f97a3d13a42fa2c59adfb6840e4bf4efbd0241e8726c55',
       'drawings': {

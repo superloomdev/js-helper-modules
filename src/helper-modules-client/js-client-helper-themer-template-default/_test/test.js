@@ -393,7 +393,7 @@ describe('default template - icon literals (v4)', () => {
         }
       });
     }
-    assert.equal(iconPkg.version, '11.92.0');
+    assert.equal(iconPkg.version, '11.94.0');
     assert.deepEqual(Object.keys(iconMap.icons).map(function (name) { return 'icon.' + name; }), iconKeys);
   });
 
